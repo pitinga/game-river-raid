@@ -3,24 +3,29 @@
 Objetivo: reproduzir fielmente a experiência de jogo do River Raid original com apresentação audiovisual moderna e própria. O protótipo clássico migrado é a única base de implementação.
 
 ## M1 — Ajustar controles
-**Prioridade atual.** Escopo exclusivo dos controles: não alterar modelo, mecânicas, velocidade, cenários, sprites ou HUD do jogo nesta etapa. Preservar painel 4:3; distribuir a largura excedente 60% para o direcional e 40% para disparo e controles auxiliares (P02 aprovado). Direcional único, com toque no centro e movimento contínuo do dedo, não quatro botões independentes. [Propostas visuais M1](docs/plans/design-controls-m1-v1.md); P02, direcional 06 e disparo B09 selecionados; implementação candidata em validação. A lateral esquerda para direção é hipótese visual inicial; preservar teclado e funcionalidade de pausa, com posição de pausa ainda a decidir.
+**Aprovada com ressalvas pelo desenvolvedor em 2026-12-11.** Escopo exclusivo dos controles: não alterar modelo, mecânicas, velocidade, cenários, sprites ou HUD do jogo nesta etapa. Preservar painel 4:3; distribuir a largura excedente 60% para o direcional e 40% para disparo e controles auxiliares (P02 aprovado). Direcional único, com toque no centro e movimento contínuo do dedo, não quatro botões independentes. [Propostas visuais M1](docs/plans/design-controls-m1-v1.md); P02, direcional 06 e disparo B09 selecionados e implementados. Copilot PASS e homologação do desenvolvedor com ressalvas transferidas para M3. Preservar teclado, pausa e inversão.
 **Aceite:** aprovação visual explícita do Copilot comparando P02 com captura real da implementação, seguida de aprovação explícita do desenvolvedor em APK Android privada. Testes técnicos obrigatórios; controles previsíveis, precisos e confortáveis. Sem iniciar o aprimoramento gráfico.
 
 ## M2 — Fidelidade ao jogo original
 Somente após M1. Estudar o [manual e a desassemblagem](docs/specifications/historical-references.md), calibrar contra o [benchmark original](docs/specifications/original-gameplay-benchmark.md) e validar a experiência com observações em emulador legalmente obtido e playtests. Ajustar velocidade, aceleração, escala, geometria, fluxo contínuo entre pontes, densidade e comportamento dos inimigos, combustível, pontuação, vidas, progressão e colisões. Avaliar pequenas variações de proporção e ritmo; não copiar código, ROM ou assets proprietários. Preservar decisões explícitas do proprietário.
 **Aceite:** jogabilidade reconhecível e aprovada pelo proprietário, com testes determinísticos, continuidade, rotas viáveis e homologação física. Arte provisória suficiente para avaliar a jogabilidade.
 
-## M3 — Aprimoramento gráfico
-Somente após M2. Produzir alternativas visuais com pequenas variações, aprovar direção artística e criar sprites, rio, terreno, pontes, HUD, efeitos e apresentação originais; manter as mecânicas aprovadas. Áudio próprio quando aplicável à apresentação.
+## M3 — Segunda rodada de aprimoramento dos controles
+Somente após M2, preservando as mecânicas aprovadas. Corrigir ressalvas da homologação física da M1: aproveitamento de telas largas (capturas 2400 × 1080, 20:9, com 240 px de sobra de cada lado); eliminar emendas e recortes de textura, fragmento de faixa amarela junto ao disparo e descontinuidade da decoração inferior; separar fundo, marca, faixas e controles em recursos próprios, sem textura de tela completa em runtime; estudar ergonomia, tamanho, distância e área de toque de todos os comandos, feedback e estados pressionado/invertido. Proposta de layout adaptativo: preservar jogo 4:3 de altura integral e distribuir espaço lateral restante 60/40, respeitando área segura, sem esticar controles. Exemplo 2400 × 1080: 576 + 1440 + 384 px. Proposta sujeita à aprovação do proprietário; referência M1 1920 × 1080 permanece inalterada. Não iniciar redesign sem referência aprovada.
+**Aceite:** referência visual atualizada aprovada, comparação objetiva e revisão Copilot de capturas reais em 16:9 e 20:9 (repouso, acionamento, inversão, pausa), testes de entrada e homologação física pelo desenvolvedor. Validar também áreas seguras, continuidade do fundo e ausência de recortes indevidos. Não alterar gameplay ou HUD nesta etapa.
+
+## M4 — Aprimoramento gráfico
+Somente após M3. Produzir alternativas visuais com pequenas variações, aprovar direção artística e criar sprites, rio, terreno, pontes, HUD, efeitos e apresentação originais; manter as mecânicas aprovadas. Áudio próprio quando aplicável à apresentação.
 **Aceite:** acabamento visual moderno aprovado, sem regressão de gameplay, desempenho ou controles; revisão independente e APK privada para homologação.
 
 ## Estado
 | Marco | Situação |
 |---|---|
 | Preparação — migração do protótipo | CI aprovada; PR #1 aguarda integração |
-| M1 — Ajustar controles | Refinamento medido dos controles; CI da nova versão, nova revisão formal Copilot, APK privada e aprovação desenvolvedor pendentes |
-| M2 — Fidelidade ao jogo original | Aguardando M1 |
-| M3 — Aprimoramento gráfico | Aguardando M2 |
+| M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
+| M2 — Fidelidade ao jogo original | Próximo marco; implementação não iniciada |
+| M3 — Segunda rodada de aprimoramento dos controles | Aguardando M2 |
+| M4 — Aprimoramento gráfico | Aguardando M3 |
 
 Testes e APK privada são evidências de cada marco, não marcos adicionais. Publicação e integração no combo exigem autorização separada. [Requisitos](docs/specifications/gameplay-requirements.md). O ROADMAP não substitui fila canônica de issues.
 
