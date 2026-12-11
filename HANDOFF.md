@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — temporary App access approved (2026-12-11)
+Owner explicitly authorized temporary access to the existing designated private repository and required revocation at phase exit. Prepared dormant synthetic-only authenticated workflow and setup/revocation guide; no real credentials, no installation or environment configured by connector. Required owner environment review and scoped App installation; do not trigger before configuration and verification. Real-data rights/security remain a separate gate. Mandatory revocation and proof before phase closure. No merge or private training.
+
 ## Current checkpoint — synthetic transport round-trip verified (2026-12-11)
 Public run https://github.com/pitinga/game-river-raid/actions/runs/48842582011 exact SHA 55f0675e93ba5d3d03b87417dab16e869b14f866: all 35 tests passed (19 search, 16 transport), public-safe receipt generated. Independent SHA256 and Git blob identity verified; receipt archived and read back using authenticated connector. Runner-to-private access NOT RUN; destination checks simulated, no credential or authorization changes. The synthetic pilot is complete. Real restricted-data processing remains blocked pending rights, approved scoped credentials and security validation. Do not start private training or merge/release; no gameplay change.
 
