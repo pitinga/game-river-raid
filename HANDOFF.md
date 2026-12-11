@@ -8,3 +8,6 @@ Owner explicitly requires full-height 4:3 game panel (HUD included), no frame: 1
 
 ## M1 — P02 approved
 Owner selected P02, 60/40 side allocation. 1920×1080 = 288 + 1440 + 192 px; logical 960×540 = 144 + 720 + 96. Supersedes provisional 70/30. Game full-height 4:3 unchanged. Directional 06 and B09 fire retained. Documentation only; no code/build. Next refine auxiliary controls or implement only when authorized; migration PR #1 still requires integration authorization.
+
+## P02 visual archive checkpoint
+Owner requested approved raster plus measured version in docs. Added docs/specifications/visual/P02-layout.svg and README.md with exact dimensions and SHA-256 of locally prepared PNGs. Binary PNG upload blocked: connector accepts text or base64 but no direct attachment-to-GitHub transfer; do not claim PNGs are in repository. Pending manual upload of P02.png and P02-dimensions.png to docs/specifications/visual/. Original raster 1920×1080 and annotation sheet 1920×1230; original content preserved. No runtime changes.
