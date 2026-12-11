@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — public synthetic CI verified (2026-12-11)
+Public run https://github.com/pitinga/game-river-raid/actions/runs/48841645239 completed success on exact SHA 167f7f3257d25f1b5425582f5ed92fd7620365b8; contracts job 150182922337, 19/19 tests passed in 0.011 s. Standard hosted runner, no private input or credentials. Public PR #2 remains unmerged. Only pure search-policy contracts validated, not original emulator runtime or authenticated transport. Next: synthetic transport contract validation and approved restricted-data security/rights gates; no new private training or release.
+
 ## Current checkpoint — public synthetic search contracts (2026-12-11)
 Separated pure trajectory-selection policy and 19 synthetic unit tests into scripts/river_raid_search_policy.py and tests/test_search_policy.py. No original data, emulator dependency, credentials or restricted artifact transport. New standard-runner workflow has read-only permission and path filters; tests pending CI on stacked PR. The reference runner remains separate; real-data migration requires rights/security/transport gates. No gameplay changes or release. Next verify CI, consolidate integration and review non-restricted interface before further migration.
 
