@@ -5,3 +5,6 @@ Owner tightened M1: only controls; preserve original 4:3 game panel and all game
 
 ## M1 — geometria confirmada
 Owner explicitly requires full-height 4:3 game panel (HUD included), no frame: 1440×1080 within reference landscape 1920×1080 (75% width, 100% height). Equivalent logical 720×540 within 960×540. Remaining 480px split P01 240/240, P02 288/192, P03 336/144; selection pending. Directional 06 and fire B09 selected; English-only UI, symbols preferred, swap/pause/reset requested; preserve retro style, no gameplay changes. Concept images were not geometrically reliable; validate exact dimensions before approval. Documentation only, no code/build. Next refine exact layout. 
+
+## M1 — P02 approved
+Owner selected P02, 60/40 side allocation. 1920×1080 = 288 + 1440 + 192 px; logical 960×540 = 144 + 720 + 96. Supersedes provisional 70/30. Game full-height 4:3 unchanged. Directional 06 and B09 fire retained. Documentation only; no code/build. Next refine auxiliary controls or implement only when authorized; migration PR #1 still requires integration authorization.
