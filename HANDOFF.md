@@ -21,3 +21,12 @@ Documentação atualizada; project.godot ainda usa 960×540 no protótipo vigent
 
 ## M1 — implementation candidate
 Owner authorized control/interface implementation and private debug APK. Source changes limited to screen.gd, project.godot, new control tests and CI. Model blob 025320242d29bbcdd1cd0174983c831b3fa0a7a5 and model regression test unchanged. P02 geometry 1920×1080; old art coordinates retained only inside draw_game(), scaled 2x to preserve exact sprites/HUD geometry. Continuous directional disc with 24-unit dead zone and digital diagonal mapping, held touch ownership, independent fire, swap/pause/reset symbols, focus-loss release; keyboard preserved. Vector controls are approximation of approved P02 artwork (no texture extraction); sizes/dead zone provisional for physical QA. Non-16:9: uniform fit with letterboxing rather than distort. CI pending; APK not generated yet. No merge or release authorized. Base 4d08fc9127c8db3bf6b8d0908061b8f9fa6d53a8.
+
+## M1 — critérios obrigatórios de aprovação
+
+1. **Copilot — aprovação visual:** comparar a imagem de referência aprovada `docs/specifications/visual/P02.png` (e `P02-dimensions.png` para medidas) com uma captura real do jogo em execução, identificada pelo commit e pela resolução de 1920 × 1080. Conferir geometria 4:3 e distribuição P02 (288 + 1440 + 192), aparência dos controles 06 e B09, comandos auxiliares e ausência de molduras/margens na área do jogo. O cenário e o HUD existentes são preservados: não exigir que a arte provisória de gameplay reproduza a ilustração conceitual. Registrar a avaliação efetivamente emitida pelo Copilot, com referência, captura, divergências e veredito explícito. Corrigir divergências impeditivas e repetir a revisão. Não substituir por revisão de outra IA ou CI verde.
+2. **Desenvolvedor — aprovação final:** após aprovação do Copilot, disponibilizar APK Android privada da versão avaliada, a captura real e a avaliação visual ao desenvolvedor (proprietário) para homologação dos controles e aprovação explícita. Não presumir aceite.
+
+Os dois gates são cumulativos e sequenciais. Testes automatizados e preservação do gameplay continuam pré-requisitos técnicos, não substitutos das aprovações. Não concluir M1 nem iniciar M2 antes das duas aprovações. Não alterar gameplay nesta etapa.
+
+Checkpoint: critérios registrados por decisão do proprietário. Aprovação Copilot: pendente; aprovação desenvolvedor: pendente. Não foi executada revisão visual, build ou novo teste nesta iteração documental. Base 8568c4c8e89e8cac86d33bd57008239a1af0b296.
