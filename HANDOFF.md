@@ -11,3 +11,6 @@ Owner selected P02, 60/40 side allocation. 1920×1080 = 288 + 1440 + 192 px; log
 
 ## P02 visual archive checkpoint
 Owner requested approved raster plus measured version in docs. Added docs/specifications/visual/P02-layout.svg and README.md with exact dimensions and SHA-256 of locally prepared PNGs. Binary PNG upload blocked: connector accepts text or base64 but no direct attachment-to-GitHub transfer; do not claim PNGs are in repository. Pending manual upload of P02.png and P02-dimensions.png to docs/specifications/visual/. Original raster 1920×1080 and annotation sheet 1920×1230; original content preserved. No runtime changes.
+
+## P02 binary archive transfer
+GitHubBinaryTransfer: both original blobs created from private Library staging using 256-line windows in groups of four, avoiding prior tool-call limit. Local SHA-256 and Git blob IDs confirmed: P02.png 1528483 bytes e2c07327a6215f089c5322312a6becccdeff4713; P02-dimensions.png 1551110 bytes ba811946c0b7577a716a11e6cafde9576052e6fd. Both added to docs/specifications/visual/ on existing migration PR; immutable read-back pending at this checkpoint. No game code changed.

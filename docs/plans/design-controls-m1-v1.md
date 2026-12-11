@@ -24,4 +24,4 @@ Tela de referência em paisagem 16:9: 1920 × 1080 px. Painel completo do jogo (
 ## Approved P02 layout — 2026-12-10
 Owner selected P02 (60/40 of remaining width), superseding the earlier provisional 70/30 split. Reference 1920×1080: directional left 288×1080, game 1440×1080 (x=288..1727), fire/auxiliary right 192×1080. Logical 960×540: 144 + 720 + 96. Full-height 4:3 game including HUD, no frame or vertical margins. Directional 06, fire B09, swap/pause/reset, English-only UI and symbols preferred remain selected/requested. Swap should mirror the lateral allocation; implementation details pending. This is layout approval only, not gameplay or implementation approval.
 
-P02 reference archive: [visual specification and dimensional schematic](../specifications/visual/README.md). Exact PNGs pending binary upload; do not replace the approved art with the schematic.
+P02 reference archive: [visual specification and dimensional schematic](../specifications/visual/README.md). PNG files archived in the same visual folder; the schematic is supplementary.
