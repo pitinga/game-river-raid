@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — authenticated synthetic transport PASS (2026-12-11)
+Run https://github.com/pitinga/game-river-raid/actions/runs/48847553482, exact head 53d0fe7ff832ff3f367f356bbf2f26993a69dd6d, job 150204004669 completed success. Dedicated GitHub App minted temporary token, read validated synthetic input from designated private repository, wrote synthetic receipt and verified readback. Actual job logs show Authenticated synthetic round-trip PASS and Token revoked. No restricted original input or private training. Owner configuration now functionally validated for synthetic access; App installation and key remain active. Real-data execution still requires documented rights and separate security review of full runtime, dependencies and data handling; no real training trigger or merge. Mandatory phase-exit revocation remains.
+
 ## Current checkpoint — direct authenticated synthetic pilot requested (2026-12-11)
 Owner reports environment setup complete, including branch restriction, reviewer and credentials; administrative settings cannot be independently read through the connector. Reviewed pinned workflow at 8c857123df6647c691879e0647e373c5b3a616a6 and other workflow files: no other environment or credential references on this HEAD. Request is synthetic only, no original content or training. Owner must verify protected environment approval and exact workflow SHA before approving. Next inspect actual run, token revocation, private receipt and archive readback. Mandatory phase-exit revocation remains in force; no real-data transport until rights and security gates are met.
 
