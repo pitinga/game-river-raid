@@ -1,5 +1,5 @@
 # Gameplay requirements
-Faithful original gameplay with independent modern audiovisual presentation. Sole code baseline is standalone classic prototype.
+Faithful original visual, audio and gameplay experience in M2, independently implemented; modern audiovisual presentation in M4. Sole code baseline is standalone classic prototype.
 
 | ID | Requirement | Acceptance |
 |---|---|---|
@@ -8,7 +8,7 @@ Faithful original gameplay with independent modern audiovisual presentation. Sol
 | RR-03 | Deterministic bounded streaming | Seeded blocks, stable entities, bounded memory, 30/60/120 FPS replay, traversable routes |
 | RR-04 | Fair collisions/refueling | Readable silhouettes, viable routes, FUEL indestructible per owner |
 | RR-05 | Display experiments | Matched 4:3 landscape side controls, 16:9 and portrait variants without stretching or hidden simulation changes |
-| RR-06 | Modern presentation | Original polished art/audio after gameplay acceptance; visual instructions, low fuel HUD/audio only |
+| RR-06 | Classical visual and audio fidelity (M2); modern presentation (M4) | Verified original Atari 2600 reference, independently recreated art/audio, documented comparison; modern polish after M3; visual instructions, low fuel HUD/audio only, subject to explicit owner decisions |
 | RR-07 | Android QA | Isolated private ARM64 APK and physical playtest; no store/release without authorization |
 
 Prototype covers a subset; final parity and orientation unapproved. No historical art archive or old implementation transferred.
@@ -28,3 +28,6 @@ A referência lógica e visual única aprovada para M1 é 1920 × 1080 (16:9), c
 2. **Desenvolvedor — aprovação final:** após aprovação do Copilot, disponibilizar APK Android privada da versão avaliada, a captura real e a avaliação visual ao desenvolvedor (proprietário) para homologação dos controles e aprovação explícita. Não presumir aceite.
 
 Os dois gates são cumulativos e sequenciais. Testes automatizados e preservação do gameplay continuam pré-requisitos técnicos, não substitutos das aprovações. Não concluir M1 nem iniciar M2 antes das duas aprovações. Não alterar gameplay nesta etapa.
+
+## M2 — Fidelidade integral
+Aprovação de M1 não encerra fidelidade do jogo. M2 exige acervo de evidências do River Raid Atari 2600 original (sem clones/ports/remakes), comparação visual, sonora e dinâmica e homologação dos três eixos. Ver [plano M2](../plans/feature-original-fidelity-m2-v1.md). Referências originais restritas segundo direitos aplicáveis; não importar ROM, código ou mídia protegida para produção. FUEL indestrutível e outras exceções do proprietário preservadas até decisão explícita. M3 trata controles; M4 modernização audiovisual.
