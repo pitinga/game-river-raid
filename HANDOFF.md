@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — direct authenticated synthetic pilot requested (2026-12-11)
+Owner reports environment setup complete, including branch restriction, reviewer and credentials; administrative settings cannot be independently read through the connector. Reviewed pinned workflow at 8c857123df6647c691879e0647e373c5b3a616a6 and other workflow files: no other environment or credential references on this HEAD. Request is synthetic only, no original content or training. Owner must verify protected environment approval and exact workflow SHA before approving. Next inspect actual run, token revocation, private receipt and archive readback. Mandatory phase-exit revocation remains in force; no real-data transport until rights and security gates are met.
+
 ## Current checkpoint — temporary App access approved (2026-12-11)
 Owner explicitly authorized temporary access to the existing designated private repository and required revocation at phase exit. Prepared dormant synthetic-only authenticated workflow and setup/revocation guide; no real credentials, no installation or environment configured by connector. Required owner environment review and scoped App installation; do not trigger before configuration and verification. Real-data rights/security remain a separate gate. Mandatory revocation and proof before phase closure. No merge or private training.
 

@@ -1,0 +1,6 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "classification": "SYNTHETIC_PUBLIC_SAFE",
+  "purpose": "direct authenticated synthetic round trip only"
+}
