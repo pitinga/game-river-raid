@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — synthetic transport round-trip verified (2026-12-11)
+Public run https://github.com/pitinga/game-river-raid/actions/runs/48842582011 exact SHA 55f0675e93ba5d3d03b87417dab16e869b14f866: all 35 tests passed (19 search, 16 transport), public-safe receipt generated. Independent SHA256 and Git blob identity verified; receipt archived and read back using authenticated connector. Runner-to-private access NOT RUN; destination checks simulated, no credential or authorization changes. The synthetic pilot is complete. Real restricted-data processing remains blocked pending rights, approved scoped credentials and security validation. Do not start private training or merge/release; no gameplay change.
+
 ## Current checkpoint — synthetic transport pilot (2026-12-11)
 A deliberately fabricated, public-safe fixture was transferred via the authenticated connector, not by the Actions runner. Added a pinned-input contract, strict synthetic-only classification, destination metadata and branch/HEAD checks, 16 synthetic tests, and a synthetic receipt emitted by the standard public CI. No real credentials or restricted data added. This does not authenticate the runner to the private repository; the return receipt must be verified and stored through the connector. CI pending. Next verify exact-head CI and receipt; no real-data transfer until rights and credential/security gates are resolved.
 
