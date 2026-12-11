@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — CI public-first (2026-12-11)
+Owner approved public-first validation. Prepared documentation-only branch from eb6adb0328fcc5f5afd130ccbcbd192e5a459ab6; defer public workflow changes to a consolidated integration cycle after the active reference collection is archived. No original material or restricted data added. No CI requested, no merge. Next implement and validate non-restricted test components; retain restricted material in authorized storage and require explicit rights/security gates before any real-data transport.
+
 ## Current checkpoint — M2-02 collection initiated (2026-12-11)
 Original Stella 7.0 NTSC runtime PASS; five PNGs 320x228, PCM stereo 48kHz 8.992125 s, permanent restricted archive confirmed (17 files, original ZIP, 16 checksums). Owner approved HUD exception: lives left, score right of classic centered fuel gauge, omit Activision, reduce grey band's height, preserve overall 4:3 and classic look; exact height not decided. Documented in plan, requirements and roadmap. Owner noted initial ship collision, requested continuation; private CI collection configured fire before reset, 60s Stella 1x attempt, lossless FLAC with exact PCM equality and separate accelerated ALE 0.12.1 legal-input exploration up to 18k frames. Bridge reward candidates not confirmed crossings. Actual new run pending; private handoff has refs. No gameplay code, merge or APK. Licensing NOT VERIFIED. Next verify collection outcomes and archive, inspect bridge sequences and expand coverage.
 
