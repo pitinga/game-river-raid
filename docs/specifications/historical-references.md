@@ -18,3 +18,6 @@
 
 The disassembly was read through GitHub at the pinned SHA. Repository API license metadata is null and a LICENSE file lookup returned 404. The code explicitly identifies Activision copyright. Public availability is not a redistribution license. The manual also identifies copyright. Preserve verified links, commit identifiers and independently authored measurements/specifications, not complete manual scans, ROM bytes, copied code, art, maps or branding in the public project. Obtain appropriate rights before any literal port or distribution. A private reference study is distinct from permission to ship a derivative. No claim of legal clearance.
 
+
+## M2-01 — Authenticity and emulator baseline
+See [original reference environment](original-reference-environment.md) for the verified catalog identity, tooling selection and actual execution blocker.

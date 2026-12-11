@@ -4,7 +4,7 @@ version: "1.0"
 date_created: "2026-12-11"
 last_updated: "2026-12-11"
 owner: "Desenvolvedor do projeto"
-status: Planned
+status: In progress
 tags: [M2, fidelity, Atari2600, reference, audio, gameplay]
 ---
 
@@ -105,4 +105,4 @@ Formato de acervo proposto: sessão identificada com manifest.json, checksums SH
 - https://stella-emu.github.io/docs/debugger.html (depuração, avanço e estados)
 - ROADMAP.md; M3/M4 preservadas.
 
-Estado: planejamento concluído, M2-01 próxima. Nenhum emulador executado, ROM autenticada, captura de áudio/vídeo criada, código modificado ou teste executado nesta iteração.
+Estado: M2-01 parcialmente executada. Identidade esperada confirmada, Stella 7.0 selecionado, ambiente inspecionado e verificador de ROM testado com dados sintéticos (7/7). Falta cópia de procedência confirmada e execução do emulador. NOT VERIFIED; M2-02 ainda não iniciada. Ver docs/specifications/original-reference-environment.md. Nenhum código do jogo alterado.
