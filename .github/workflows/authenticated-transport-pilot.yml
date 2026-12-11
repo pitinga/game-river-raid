@@ -44,7 +44,7 @@ jobs:
                   raise ValueError("unexpected redirect")
           opener = urllib.request.build_opener(NoRedirect())
           def api(path, method="GET", payload=None):
-              if not path.startswith("/") or not token:
+              if (path and not path.startswith("/")) or not token:
                   raise ValueError("invalid request")
               data = None if payload is None else json.dumps(payload).encode()
               req = urllib.request.Request(root+path, data=data, method=method, headers={
@@ -59,7 +59,7 @@ jobs:
               if not condition: raise ValueError("synthetic transport contract rejected")
           try:
               require(target.isdecimal())
-              meta=api("/"); require(str(meta["id"])==target and meta["private"] is True)
+              meta=api(""); require(str(meta["id"])==target and meta["private"] is True)
               refpath="/git/ref/heads/"+branch
               require(api(refpath)["object"]["sha"]==expected_head)
               path="/contents/docs/ci-transport-synthetic/input.json?ref="+expected_head
