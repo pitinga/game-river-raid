@@ -1,4 +1,4 @@
-# Local secrets and transient files; adapt to verified stack
+# Local secrets and transient files
 .env
 .env.*
 !.env.example
@@ -6,3 +6,12 @@
 .DS_Store
 Thumbs.db
 *.tmp
+
+# Godot / Android outputs
+.godot/
+android/
+build/
+*.apk
+*.aab
+*.keystore
+*.jks

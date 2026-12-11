@@ -1,0 +1,7 @@
+# Current architecture
+
+Sole baseline: [standalone prototype f2bc012](https://github.com/pitinga/game-retro-arcade-mobile/tree/f2bc01277722504735d34b2a203dd77b42e67063/prototypes/g01-classic). Root native Godot manifests, Godot 4.7.2 stable, GDScript, GL Compatibility. src/model.gd: RefCounted fixed 60Hz simulation, normalized 160×160 world, seeded 32-unit blocks, 16 per sector, bounded streaming, continuous successful crossing, fuel, collision, shots, score, lives and retry. src/screen.gd and screen.tscn: provisional vector rendering, 960×540 landscape, central 720×540 4:3 panel including HUD, lateral touch/keyboard. tests/test_model.gd: original regression. scripts/verify-godot.sh: pinned official engine integrity check. Android debug package remains com.pitinga.retroarcademobile.g01classicqa; fresh debug keys may require uninstalling earlier QA APK. No shell, other games or historical art. Model unchanged; only paths, exclusions, workflow and docs adapted. New CI required.
+
+## Referência aprovada para a próxima implementação M1
+A referência lógica e visual única aprovada para M1 é 1920 × 1080 (16:9), com painel de jogo 1440 × 1080 (4:3), direcional 288 × 1080 e disparo/auxiliares 192 × 1080. O escalonamento para dispositivos não altera a referência de projeto. A resolução interna de renderização e a adaptação a outros aspectos não estão definidas por esta decisão.
+O parágrafo acima descreve o protótipo vigente, não a geometria aprovada para M1. project.godot e código ainda não foram migrados.

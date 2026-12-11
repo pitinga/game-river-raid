@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+<title>P02 — exact reference dimensions</title><desc>1920 by 1080, left 288, game 1440, right 192. Game full-height 4:3.</desc>
+<rect width="1920" height="1080" fill="#242629"/><rect x="288" width="1440" height="1080" fill="#245d98"/>
+<g fill="white" font-family="sans-serif" text-anchor="middle"><text x="1008" y="85" font-size="38" font-weight="bold">P02 — 1920 × 1080</text><text x="1008" y="480" font-size="112" font-weight="bold">4:3</text><text x="1008" y="560" font-size="60">1440 × 1080 px</text><text x="1008" y="625" font-size="42">75% width · 100% height</text>
+<text x="144" y="150" font-size="52" font-weight="bold">60%</text><text x="1824" y="150" font-size="42" font-weight="bold">40%</text><text x="144" y="980" font-size="38">288 px</text><text x="1824" y="980" font-size="32">192 px</text></g>
+<circle cx="144" cy="630" r="122" fill="#111214" stroke="#96999c" stroke-width="12"/><circle cx="1824" cy="630" r="73" fill="#d52520" stroke="#8e1414" stroke-width="8"/>
+<g stroke="white" stroke-width="3" fill="none"><path d="M288 1025V1060M1728 1025V1060M288 1040H1728"/></g><text x="1008" y="1015" font-family="sans-serif" font-size="30" fill="white" text-anchor="middle">1440 px</text></svg>
