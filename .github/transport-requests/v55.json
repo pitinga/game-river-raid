@@ -1,0 +1,13 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "video_source_run": 48853380041,
+  "video_frames": 18000,
+  "budget_seconds": 21600,
+  "segments": 2,
+  "segment_seconds": 10800,
+  "workers": 4,
+  "max_frames": 216000,
+  "goal_frames": 216000,
+  "classification": "RESTRICTED_PRIVATE_REFERENCE"
+}
