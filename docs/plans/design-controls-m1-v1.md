@@ -17,3 +17,6 @@ Ten original vector concept alternatives, all using identical schematic game ill
 10 Minimal floating: low-profile dark circular control with red thumb nub.
 
 Fire button remains one red round Atari-inspired button in all concepts, independent of direction. No assets copied from NES/Atari; original geometric mockups. Concept art is not executable UI or actual game capture. User must select variant(s) before any game programming. Make a Game, Awesome AI-Built Games (Pong Arcade and Oyster Arcade descriptions, not played) and Awesome Gamedev Agent Skills UI/UX/art guidance consulted; no external builder, no source reuse. 
+
+## Geometria obrigatória aprovada — 2026-12-10
+Tela de referência em paisagem 16:9: 1920 × 1080 px. Painel completo do jogo (incluindo HUD) em 4:3: 1440 × 1080 px, exatamente 75% da largura e 100% da altura, sem moldura, margem superior ou inferior. Os 480 px restantes são exclusivos dos controles. P01: esquerda 240 / direita 240; P02: 288 / 192; P03: 336 / 144. Proporções P01–P03 ainda em avaliação. Validar geometricamente os mockups; não confiar na proporção aparente gerada por IA. Resolução lógica equivalente 960 × 540, painel 720 × 540. Não alterar gameplay. Em telas com outras proporções, preservar 4:3 e altura útil quando houver largura suficiente; política de adaptação ainda não aprovada.

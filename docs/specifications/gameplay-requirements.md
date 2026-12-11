@@ -12,3 +12,6 @@ Faithful original gameplay with independent modern audiovisual presentation. Sol
 | RR-07 | Android QA | Isolated private ARM64 APK and physical playtest; no store/release without authorization |
 
 Prototype covers a subset; final parity and orientation unapproved. No historical art archive or old implementation transferred.
+
+## Geometria obrigatória aprovada — 2026-12-10
+Tela de referência em paisagem 16:9: 1920 × 1080 px. Painel completo do jogo (incluindo HUD) em 4:3: 1440 × 1080 px, exatamente 75% da largura e 100% da altura, sem moldura, margem superior ou inferior. Os 480 px restantes são exclusivos dos controles. P01: esquerda 240 / direita 240; P02: 288 / 192; P03: 336 / 144. Proporções P01–P03 ainda em avaliação. Validar geometricamente os mockups; não confiar na proporção aparente gerada por IA. Resolução lógica equivalente 960 × 540, painel 720 × 540. Não alterar gameplay. Em telas com outras proporções, preservar 4:3 e altura útil quando houver largura suficiente; política de adaptação ainda não aprovada.
