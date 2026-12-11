@@ -3,7 +3,7 @@
 Objetivo: reproduzir fielmente a experiência de jogo do River Raid original com apresentação audiovisual moderna e própria. O protótipo clássico migrado é a única base de implementação.
 
 ## M1 — Ajustar controles
-**Prioridade atual.** Escopo exclusivo dos controles: não alterar modelo, mecânicas, velocidade, cenários, sprites ou HUD do jogo nesta etapa. Preservar painel 4:3; distribuir a largura excedente 60% para o direcional e 40% para disparo e controles auxiliares (P02 aprovado). Direcional único, com toque no centro e movimento contínuo do dedo, não quatro botões independentes. [Propostas visuais M1](docs/plans/design-controls-m1-v1.md); P02, direcional 06 e disparo B09 selecionados; programação ainda não iniciada. A lateral esquerda para direção é hipótese visual inicial; preservar teclado e funcionalidade de pausa, com posição de pausa ainda a decidir.
+**Prioridade atual.** Escopo exclusivo dos controles: não alterar modelo, mecânicas, velocidade, cenários, sprites ou HUD do jogo nesta etapa. Preservar painel 4:3; distribuir a largura excedente 60% para o direcional e 40% para disparo e controles auxiliares (P02 aprovado). Direcional único, com toque no centro e movimento contínuo do dedo, não quatro botões independentes. [Propostas visuais M1](docs/plans/design-controls-m1-v1.md); P02, direcional 06 e disparo B09 selecionados; implementação candidata em validação. A lateral esquerda para direção é hipótese visual inicial; preservar teclado e funcionalidade de pausa, com posição de pausa ainda a decidir.
 **Aceite:** controles previsíveis, precisos e confortáveis, homologados pelo proprietário em APK Android privada. Sem iniciar o aprimoramento gráfico.
 
 ## M2 — Fidelidade ao jogo original
@@ -18,7 +18,7 @@ Somente após M2. Produzir alternativas visuais com pequenas variações, aprova
 | Marco | Situação |
 |---|---|
 | Preparação — migração do protótipo | CI aprovada; PR #1 aguarda integração |
-| M1 — Ajustar controles | Próxima etapa |
+| M1 — Ajustar controles | Implementação candidata; CI e APK privada pendentes |
 | M2 — Fidelidade ao jogo original | Aguardando M1 |
 | M3 — Aprimoramento gráfico | Aguardando M2 |
 

@@ -1,12 +1,12 @@
 extends Node2D
 const Model = preload("res://src/model.gd")
-const FIELD := Rect2(120, 0, 720, 480)
-const CANVAS := Vector2(960, 540)
+const FIELD := Rect2(120, 0, 720, 480) # Legacy artwork coordinates only; rendered at 2x into P02.
+const CANVAS := Vector2(1920, 1080)
 const COLORS := {"water":Color("#245d98"), "land":Color("#527842"), "shore":Color("#b3a75b"), "hud":Color("#142432"), "ink":Color("#f1e1b5")}
-const BUTTONS := {"left":Rect2(5, 300, 52, 64), "right":Rect2(63, 300, 52, 64), "up":Rect2(34, 220, 52, 64), "down":Rect2(34, 380, 52, 64), "fire":Rect2(856, 298, 88, 88), "pause":Rect2(870, 16, 68, 60)}
 var m: Model = Model.new()
 var fingers: Dictionary = {}
 var mouse_action: String = ""
+var swapped := false
 var scale_factor: float = 1.0
 var offset := Vector2.ZERO
 var font: Font = ThemeDB.fallback_font
@@ -21,36 +21,88 @@ func _layout() -> void:
 	var size := get_viewport_rect().size
 	scale_factor = minf(size.x / CANVAS.x, size.y / CANVAS.y)
 	offset = (size - CANVAS * scale_factor) * 0.5
+	clear_inputs()
 	queue_redraw()
+
+func clear_inputs() -> void:
+	fingers.clear()
+	mouse_action = ""
+
+func _notification(what: int) -> void:
+	if what == NOTIFICATION_APPLICATION_FOCUS_OUT or what == NOTIFICATION_APPLICATION_PAUSED:
+		clear_inputs()
+
+func game_rect() -> Rect2:
+	return Rect2(192 if swapped else 288, 0, 1440, 1080)
+
+func direction_center() -> Vector2:
+	return Vector2(1776 if swapped else 144, 600)
+
+func fire_center() -> Vector2:
+	return Vector2(96 if swapped else 1824, 600)
+
+func aux_center(i: int) -> Vector2:
+	return Vector2(fire_center().x + float(i - 1) * 54.0, 100)
+
+func direction_at(p: Vector2) -> String:
+	var delta := p - direction_center()
+	if delta.length() < 24.0:
+		return "direction"
+	var a := ""
+	if absf(delta.x) >= absf(delta.y) * 0.5:
+		a += "right" if delta.x > 0 else "left"
+	if absf(delta.y) >= absf(delta.x) * 0.5:
+		a += "down" if delta.y > 0 else "up"
+	return "direction:" + a
 
 func action_at(pos: Vector2) -> String:
 	var p := (pos - offset) / scale_factor
-	for key in BUTTONS:
-		if BUTTONS[key].has_point(p):
-			return str(key)
+	if p.distance_to(direction_center()) <= 126.0:
+		return direction_at(p)
+	if p.distance_to(fire_center()) <= 82.0:
+		return "fire"
+	for i in range(3):
+		if p.distance_to(aux_center(i)) <= 24.0:
+			return ["swap", "pause", "reset"][i]
 	return ""
 
 func press_action(action: String) -> void:
-	if m.ended and action != "":
+	if action == "swap":
+		swapped = not swapped
+		clear_inputs()
+	elif action == "reset":
+		m.reset()
+		clear_inputs()
+	elif m.ended and action != "":
 		m.reset()
 	elif action == "pause":
 		m.paused = not m.paused
 
+func drag_action(previous: String, pos: Vector2) -> String:
+	if previous.begins_with("direction"):
+		return direction_at((pos - offset) / scale_factor)
+	if previous == "fire":
+		return "fire"
+	return previous
+
 func _input(event: InputEvent) -> void:
 	if event is InputEventScreenTouch:
-		if event.pressed:
+		if event.pressed and not event.canceled:
 			var a := action_at(event.position)
 			press_action(a)
-			fingers[event.index] = a
+			if a.begins_with("direction") or a == "fire":
+				fingers[event.index] = a
 		else:
 			fingers.erase(event.index)
 	elif event is InputEventScreenDrag:
 		if fingers.has(event.index):
-			fingers[event.index] = action_at(event.position)
+			fingers[event.index] = drag_action(str(fingers[event.index]), event.position)
 	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT:
 		mouse_action = action_at(event.position) if event.pressed else ""
 		if event.pressed:
 			press_action(mouse_action)
+	elif event is InputEventMouseMotion and mouse_action != "":
+		mouse_action = drag_action(mouse_action, event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
 		if event.keycode == KEY_ESCAPE or event.keycode == KEY_P:
 			press_action("pause")
@@ -58,7 +110,12 @@ func _input(event: InputEvent) -> void:
 			m.reset()
 
 func active(action: String) -> bool:
-	return action in fingers.values() or mouse_action == action
+	if mouse_action.contains(action):
+		return true
+	for a in fingers.values():
+		if str(a).contains(action):
+			return true
+	return false
 
 func _physics_process(_dt: float) -> void:
 	var steer := float(int(active("right") or Input.is_key_pressed(KEY_RIGHT)) - int(active("left") or Input.is_key_pressed(KEY_LEFT)))
@@ -66,15 +123,59 @@ func _physics_process(_dt: float) -> void:
 	m.step(steer, throttle, active("fire") or Input.is_key_pressed(KEY_SPACE))
 	queue_redraw()
 
+func _draw() -> void:
+	draw_set_transform(offset, 0.0, Vector2.ONE * scale_factor)
+	draw_rect(Rect2(Vector2.ZERO, CANVAS), Color("#202124"))
+	var d := direction_center()
+	var f := fire_center()
+	var stripes := [Color("#e7c348"), Color("#e18a31"), Color("#b74431")]
+	for i in range(3):
+		var x := d.x - 144.0
+		draw_rect(Rect2(x, 160 + i * 24, 288, 17), stripes[i])
+	label_at("ATARI RETRO", d + Vector2(-112, -490), 30)
+	draw_circle(d, 126, Color("#77797b"), true, -1.0, true)
+	draw_circle(d, 119, Color("#222326"), true, -1.0, true)
+	draw_circle(d, 106, Color("#343537"), true, -1.0, true)
+	draw_circle(d, 94, Color("#191a1c"), true, -1.0, true)
+	for i in range(4):
+		var angle := float(i) * PI / 2.0
+		var v := Vector2.RIGHT.rotated(angle)
+		var tangent := v.rotated(PI / 2.0)
+		var keys := ["right", "down", "left", "up"]
+		var ink := Color("#e4e4e4") if active(keys[i]) else Color("#929496")
+		draw_polyline(PackedVector2Array([d + v * 56 + tangent * 15, d + v * 77, d + v * 56 - tangent * 15]), ink, 7.0, true)
+	draw_circle(f, 82, Color("#77797b"), true, -1.0, true)
+	draw_circle(f, 77, Color("#151618"), true, -1.0, true)
+	draw_circle(f, 68, Color("#8e201e") if active("fire") else Color("#c8332c"), true, -1.0, true)
+	draw_circle(f, 63, Color("#a22523") if active("fire") else Color("#d34239"), true, -1.0, true)
+	for i in range(3):
+		var a := aux_center(i)
+		draw_circle(a, 24, Color("#686a6b"), true, -1.0, true)
+		draw_circle(a, 21, Color("#303134"), true, -1.0, true)
+		var ink := Color("#e5e5e5")
+		if i == 0:
+			draw_line(a + Vector2(-12,-5), a + Vector2(12,-5), ink, 3, true)
+			draw_line(a + Vector2(12,-5), a + Vector2(6,-11), ink, 3, true)
+			draw_line(a + Vector2(12,5), a + Vector2(-12,5), ink, 3, true)
+			draw_line(a + Vector2(-12,5), a + Vector2(-6,11), ink, 3, true)
+		elif i == 1:
+			draw_rect(Rect2(a + Vector2(-8,-10), Vector2(5,20)), ink)
+			draw_rect(Rect2(a + Vector2(3,-10), Vector2(5,20)), ink)
+		else:
+			draw_arc(a, 10, -PI * 0.25, PI * 1.5, 24, ink, 3, true)
+			draw_line(a + Vector2(0,-10), a + Vector2(7,-13), ink, 3, true)
+			draw_line(a + Vector2(0,-10), a + Vector2(5,-4), ink, 3, true)
+	# Preserve the entire legacy game/HUD artwork and its relative positions.
+	draw_set_transform(offset + Vector2(game_rect().position.x - 240.0, 0) * scale_factor, 0.0, Vector2.ONE * scale_factor * 2.0)
+	draw_game()
+
 func world(px: float, z: float) -> Vector2:
 	return FIELD.position + Vector2(px * FIELD.size.x / Model.W, m.screen_y(z) * FIELD.size.y / Model.VIEW_H)
 
 func label_at(text: String, p: Vector2, size: int, color: Color = Color.WHITE) -> void:
 	draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, color)
 
-func _draw() -> void:
-	draw_set_transform(offset, 0.0, Vector2.ONE * scale_factor)
-	draw_rect(Rect2(Vector2.ZERO, CANVAS), Color("#0e1820"))
+func draw_game() -> void:
 	draw_rect(FIELD, COLORS.land)
 	var left := PackedVector2Array()
 	var right := PackedVector2Array()
@@ -141,12 +242,6 @@ func _draw() -> void:
 	draw_rect(Rect2(490,510,160,14),Color("#324651"))
 	draw_rect(Rect2(490,510,160*m.fuel/100.0,14),Color("#d95c42") if m.fuel<25.0 else Color("#cdd768"))
 	label_at("S%02d"%m.sector,Vector2(750,515),22,COLORS.ink)
-	var symbols := {"left":"◀","right":"▶","up":"▲","down":"▼","fire":"●","pause":"Ⅱ"}
-	for key in BUTTONS:
-		var rect: Rect2 = BUTTONS[key]
-		draw_rect(rect,Color("#526b75") if active(key) else Color("#293e49"))
-		draw_rect(rect,Color("#819399"),false,2.0)
-		label_at(symbols[key],rect.get_center()+Vector2(-12,12),30)
 	if m.paused or m.ended:
 		draw_rect(Rect2(250,170,460,130),Color("#142432"))
 		label_at("GAME OVER" if m.ended else "PAUSE",Vector2(395,222),30)
