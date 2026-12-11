@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — M2-01 original ROM identity verified (2026-12-11)
+Owner requested acquisition and restricted archival. Actual 4096-byte USA/NTSC ROM retrieved from Atarimania via private CI, exact catalog CRC32/MD5/SHA1 verified; local independent SHA256 4c6842b8af64fc75e599b773821b3e6bee8e5028f5d63414821b0d63f0b2dfe9 and Git blob identity verified. Binary, source metadata, checksum and documentation archived in restricted repository branch; private handoff holds details. Distribution license NOT VERIFIED; no original bytes/media in public repository or APK. No gameplay changes. M2-01 still open pending real Stella execution and audio/video capture configuration, then M2-02. ROADMAP, plan and reference specification updated. No merge or new APK.
+
 ## Current checkpoint — M2-01 (2026-12-11)
 Confirmed original USA NTSC identity using No-Intro and Stella 7.0 DefProps: 4096 bytes, CRC32 c3eb7e1e, MD5 393948436d1f4cc3192410bb918f9724, SHA1 40329780402f8247f294fe884ffc56cc3da0c62d. Latest stable Stella 7.0 verified via official downloads and release API. Local Debian 13 x86_64 has Xvfb/FFmpeg, lacks Stella; targeted mounted-file search found no ROM candidate. Added scripts/verify_original_rom.py (7/7 local synthetic checks; real positive NOT RUN), documented provenance and emulator procedure in docs/specifications/original-reference-environment.md. No original binaries, media, emulator installation or gameplay changes. M2-01 BLOCKED pending authorized candidate ROM and actual emulator execution; no M2-02 yet. Next validate provenance and hashes, run Stella, verify NTSC and audio/video capture. ROADMAP, M2 plan, historical reference index and scripts README updated. Baseline d7f04a586893f4ddab9894f0ffb30ed3f626235c.
 

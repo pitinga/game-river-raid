@@ -52,7 +52,7 @@ Capturas planejadas:
 - Sons isolados quando possível e trechos completos sincronizados; confirmar cada som presente antes de catalogar.
 - Amostra repetível com tempo/quadros, estado inicial, entrada e eventos; ampliar cobertura conforme progressão e evidência.
 
-Formato de acervo proposto: sessão identificada com manifest.json, checksums SHA-256, imagens PNG, sequências/video, audio WAV, input traces e medidas. Armazenamento local/restrito a definir com proprietário; nunca colocar ROM ou mídia protegida no repo público. Preservar arquivos brutos; recortes analíticos separados. Captura secundária de hardware original ou gameplay identificado só como complemento, com proveniência; nada de clones ou screenshots aleatórios.
+Formato de acervo proposto: sessão identificada com manifest.json, checksums SHA-256, imagens PNG, sequências/video, audio WAV, input traces e medidas. Armazenamento restrito aprovado pelo proprietário; nunca colocar ROM ou mídia protegida no repo público. Preservar arquivos brutos; recortes analíticos separados. Captura secundária de hardware original ou gameplay identificado só como complemento, com proveniência; nada de clones ou screenshots aleatórios.
 
 ## 3. Alternatives
 
@@ -64,7 +64,7 @@ Formato de acervo proposto: sessão identificada com manifest.json, checksums SH
 ## 4. Dependencies
 
 - DEP-001: M1 aprovada com ressalvas; congelar referência de controles.
-- DEP-002: acesso autorizado à edição original e ambiente de execução; nenhum arquivo original fornecido/validado neste ciclo.
+- DEP-002: ROM USA/NTSC adquirida e identidade binária validada; arquivo arquivado em acervo restrito por solicitação do proprietário. Licença de distribuição não verificada. Ambiente de execução ainda pendente.
 - DEP-003: direitos e local de armazenamento das evidências definidos antes de transferir mídia.
 - DEP-004: manual e benchmark histórico disponíveis; pipeline privado e aprovação do desenvolvedor para homologação.
 
@@ -74,7 +74,7 @@ Formato de acervo proposto: sessão identificada com manifest.json, checksums SH
 - FILE-002: docs/specifications/gameplay-requirements.md: requisitos e divergências aprovadas.
 - FILE-003: src, assets, tests: mudanças próprias conforme matriz de diferenças aprovada; sem mídia original.
 - FILE-004: ROADMAP.md, HANDOFF.md e este plano: estado, decisões, resultados.
-- FILE-005: acervo restrito fora do Git público; caminho definitivo depende de autorização e direitos.
+- FILE-005: acervo restrito fora do Git público; localização registrada no planejamento privado.
 
 ## 6. Testing
 
@@ -105,4 +105,4 @@ Formato de acervo proposto: sessão identificada com manifest.json, checksums SH
 - https://stella-emu.github.io/docs/debugger.html (depuração, avanço e estados)
 - ROADMAP.md; M3/M4 preservadas.
 
-Estado: M2-01 parcialmente executada. Identidade esperada confirmada, Stella 7.0 selecionado, ambiente inspecionado e verificador de ROM testado com dados sintéticos (7/7). Falta cópia de procedência confirmada e execução do emulador. NOT VERIFIED; M2-02 ainda não iniciada. Ver docs/specifications/original-reference-environment.md. Nenhum código do jogo alterado.
+Estado: M2-01 parcialmente executada. ROM USA/NTSC baixada, quatro identificadores conferidos, SHA-256 calculado e reconferido localmente; arquivo e manifesto arquivados em acervo restrito autorizado pelo proprietário. Licença de distribuição NOT VERIFIED. Stella 7.0 selecionado; execução real e configuração audiovisual ainda pendentes. M2-02 não iniciada. Ver docs/specifications/original-reference-environment.md. Nenhum código do jogo alterado.

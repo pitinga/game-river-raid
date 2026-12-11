@@ -25,7 +25,7 @@ Somente após M3. Produzir alternativas visuais com pequenas variações, aprova
 |---|---|
 | Preparação — migração do protótipo | CI aprovada; PR #1 aguarda integração |
 | M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
-| M2 — Fidelidade integral ao jogo original | M2-01 parcialmente executada; identidade e procedimento registrados; bloqueada pela ausência de ROM com procedência confirmada e Stella em execução |
+| M2 — Fidelidade integral ao jogo original | M2-01 parcialmente executada; ROM USA/NTSC autenticada e arquivada em acervo restrito; execução do Stella e configuração de captura pendentes; licença de distribuição não verificada |
 | M3 — Segunda rodada de aprimoramento dos controles | Aguardando M2 |
 | M4 — Aprimoramento gráfico | Aguardando M3 |
 
