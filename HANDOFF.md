@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-02 — replay audiovisual final N+1 (requisito aprovado em 2026-12-11)
+Ao encerrar a busca V5.x, executar uma simulação adicional dedicada à melhor trajetória validada (ranking de sobrevivência e vidas, sem afirmar ótimo global). Reproduzir desde o reset com ROM, versão, estado inicial, seed e comandos originais fixos, validar checkpoints de pixels, pontuação e vidas, capturar vídeo integral com áudio original em velocidade nominal NTSC, sem cortes ou intervenções. Validar sincronismo A/V e integridade; preservar vídeo, áudio, trace, timeline e hashes no acervo privado, observados os direitos. Não confundir aleatoriedade aparente do PRNG do jogo com não determinismo; a reprodução depende do estado e das entradas. Não alterar a referência privada enquanto a V5.4 está executando com HEAD fixado. Após arquivamento, espelhar este requisito no HANDOFF privado e implementar replay N+1 antes do encerramento M2-02; revogar acesso temporário ao final da fase.
+
 ## V5.4 workflow validation correction
 Run 48853279275 failed before any job was allocated (no jobs, no private data read). Removed runner context from job-level env; initialize RR_ROOT from RUNNER_TEMP in first step and export via GITHUB_ENV; guarded cleanup. Request revision 2, same 90-minute budget and protected approval gate. No change to private pinned revision.
 
