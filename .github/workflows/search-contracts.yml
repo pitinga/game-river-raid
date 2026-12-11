@@ -1,0 +1,29 @@
+name: River Raid · synthetic search contracts
+on:
+  pull_request:
+    branches: [develop, main, feature/classic-prototype-migration]
+    paths:
+      - 'scripts/river_raid_search_policy.py'
+      - 'tests/test_search_policy.py'
+      - '.github/workflows/search-contracts.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/river_raid_search_policy.py'
+      - 'tests/test_search_policy.py'
+      - '.github/workflows/search-contracts.yml'
+permissions:
+  contents: read
+concurrency:
+  group: search-contracts-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run synthetic policy contracts
+        run: python3 -B -m unittest discover -s tests -p 'test_search_policy.py' -v

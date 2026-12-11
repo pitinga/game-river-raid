@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — public synthetic search contracts (2026-12-11)
+Separated pure trajectory-selection policy and 19 synthetic unit tests into scripts/river_raid_search_policy.py and tests/test_search_policy.py. No original data, emulator dependency, credentials or restricted artifact transport. New standard-runner workflow has read-only permission and path filters; tests pending CI on stacked PR. The reference runner remains separate; real-data migration requires rights/security/transport gates. No gameplay changes or release. Next verify CI, consolidate integration and review non-restricted interface before further migration.
+
 ## Current checkpoint — CI public-first (2026-12-11)
 Owner approved public-first validation. Prepared documentation-only branch from eb6adb0328fcc5f5afd130ccbcbd192e5a459ab6; defer public workflow changes to a consolidated integration cycle after the active reference collection is archived. No original material or restricted data added. No CI requested, no merge. Next implement and validate non-restricted test components; retain restricted material in authorized storage and require explicit rights/security gates before any real-data transport.
 
