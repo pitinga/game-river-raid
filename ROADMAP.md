@@ -18,7 +18,7 @@ Somente após M2. Produzir alternativas visuais com pequenas variações, aprova
 | Marco | Situação |
 |---|---|
 | Preparação — migração do protótipo | CI aprovada; PR #1 aguarda integração |
-| M1 — Ajustar controles | Implementação candidata; CI, APK privada, aprovação Copilot e aprovação desenvolvedor pendentes |
+| M1 — Ajustar controles | Refinamento medido dos controles; CI da nova versão, nova revisão formal Copilot, APK privada e aprovação desenvolvedor pendentes |
 | M2 — Fidelidade ao jogo original | Aguardando M1 |
 | M3 — Aprimoramento gráfico | Aguardando M2 |
 

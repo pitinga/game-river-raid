@@ -37,14 +37,33 @@ func _notification(what: int) -> void:
 func game_rect() -> Rect2:
 	return Rect2(192 if swapped else 288, 0, 1440, 1080)
 
+# Measured from the approved 1920x1080 P02 raster, not estimated by the reviewer.
+const DIRECTION_NEUTRAL := Vector2(147, 570)
+const DIRECTION_RIM_CENTER := Vector2(145, 568)
+const DIRECTION_RIM_RADII := Vector2(132, 134)
+const FIRE_CENTER := Vector2(1820, 570)
+const FIRE_RADII := Vector2(69, 70)
+const AUX_CENTERS := [Vector2(1765, 101), Vector2(1824, 101), Vector2(1883, 101)]
+const AUX_RADII := Vector2(25, 26)
+const ARROW_CENTERS := [Vector2(233, 570), Vector2(148, 659), Vector2(60, 569), Vector2(148, 480)]
+
+func direction_offset() -> Vector2:
+	return Vector2(1632, 0) if swapped else Vector2.ZERO
+
+func fire_offset() -> Vector2:
+	return Vector2(-1728, 0) if swapped else Vector2.ZERO
+
 func direction_center() -> Vector2:
-	return Vector2(1776 if swapped else 144, 570)
+	return DIRECTION_NEUTRAL + direction_offset()
 
 func fire_center() -> Vector2:
-	return Vector2(94 if swapped else 1822, 570)
+	return FIRE_CENTER + fire_offset()
 
 func aux_center(i: int) -> Vector2:
-	return Vector2(fire_center().x + float(i - 1) * 58.0 + 2.0, 100)
+	return AUX_CENTERS[i] + fire_offset()
+
+func ellipse_contains(p: Vector2, center: Vector2, radii: Vector2) -> bool:
+	return ((p - center) / radii).length_squared() <= 1.0
 
 func direction_at(p: Vector2) -> String:
 	var delta := p - direction_center()
@@ -59,12 +78,12 @@ func direction_at(p: Vector2) -> String:
 
 func action_at(pos: Vector2) -> String:
 	var p := (pos - offset) / scale_factor
-	if p.distance_to(direction_center()) <= 136.0:
+	if ellipse_contains(p, DIRECTION_RIM_CENTER + direction_offset(), DIRECTION_RIM_RADII):
 		return direction_at(p)
-	if p.distance_to(fire_center()) <= 72.0:
+	if ellipse_contains(p, fire_center(), FIRE_RADII):
 		return "fire"
 	for i in range(3):
-		if p.distance_to(aux_center(i)) <= 26.0:
+		if ellipse_contains(p, aux_center(i), AUX_RADII):
 			return ["swap", "pause", "reset"][i]
 	return ""
 
@@ -136,12 +155,11 @@ func _draw() -> void:
 	draw_texture_rect_region(P02_ART, Rect2(dx, 1014, 110, 66), Rect2(0, 928, 110, 66))
 	# Subtle pressed feedback; unpressed artwork matches the approved raster.
 	if active("fire"):
-		draw_circle(fire_center(), 52, Color(0, 0, 0, 0.22), true, -1.0, true)
+		draw_circle(Vector2(1821, 571) + fire_offset(), 52, Color(0, 0, 0, 0.22), true, -1.0, true)
 	for i in range(4):
 		var keys := ["right", "down", "left", "up"]
 		if active(keys[i]):
-			var v := Vector2.RIGHT.rotated(float(i) * PI / 2.0)
-			draw_circle(direction_center() + v * 89.0, 18, Color(1, 1, 1, 0.13), true, -1.0, true)
+			draw_circle(ARROW_CENTERS[i] + direction_offset(), 18, Color(1, 1, 1, 0.13), true, -1.0, true)
 	# Preserve the entire legacy game/HUD artwork and its relative positions.
 	draw_set_transform(offset + Vector2(game_rect().position.x - 240.0, 0) * scale_factor, 0.0, Vector2.ONE * scale_factor * 2.0)
 	draw_game()
