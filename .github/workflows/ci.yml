@@ -1,0 +1,31 @@
+name: River Raid · classic prototype CI
+on:
+  pull_request:
+    branches: [develop, main]
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  prototype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+      - uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6
+        with:
+          version: 4.7.2
+          use-dotnet: false
+      - name: Validate engine
+        run: bash scripts/verify-godot.sh
+      - name: Validate isolated prototype
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path . --editor --import --quit 2>&1 | tee /tmp/g01-import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-import.log; then exit 1; fi
+          timeout 90s godot --headless --path . --script res://tests/test_model.gd 2>&1 | tee /tmp/g01-test.log
+          grep -Fx 'G01 PORT failures: 0' /tmp/g01-test.log
+          if grep -E 'SCRIPT ERROR|Parse Error' /tmp/g01-test.log; then exit 1; fi
+          timeout 30s godot --headless --path . --quit-after 120 2>&1 | tee /tmp/g01-smoke.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-smoke.log; then exit 1; fi

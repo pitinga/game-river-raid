@@ -1,10 +1,4 @@
 # Handoff
 
-## Estado inicial
-Template v1.0.0, documentação de governança inicial. Nenhum produto implementado, stack selecionada ou teste executado. Sem trabalho em andamento.
-
-## Como manter
-A cada iteração registre data UTC, branch e commit de referência (não tente incluir o próprio SHA), objetivo autorizado, mudanças realizadas, arquivos/PRs/issues, testes efetivamente executados e resultados, limitações, bloqueios, aprovações pendentes e próximo passo concreto. Substitua o checkpoint atual preservando histórico no Git. Não replique logs extensos ou segredos. Não marque testes não executados como aprovados.
-
-## Próximo passo
-Definir propósito e escopo com o proprietário; atualizar README, ROADMAP e AGENTS após decisões verificadas. Não começar implementação sem requisitos suficientes.
+## Current checkpoint — 2026-12-10
+Owner authorized independent River Raid repository; migrate only standalone classic prototype. Destination base 591f3d034c6b8bd9fd925d6f1b5c446f9b629f3c, feature feature/classic-prototype-migration, PR to develop. Exact source f2bc01277722504735d34b2a203dd77b42e67063; historical source CI 48680662651 and 48680662759 passed; private APK verified (details remain private). Model byte-identical, screen/scene/test resource paths adapted, native root manifests and export baseline preserved. No legacy runtime, other games, shared shell, old art or full unlicensed manual/code copied. Historical manual HTML/PDF, disassembly links and original benchmark, requirements, architecture, ADR, setup and migration plan in destination layout. No gameplay change, final orientation or emulator parity approval. Destination CI NOT RUN yet. No merge, release or new APK. Next verify candidate CI, accept migration, physical playtest and emulator calibration before art. Source and existing APK preserved. Governance adapters for AGENTS/ADR/plan and Godot testing reference consulted; migration only, not new gameplay development.

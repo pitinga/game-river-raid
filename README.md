@@ -1,17 +1,21 @@
-# AI-ready project
+# River Raid — projeto independente
 
-Template de engenharia independente de linguagem e fornecedor de IA. Versão inicial do modelo: 1.0.0.
+Recriação fiel da experiência do River Raid (Atari 2600, 1982), em Godot/GDScript, com apresentação audiovisual moderna e própria. [game-retro-arcade-mobile](https://github.com/pitinga/game-retro-arcade-mobile) permanece como referência e futuro combo; este é o repositório canônico do jogo.
 
-## Inicialização
-Defina o nome, propósito, público, escopo e critérios de sucesso do novo projeto. Registre decisões aprovadas em ROADMAP.md e tecnologias verificadas em AGENTS.md. Não invente requisitos, versões ou resultados. Escolha licença e visibilidade explicitamente antes de publicar.
+## Ponto de partida
+[Protótipo clássico independente, fonte f2bc012](https://github.com/pitinga/game-retro-arcade-mobile/tree/f2bc01277722504735d34b2a203dd77b42e67063/prototypes/g01-classic), já exportado para homologação privada na origem. Campo 4:3 em paisagem, controles laterais, geração contínua e combate. Sem código dos demais jogos ou da versão anterior. Arte provisória; fidelidade e orientação ainda em homologação.
+
+## Referências originais
+- [Manual original HTML](https://atariage.com/manual_html_page.php?SoftwareLabelID=409)
+- [Manual PDF — página de download](https://www.oldgames.sk/en/game/river-raid/download/4808)
+- [Assembly desassemblado e comentado — revisão imutável](https://github.com/johnidm/asm-atari-2600/blob/6ac91715a4a837987f545c6172489dd6a96849a3/riverraid.asm)
+- [Assembly bruto](https://raw.githubusercontent.com/johnidm/asm-atari-2600/6ac91715a4a837987f545c6172489dd6a96849a3/riverraid.asm)
+- [Benchmark](docs/specifications/original-gameplay-benchmark.md) · [Proveniência](docs/specifications/historical-references.md)
+
+## Execução
+Godot 4.7.2 stable, GDScript, GL Compatibility. Abra project.godot na raiz. Setas controlam voo/aceleração, espaço dispara, P/Esc pausa; touch pelos controles laterais. [Setup e testes](docs/guides/setup.md).
 
 ## Navegação
-- [AGENTS.md](AGENTS.md): regras para agentes.
-- [HANDOFF.md](HANDOFF.md): estado e retomada.
-- [ROADMAP.md](ROADMAP.md): objetivos e planejamento.
-- [docs/](docs/README.md): arquitetura, decisões, planos, guias e especificações.
-- [src/](src/README.md), [tests/](tests/README.md), [scripts/](scripts/README.md): implementação, validação e automação.
-- [CONTRIBUTING.md](CONTRIBUTING.md), [SECURITY.md](SECURITY.md), [CHANGELOG.md](CHANGELOG.md): contribuição, segurança e releases.
+[AGENTS](AGENTS.md) · [HANDOFF](HANDOFF.md) · [ROADMAP](ROADMAP.md) · [docs](docs/README.md) · [src](src/README.md) · [tests](tests/README.md) · [scripts](scripts/README.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CHANGELOG](CHANGELOG.md).
 
-## Estado inicial
-Estrutura documental pronta; produto, stack, comandos de build e testes ainda não definidos. Não há release de produto nem CI configurado. Após criar um projeto a partir do template, adapte este README e registre a versão do modelo em AGENTS.md. Diretórios opcionais podem ser removidos quando comprovadamente inaplicáveis; preserve os quatro documentos mínimos.
+Sem publicação autorizada. Referências históricas não concedem direitos de redistribuição.

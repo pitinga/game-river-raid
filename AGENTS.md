@@ -7,10 +7,16 @@ Leia README.md, HANDOFF.md, ROADMAP.md e instruções locais pertinentes antes d
 README: apresentação; AGENTS: regras; HANDOFF: retomada; ROADMAP: planejamento; CHANGELOG: releases. docs/architecture: desenho vigente; docs/adr: decisões; docs/plans: implementação; docs/guides: procedimentos; docs/specifications: contratos. src: código; tests: testes; scripts: automações; .agents/skills: competências locais; .github: integração GitHub. Leia o README de cada diretório antes de trabalhar nele. Preserve layouts nativos da tecnologia e não crie pastas redundantes.
 
 ## Stack e comandos
-Stack, versões, dependências, setup, build, execução, lint e testes: ainda não definidos. Preencha após verificar manifests e comandos reais. Use a LTS mais recente suportada, ou estável suportada quando não houver LTS formal, respeitando compatibilidade explicitamente exigida. Não migre runtimes sem autorização. Node 24 para Azure Tasks; preservar contratos específicos. Em PowerShell moderno não use NoTypeInformation obsoleto.
+Godot 4.7.2 stable (standard, sem .NET), GDScript tipado, GL Compatibility, simulação a 60 Hz. Android ARM64 minSdk 24 / targetSdk 36; Java 17 por compatibilidade do exportador. Sem dependências adicionais de gameplay. Manifests nativos na raiz, código em src, testes em tests, automações em scripts. Importar: `godot --headless --path . --editor --import --quit`; testar: `godot --headless --path . --script res://tests/test_model.gd`; smoke: `godot --headless --path . --quit-after 120`; verificação Linux: `bash scripts/verify-godot.sh`. Exportação debug após configurar SDK/templates: `godot --headless --path . --install-android-build-template --export-debug Android build/g01-classic-qa.apk`. Use a LTS mais recente suportada, ou estável suportada quando não houver LTS formal, respeitando compatibilidade explicitamente exigida. Não migre runtimes sem autorização. Verificar suporte e compatibilidade antes de migrar engine/SDK.
 
 ## Skills
 Selecione automaticamente competências pertinentes sem exigir menção manual. Use @engineering-governance-skills para AGENTS, ADRs, planos e auditoria; selecione skills de linguagem, segurança, build e plataforma conforme o escopo. Consulte referências verificadas e compatíveis. Se indisponíveis, registre limitação e use documentação oficial. Não instale plugins, hooks, MCP ou execute scripts externos sem autorização. Skills locais seguem SKILL.md; não duplicar catálogos.
+
+## Direção e competências do jogo
+- Reimplementação independente fiel à jogabilidade original do River Raid, arte e áudio modernos próprios. Não importar outros jogos, versão anterior da coletânea, ROMs, Assembly proprietário ou materiais sem licença.
+- A cada ciclo de desenvolvimento consultar @godot-prompter, @awesome-gamedev-agent-skills e @awesome-ai-built-games conforme a disciplina; @engineering-governance-skills para governança. Registrar referências efetivamente consultadas.
+- Priorizar voo contínuo, escala, ritmo, controles e homologação antes da arte. Preservar FUEL indestrutível, tutorial visual e alerta HUD/áudio. Orientação experimental não é aprovação definitiva.
+- GitFlow: feature/* para develop, release/* e hotfix/* para main conforme autorização; tags em releases autorizadas. CI em PR e main, sem push de feature; ciclos substanciais conforme política central. APK somente privado.
 
 ## Trabalho e qualidade
 Confirme HEAD, escopo, dependências e critérios de aceite. Agrupe alterações em ciclos substanciais; preserve orçamento CI, checks, revisão e gates. Uma tarefa ativa por padrão; paralelismo só autorizado. Faça mudanças mínimas, teste casos positivos, negativos e regressão, valide documentação contra código. Não invente resultados: NOT RUN se não executado. Não faça merge/publicação, pagamentos, mudanças de permissões, credenciais ou produção sem autorização específica.
@@ -22,4 +28,4 @@ Menor privilégio; sem segredos, PII, logs internos ou dados proprietários em a
 Ao fim de **cada iteração de trabalho**, inclusive bloqueada, atualize HANDOFF.md com estado, referência de commit, alterações, testes/evidências, limitações, aprovações e próximos passos. Atualize ROADMAP, issue, ADR, plano e CHANGELOG quando aplicável, sem duplicar estado canônico. Consultas exclusivamente read-only não alteram arquivos. Não declare concluído sem evidência. Preserve histórico no Git.
 
 ## Proveniência
-Modelo completo template-ai-ready v1.0.0; adaptar apenas informações específicas do projeto. Sem stack, licença, publicação ou workflow presumidos.
+Modelo completo template-ai-ready v1.0.0; adaptar apenas informações específicas do projeto. Stack e workflow definidos nesta migração; licença e publicação não presumidas.
