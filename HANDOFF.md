@@ -1,5 +1,8 @@
 # Handoff
 
+## V5.4 workflow validation correction
+Run 48853279275 failed before any job was allocated (no jobs, no private data read). Removed runner context from job-level env; initialize RR_ROOT from RUNNER_TEMP in first step and export via GITHUB_ENV; guarded cleanup. Request revision 2, same 90-minute budget and protected approval gate. No change to private pinned revision.
+
 ## Current checkpoint — V5.4 90-minute public-runner request (2026-12-11)
 Owner requested 90 minutes of actual search, four workers, no paid runner. Prepared an isolated training workflow with 115-minute job cap, pinned private revision, dependency setup before access, read-only token revoked before search, network-isolated emulator, numeric aggregate logs only, replay/nonregression validation, fresh scoped write token and direct private archive; no public artifacts or caches. V5.3 retained. Await explicit owner confirmation of lawful original-material use and protected environment review before approving the real-input run. Rights not independently established; no claim of approval. Exit revocation mandatory. Runtime validation pending.
 

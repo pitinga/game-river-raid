@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "budget_seconds": 5400,
   "workers": 4,
   "classification": "RESTRICTED_PRIVATE_REFERENCE",

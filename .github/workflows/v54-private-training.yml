@@ -14,13 +14,14 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 115
     env:
-      RR_ROOT: ${{ runner.temp }}/rr-v54
       PRIVATE_HEAD: 'c786a9c8638b754e0c621ac2776cfa17d97ac6d5'
     steps:
       - name: Prepare pinned dependencies before receiving restricted material
         run: |
           set -euo pipefail
           umask 077
+          export RR_ROOT="$RUNNER_TEMP/rr-v54"
+          echo "RR_ROOT=$RR_ROOT" >> "$GITHUB_ENV"
           mkdir -m 700 "$RR_ROOT"
           python3 -m venv "$RR_ROOT/venv"
           "$RR_ROOT/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'ale-py==0.12.1' 'numpy==2.2.6' 'pillow==12.3.0' >"$RR_ROOT/setup.log" 2>&1 || { echo "Dependency installation failed"; exit 1; }
@@ -108,4 +109,4 @@ jobs:
           echo "Private archive and remote HEAD verification PASS"
       - name: Remove private local inputs and outputs
         if: always()
-        run: rm -rf -- "$RR_ROOT"
+        run: if [ -n "${RR_ROOT:-}" ]; then rm -rf -- "$RR_ROOT"; fi
