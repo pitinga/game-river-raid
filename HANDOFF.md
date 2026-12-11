@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — synthetic transport pilot (2026-12-11)
+A deliberately fabricated, public-safe fixture was transferred via the authenticated connector, not by the Actions runner. Added a pinned-input contract, strict synthetic-only classification, destination metadata and branch/HEAD checks, 16 synthetic tests, and a synthetic receipt emitted by the standard public CI. No real credentials or restricted data added. This does not authenticate the runner to the private repository; the return receipt must be verified and stored through the connector. CI pending. Next verify exact-head CI and receipt; no real-data transfer until rights and credential/security gates are resolved.
+
 ## Current checkpoint — public synthetic CI verified (2026-12-11)
 Public run https://github.com/pitinga/game-river-raid/actions/runs/48841645239 completed success on exact SHA 167f7f3257d25f1b5425582f5ed92fd7620365b8; contracts job 150182922337, 19/19 tests passed in 0.011 s. Standard hosted runner, no private input or credentials. Public PR #2 remains unmerged. Only pure search-policy contracts validated, not original emulator runtime or authenticated transport. Next: synthetic transport contract validation and approved restricted-data security/rights gates; no new private training or release.
 
