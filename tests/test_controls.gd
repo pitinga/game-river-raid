@@ -11,6 +11,10 @@ func _initialize() -> void:
 	var s := Screen.new()
 	s.scale_factor = 1.0
 	check(s.game_rect() == Rect2(288,0,1440,1080), "P02 geometry")
+	check(s.direction_center() == Vector2(144,570), "reference disc position")
+	check(s.fire_center() == Vector2(1822,570), "reference fire position")
+	check(s.action_at(Vector2(1822,642)) == "fire", "fire edge")
+	check(s.action_at(Vector2(1822,656)) == "", "outside fire")
 	check(s.action_at(s.direction_center()) == "direction", "neutral")
 	check(s.action_at(s.direction_center()+Vector2(80,0)) == "direction:right", "right")
 	check(s.action_at(s.direction_center()+Vector2(-80,-60)) == "direction:leftup", "diagonal")

@@ -1,5 +1,7 @@
 extends Node2D
 const Model = preload("res://src/model.gd")
+# Original approved raster; only side regions are ever rendered.
+const P02_ART: Texture2D = preload("res://assets/controls/p02-reference.png")
 const FIELD := Rect2(120, 0, 720, 480) # Legacy artwork coordinates only; rendered at 2x into P02.
 const CANVAS := Vector2(1920, 1080)
 const COLORS := {"water":Color("#245d98"), "land":Color("#527842"), "shore":Color("#b3a75b"), "hud":Color("#142432"), "ink":Color("#f1e1b5")}
@@ -36,13 +38,13 @@ func game_rect() -> Rect2:
 	return Rect2(192 if swapped else 288, 0, 1440, 1080)
 
 func direction_center() -> Vector2:
-	return Vector2(1776 if swapped else 144, 600)
+	return Vector2(1776 if swapped else 144, 570)
 
 func fire_center() -> Vector2:
-	return Vector2(96 if swapped else 1824, 600)
+	return Vector2(94 if swapped else 1822, 570)
 
 func aux_center(i: int) -> Vector2:
-	return Vector2(fire_center().x + float(i - 1) * 54.0, 100)
+	return Vector2(fire_center().x + float(i - 1) * 58.0 + 2.0, 100)
 
 func direction_at(p: Vector2) -> String:
 	var delta := p - direction_center()
@@ -57,12 +59,12 @@ func direction_at(p: Vector2) -> String:
 
 func action_at(pos: Vector2) -> String:
 	var p := (pos - offset) / scale_factor
-	if p.distance_to(direction_center()) <= 126.0:
+	if p.distance_to(direction_center()) <= 136.0:
 		return direction_at(p)
-	if p.distance_to(fire_center()) <= 82.0:
+	if p.distance_to(fire_center()) <= 72.0:
 		return "fire"
 	for i in range(3):
-		if p.distance_to(aux_center(i)) <= 24.0:
+		if p.distance_to(aux_center(i)) <= 26.0:
 			return ["swap", "pause", "reset"][i]
 	return ""
 
@@ -126,45 +128,20 @@ func _physics_process(_dt: float) -> void:
 func _draw() -> void:
 	draw_set_transform(offset, 0.0, Vector2.ONE * scale_factor)
 	draw_rect(Rect2(Vector2.ZERO, CANVAS), Color("#202124"))
-	var d := direction_center()
-	var f := fire_center()
-	var stripes := [Color("#e7c348"), Color("#e18a31"), Color("#b74431")]
-	for i in range(3):
-		var x := d.x - 144.0
-		draw_rect(Rect2(x, 160 + i * 24, 288, 17), stripes[i])
-	label_at("ATARI RETRO", d + Vector2(-112, -490), 30)
-	draw_circle(d, 126, Color("#77797b"), true, -1.0, true)
-	draw_circle(d, 119, Color("#222326"), true, -1.0, true)
-	draw_circle(d, 106, Color("#343537"), true, -1.0, true)
-	draw_circle(d, 94, Color("#191a1c"), true, -1.0, true)
+	var dx := 1632.0 if swapped else 0.0
+	var fx := 0.0 if swapped else 1728.0
+	draw_texture_rect_region(P02_ART, Rect2(dx, 0, 288, 1080), Rect2(0, 0, 288, 1080))
+	draw_texture_rect_region(P02_ART, Rect2(fx, 0, 192, 1080), Rect2(1728, 0, 192, 1080))
+	# Remove concept-only P02 identifier with matching adjacent panel texture.
+	draw_texture_rect_region(P02_ART, Rect2(dx, 1014, 110, 66), Rect2(0, 928, 110, 66))
+	# Subtle pressed feedback; unpressed artwork matches the approved raster.
+	if active("fire"):
+		draw_circle(fire_center(), 52, Color(0, 0, 0, 0.22), true, -1.0, true)
 	for i in range(4):
-		var angle := float(i) * PI / 2.0
-		var v := Vector2.RIGHT.rotated(angle)
-		var tangent := v.rotated(PI / 2.0)
 		var keys := ["right", "down", "left", "up"]
-		var ink := Color("#e4e4e4") if active(keys[i]) else Color("#929496")
-		draw_polyline(PackedVector2Array([d + v * 56 + tangent * 15, d + v * 77, d + v * 56 - tangent * 15]), ink, 7.0, true)
-	draw_circle(f, 82, Color("#77797b"), true, -1.0, true)
-	draw_circle(f, 77, Color("#151618"), true, -1.0, true)
-	draw_circle(f, 68, Color("#8e201e") if active("fire") else Color("#c8332c"), true, -1.0, true)
-	draw_circle(f, 63, Color("#a22523") if active("fire") else Color("#d34239"), true, -1.0, true)
-	for i in range(3):
-		var a := aux_center(i)
-		draw_circle(a, 24, Color("#686a6b"), true, -1.0, true)
-		draw_circle(a, 21, Color("#303134"), true, -1.0, true)
-		var ink := Color("#e5e5e5")
-		if i == 0:
-			draw_line(a + Vector2(-12,-5), a + Vector2(12,-5), ink, 3, true)
-			draw_line(a + Vector2(12,-5), a + Vector2(6,-11), ink, 3, true)
-			draw_line(a + Vector2(12,5), a + Vector2(-12,5), ink, 3, true)
-			draw_line(a + Vector2(-12,5), a + Vector2(-6,11), ink, 3, true)
-		elif i == 1:
-			draw_rect(Rect2(a + Vector2(-8,-10), Vector2(5,20)), ink)
-			draw_rect(Rect2(a + Vector2(3,-10), Vector2(5,20)), ink)
-		else:
-			draw_arc(a, 10, -PI * 0.25, PI * 1.5, 24, ink, 3, true)
-			draw_line(a + Vector2(0,-10), a + Vector2(7,-13), ink, 3, true)
-			draw_line(a + Vector2(0,-10), a + Vector2(5,-4), ink, 3, true)
+		if active(keys[i]):
+			var v := Vector2.RIGHT.rotated(float(i) * PI / 2.0)
+			draw_circle(direction_center() + v * 89.0, 18, Color(1, 1, 1, 0.13), true, -1.0, true)
 	# Preserve the entire legacy game/HUD artwork and its relative positions.
 	draw_set_transform(offset + Vector2(game_rect().position.x - 240.0, 0) * scale_factor, 0.0, Vector2.ONE * scale_factor * 2.0)
 	draw_game()
