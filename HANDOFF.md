@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — V5.4 90-minute public-runner request (2026-12-11)
+Owner requested 90 minutes of actual search, four workers, no paid runner. Prepared an isolated training workflow with 115-minute job cap, pinned private revision, dependency setup before access, read-only token revoked before search, network-isolated emulator, numeric aggregate logs only, replay/nonregression validation, fresh scoped write token and direct private archive; no public artifacts or caches. V5.3 retained. Await explicit owner confirmation of lawful original-material use and protected environment review before approving the real-input run. Rights not independently established; no claim of approval. Exit revocation mandatory. Runtime validation pending.
+
 ## Current checkpoint — authenticated synthetic transport PASS (2026-12-11)
 Run https://github.com/pitinga/game-river-raid/actions/runs/48847553482, exact head 53d0fe7ff832ff3f367f356bbf2f26993a69dd6d, job 150204004669 completed success. Dedicated GitHub App minted temporary token, read validated synthetic input from designated private repository, wrote synthetic receipt and verified readback. Actual job logs show Authenticated synthetic round-trip PASS and Token revoked. No restricted original input or private training. Owner configuration now functionally validated for synthetic access; App installation and key remain active. Real-data execution still requires documented rights and separate security review of full runtime, dependencies and data handling; no real training trigger or merge. Mandatory phase-exit revocation remains.
 
