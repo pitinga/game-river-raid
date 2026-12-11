@@ -3,7 +3,7 @@ Independent faithful classic gameplay and modern original presentation; collecti
 
 | Phase | Scope | State |
 |---|---|---|
-| 01 | Migrate standalone prototype and historical research | Candidate PR / CI pending |
+| 01 | Migrate standalone prototype and historical research | Imported; candidate CI passed; PR #1 awaiting integration |
 | 02 | Owner playtest and emulator calibration | Pending |
 | 03 | Continuity, speed, scale, encounters, fuel parity | Pending |
 | 04 | 4:3, 16:9, 9:16 experiments | Proposed |
