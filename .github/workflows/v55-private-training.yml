@@ -12,11 +12,11 @@ jobs:
     if: github.repository == 'pitinga/game-river-raid' && github.event_name == 'push' && github.ref == 'refs/heads/feature/ci-public-first' && github.actor == 'pitinga' && github.triggering_actor == 'pitinga' && github.event.forced == false && github.event.deleted == false
     environment: river-raid-temporary-transport
     runs-on: ubuntu-22.04
-    timeout-minutes: 25
+    timeout-minutes: 35
     outputs:
       private_head: ${{ steps.archive.outputs.private_head }}
     env:
-      PRIVATE_HEAD: '9094d98c2f8216e9ab0cad2085b962e52f74f4e8'
+      PRIVATE_HEAD: '0a56197d8de180b418fd689eb283806e96f92e61'
     steps:
       - name: Prepare pinned dependencies before receiving restricted material
         run: |
@@ -27,7 +27,20 @@ jobs:
           mkdir -m 700 "$RR_ROOT"
           python3 -m venv "$RR_ROOT/venv"
           "$RR_ROOT/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'ale-py==0.12.1' 'numpy==2.2.6' 'pillow==12.3.0' >"$RR_ROOT/setup.log" 2>&1 || { echo "Dependency installation failed"; exit 1; }
-          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo 'FFmpeg unavailable'; exit 1; }
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo -n apt-get -o Acquire::Retries=3 update >"$RR_ROOT/ffmpeg-install.log" 2>&1 || { echo "FFmpeg package index update failed"; exit 1; }
+            sudo -n env DEBIAN_FRONTEND=noninteractive apt-get -o Acquire::Retries=3 install -y --no-install-recommends ffmpeg >>"$RR_ROOT/ffmpeg-install.log" 2>&1 || { echo "FFmpeg installation failed"; exit 1; }
+          fi
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null
+          ffmpeg -version | sed -n '1p'
+          ffmpeg -v error -y -f lavfi -i color=c=black:s=160x210:r=60:d=1 -f lavfi -i sine=frequency=440:sample_rate=30720:duration=1 -c:v libx264 -pix_fmt yuv420p -c:a aac -ar 48000 "$RR_ROOT/smoke.mp4"
+          ffmpeg -v error -xerror -i "$RR_ROOT/smoke.mp4" -f null -
+          ffprobe -v error -count_frames -select_streams v:0 -show_entries stream=nb_read_frames -of csv=p=0 "$RR_ROOT/smoke.mp4" | grep -x 60
+          python3 -c 'import sys; open(sys.argv[1],"wb").write(bytes(range(256))*120)' "$RR_ROOT/smoke.u8"
+          ffmpeg -v error -y -f u8 -ar 30720 -ac 1 -i "$RR_ROOT/smoke.u8" -c:a flac "$RR_ROOT/smoke.flac"
+          ffmpeg -v error -y -i "$RR_ROOT/smoke.flac" -f u8 -acodec pcm_u8 "$RR_ROOT/smoke-decoded.u8"
+          cmp "$RR_ROOT/smoke.u8" "$RR_ROOT/smoke-decoded.u8"
+          echo "Synthetic FFmpeg video/audio codec preflight PASS"
           test "$(nproc)" -ge 4 || { echo "Four CPUs not available"; exit 1; }
           sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- true || { echo "Network isolation preflight failed"; exit 1; }
           echo "Dependencies and network isolation preflight PASS"

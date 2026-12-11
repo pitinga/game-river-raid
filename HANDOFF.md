@@ -1,5 +1,8 @@
 # Handoff
 
+## V5.4 replay / V5.5 retry — FFmpeg dependency
+Run 48877361914 failed before private access, during video preflight: FFmpeg unavailable. Both search segments skipped. Retry installs FFmpeg via Ubuntu apt before minting any App token, verifies H.264/AAC synthetic 60-frame decode and exact unsigned PCM/FLAC round-trip; increases video job allowance to 35 minutes without changing the two 3-hour training budgets. Private pinned HEAD 0a56197d8de180b418fd689eb283806e96f92e61. No real video generated yet; no V5.4 regression. Same video-first dependent workflow and private archive.
+
 ## V5.4 video and V5.5 six-hour run requested (2026-12-11)
 Owner requests exact five-minute V5.4 video first, then V5.5 with 1h survival cap/goal (216000 frames) and 6h training. One workflow sequences verified private audiovisual replay, then two dependent three-hour search jobs to respect GitHub's 6h per-job cap. Four workers each, fresh scoped tokens, private archive between jobs, no public restricted artifacts. Video output private path references/game-river-raid/atari-2600/ntsc/replays/V5.4-48853380041/gameplay.mp4; do not claim ready until verified. V5.5 includes V5.4 champion in enlarged frontier and packed-tail optimization. Private initial revision 9094d98c2f8216e9ab0cad2085b962e52f74f4e8. Runtime validation pending; no new private CI; no merge. Mandatory phase-exit access revocation remains.
 
