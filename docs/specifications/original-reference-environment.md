@@ -30,3 +30,6 @@ Script local testado com dados sintéticos: CRC32 conhecido, igualdade de fixtur
 
 ## Aquisição — 2026-12-11
 ROM USA/NTSC adquirida da Atarimania (catálogo AX-020), com todos os identificadores confirmados; integridade do artefato e do blob rechecadas. Arquivo, manifesto, procedência e checksum arquivados somente em acervo restrito autorizado pelo proprietário. Licença de distribuição não verificada; nenhuma mídia original no repositório público ou APK. Próximo passo: executar Stella 7.0 e preparar captura audiovisual.
+
+## Execução e coleta inicial — 2026-12-11
+Stella 7.0, Ubuntu 22.04, Display Format NTSC*, MD5 exato, 5 PNGs distintos 320x228; áudio PCM S16LE estéreo 48kHz 8,992125 s, pico 21801; checksums passaram. Acervo restrito permanente, 17 arquivos e ZIP original. Prova de execução PASS; captura sincronizada calibrada e travessias ainda não verificadas. Próxima coleta: disparo desde antes do reset, 1x com áudio FLAC de PCM verificado, exploração ALE separada. Sem publicação ou alterações da ROM.

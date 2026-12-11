@@ -9,6 +9,7 @@ Objetivo: reproduzir fielmente a experiência de jogo do River Raid original com
 ## M2 — Fidelidade integral ao jogo original
 Somente após M1. Fonte de verdade: River Raid original de 1982 para Atari 2600, publicado pela Activision; excluir clones, remakes, ports e versões modernizadas. Priorizar execução do original em emulador (Stella), com edição/região/origem verificadas. Coletar e catalogar capturas reais, sequências, áudio e medidas, em acervo local/restrito conforme direitos; não publicar ROM/mídia protegida no Git público. Estudar o [manual e a desassemblagem](docs/specifications/historical-references.md) e confirmar o [benchmark original](docs/specifications/original-gameplay-benchmark.md) por observação real.
 **Frentes:** M2-01 fonte/ambiente; M2-02 acervo audiovisual; M2-03 benchmark/matriz de diferenças; M2-04 fidelidade visual clássica; M2-05 fidelidade sonora; M2-06 fidelidade dinâmica e jogabilidade; M2-07 homologação. Recriar recursos e código próprios, preservar controles M1 e decisões explícitas do proprietário. A apresentação moderna permanece M4.
+**M2-HUD-01 — exceção visual aprovada:** manter fundo cinza, cores, tipografia e aparência clássica do medidor central de combustível; deslocar contador de vidas/reservas para a esquerda e pontuação para a direita do medidor; omitir a marca Activision; reduzir a altura da faixa inferior apenas o necessário para ampliar a área útil do cenário. Preservar legibilidade e proporção 4:3 do painel completo, sem distorcer sprites ou alterar mecânicas. Altura exata e espaçamentos a homologar. Tratar como divergência intencional, não falha de fidelidade; 99% é objetivo qualitativo, não medição comprovada.
 **Aceite:** aprovação explícita do desenvolvedor nos eixos visual, sonoro e jogabilidade; evidências comparáveis do original e implementação, revisão visual Copilot, testes determinísticos, continuidade, rotas viáveis, APK privada e homologação física. [Plano M2](docs/plans/feature-original-fidelity-m2-v1.md).
 
 ## M3 — Segunda rodada de aprimoramento dos controles
@@ -25,7 +26,7 @@ Somente após M3. Produzir alternativas visuais com pequenas variações, aprova
 |---|---|
 | Preparação — migração do protótipo | CI aprovada; PR #1 aguarda integração |
 | M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
-| M2 — Fidelidade integral ao jogo original | M2-01 parcialmente executada; ROM USA/NTSC autenticada e arquivada em acervo restrito; execução do Stella e configuração de captura pendentes; licença de distribuição não verificada |
+| M2 — Fidelidade integral ao jogo original | M2-01 execução Stella e captura inicial PASS; M2-02 coleta ampliada iniciada; sincronização audiovisual precisa e progressão avançada pendentes; licença de distribuição não verificada |
 | M3 — Segunda rodada de aprimoramento dos controles | Aguardando M2 |
 | M4 — Aprimoramento gráfico | Aguardando M3 |
 

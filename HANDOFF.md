@@ -1,5 +1,8 @@
 # Handoff
 
+## Current checkpoint — M2-02 collection initiated (2026-12-11)
+Original Stella 7.0 NTSC runtime PASS; five PNGs 320x228, PCM stereo 48kHz 8.992125 s, permanent restricted archive confirmed (17 files, original ZIP, 16 checksums). Owner approved HUD exception: lives left, score right of classic centered fuel gauge, omit Activision, reduce grey band's height, preserve overall 4:3 and classic look; exact height not decided. Documented in plan, requirements and roadmap. Owner noted initial ship collision, requested continuation; private CI collection configured fire before reset, 60s Stella 1x attempt, lossless FLAC with exact PCM equality and separate accelerated ALE 0.12.1 legal-input exploration up to 18k frames. Bridge reward candidates not confirmed crossings. Actual new run pending; private handoff has refs. No gameplay code, merge or APK. Licensing NOT VERIFIED. Next verify collection outcomes and archive, inspect bridge sequences and expand coverage.
+
 ## Current checkpoint — M2-01 original ROM identity verified (2026-12-11)
 Owner requested acquisition and restricted archival. Actual 4096-byte USA/NTSC ROM retrieved from Atarimania via private CI, exact catalog CRC32/MD5/SHA1 verified; local independent SHA256 4c6842b8af64fc75e599b773821b3e6bee8e5028f5d63414821b0d63f0b2dfe9 and Git blob identity verified. Binary, source metadata, checksum and documentation archived in restricted repository branch; private handoff holds details. Distribution license NOT VERIFIED; no original bytes/media in public repository or APK. No gameplay changes. M2-01 still open pending real Stella execution and audio/video capture configuration, then M2-02. ROADMAP, plan and reference specification updated. No merge or new APK.
 

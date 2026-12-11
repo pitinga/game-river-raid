@@ -31,3 +31,6 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 
 ## M2 — Fidelidade integral
 Aprovação de M1 não encerra fidelidade do jogo. M2 exige acervo de evidências do River Raid Atari 2600 original (sem clones/ports/remakes), comparação visual, sonora e dinâmica e homologação dos três eixos. Ver [plano M2](../plans/feature-original-fidelity-m2-v1.md). Referências originais restritas segundo direitos aplicáveis; não importar ROM, código ou mídia protegida para produção. FUEL indestrutível e outras exceções do proprietário preservadas até decisão explícita. M3 trata controles; M4 modernização audiovisual.
+
+## M2 — Exceção HUD aprovada em 2026-12-11
+**M2-HUD-01 — exceção visual aprovada:** manter fundo cinza, cores, tipografia e aparência clássica do medidor central de combustível; deslocar contador de vidas/reservas para a esquerda e pontuação para a direita do medidor; omitir a marca Activision; reduzir a altura da faixa inferior apenas o necessário para ampliar a área útil do cenário. Preservar legibilidade e proporção 4:3 do painel completo, sem distorcer sprites ou alterar mecânicas. Altura exata e espaçamentos a homologar. Tratar como divergência intencional, não falha de fidelidade; 99% é objetivo qualitativo, não medição comprovada.
