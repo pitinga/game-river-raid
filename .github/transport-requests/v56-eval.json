@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "kind": "localized_rollback_evaluation",
+  "workers": 4,
+  "max_step_minutes": 40,
+  "classification": "RESTRICTED_PRIVATE_REFERENCE"
+}
