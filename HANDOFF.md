@@ -1,5 +1,8 @@
 # Handoff
 
+## V6.0 — retry after telemetry serialization failure
+Run 49001223683 failed after synthetic contracts PASS: TypeError serializing decision rows at line 243; exact type suppressed. Private correction 97513f7df44aa7a93ced518e88dd889d881283ec explicitly normalizes NumPy scalar values for all visual JSON outputs, rejects unexpected/nonfinite values and adds regression test for serialization of controller decisions. Same bounded visual evaluation, no training promotion. Failed run did not mint write token or archive. Runtime confirmation pending.
+
 ## V6.0 — visual route prototype dispatched
 Owner approved route planning from screenshots instead of blind action enumeration. Private revision 764e36393c31a911d53d82f0618252564b4adb60 implements RGB water/land segmentation with islands, conditional bridge corridors, heuristic fuel/enemy detection, directed row-lattice shortest-path planning with aircraft clearance and interpolated transition checks, bounded lateral slopes, early braking/steering and four-frame visual feedback. Read-only RAM speed and position fallback; actual legal actions executed directly, no speculative emulator branching. Two control variants from exact replay anchors 60..960 frames at both V5.9 terrain obstacles, require +160 spatial progress and 120 active frames with no loss; independent replay for successful routes, private overlays/decisions and failure classification from post-transition flags. Four workers, synthetic checks and 20-minute evaluation step cap. Not full dynamics A*, no validated moving-object prediction or beam fallback yet; no training knowledge promotion or paid resources. Runtime validation pending. V5.9 immutable; final video, historical archive repair and phase-exit revocation pending.
 
