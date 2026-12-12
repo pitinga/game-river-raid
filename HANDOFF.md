@@ -1,5 +1,8 @@
 # Handoff
 
+## V6.0.4 — mandatory full coverage preflight
+Owner requires 100% coverage. Prior preflight 49010877505 SUCCESS: 32 tests,91.0% combined line/branch coverage; private archive 507bfdda036dfcc37159b246dea82d9f7aff20d0. Private revision 831a30838b7d5f57fcae6f4f3eb8a76be58706d5 adds targeted regressions for previously uncovered branches, quality CLI and failure cases; quality verifier requires exact 100%, CI also uses coverage report --fail-under=100 and preserves sanitized missing line/branch numbers on failures. Existing measured visual package scope, not historical scripts or ROM entrypoint. Python Skills and PowerShell Skills reviewed; no PowerShell scripts in either project, Pester not applicable. No new simulation, emulator, ROM or training. Await actual CI results before claiming 100%; no automatic navigation cycle.
+
 ## V6.0.4 — preflight metric regression fixed
 Run 49010149580 failed only test_real_two_palette_bridge. Local independent reproduction of archived screenshot confirmed both greens and water recognized; known road rows95..114 counted as 2880 unknown pixels, true unknown outside road816 (old total3696). Private revision b40ac6062ed8a0b23e43a2c49e76359a2976b39b separates road_pixels telemetry and unknown_pixels, adds exact archived and synthetic regression. Threshold unchanged; no navigation logic modified. Retrying Python-only preflight, no ROM/emulator/training. Full CI confirmation pending.
 
