@@ -1,0 +1,138 @@
+name: River Raid · V5.9 final collision diagnostic
+on:
+  push:
+    branches: [feature/ci-public-first]
+    paths: ['.github/transport-requests/v59-diagnostic.json']
+permissions: {}
+concurrency:
+  group: river-raid-temporary-authenticated-transport
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.repository == 'pitinga/game-river-raid' && github.event_name == 'push' && github.ref == 'refs/heads/feature/ci-public-first' && github.actor == 'pitinga' && github.triggering_actor == 'pitinga' && github.event.forced == false && github.event.deleted == false
+    environment: river-raid-temporary-transport
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    env:
+      PRIVATE_HEAD: '6a586541f60893324453a2a46a27f074b5e66ebf'
+    steps:
+      - name: Prepare pinned dependencies before receiving restricted material
+        run: |
+          set -euo pipefail
+          umask 077
+          export RR_ROOT="$RUNNER_TEMP/rr-v59-diagnostic"
+          echo "RR_ROOT=$RR_ROOT" >> "$GITHUB_ENV"
+          mkdir -m 700 "$RR_ROOT"
+          python3 -m venv "$RR_ROOT/venv"
+          "$RR_ROOT/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'ale-py==0.12.1' 'numpy==2.2.6' 'pillow==12.3.0' >"$RR_ROOT/setup.log" 2>&1 || { echo "Dependency installation failed"; exit 1; }
+          test "$(nproc)" -ge 4 || { echo "Four CPUs not available"; exit 1; }
+          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- true || { echo "Network isolation preflight failed"; exit 1; }
+          echo "Dependencies and network isolation preflight PASS"
+      - name: Mint read-only installation token
+        id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: read
+          skip-token-revoke: false
+      - name: Fetch pinned private inputs and revoke read token
+        env:
+          TOKEN: ${{ steps.read.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          {
+            git clone --quiet --depth 1 --filter=blob:none --sparse --single-branch --branch feature/river-raid-original-reference https://github.com/pitinga/game-mobile-builds.git "$RR_ROOT/private"
+            cd "$RR_ROOT/private"
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            git sparse-checkout set --no-cone /HANDOFF.md /tools/river-raid-collect-v55.py /tools/river-raid-collect-v57.py /tools/river-raid-collect-v59.py /tools/river-raid-eval-v56.py /tools/river-raid-eval-v561.py /tools/river-raid-diagnose-v59.py /references/game-river-raid/atari-2600/ntsc/rom/river-raid-usa.a26 /references/game-river-raid/atari-2600/ntsc/training/v59/knowledge.json /references/game-river-raid/atari-2600/ntsc/training/v59/SHA256SUMS.txt
+            (cd references/game-river-raid/atari-2600/ntsc/training/v59; sha256sum -c SHA256SUMS.txt)
+          } >"$RR_ROOT/fetch.log" 2>&1 || { echo "Pinned private input fetch failed"; exit 1; }
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 auth
+          curl --fail --silent --show-error --max-time 20 -X DELETE -H "Authorization: Bearer $TOKEN" https://api.github.com/installation/token >"$RR_ROOT/revoke.log" 2>&1 || { echo "Read token revocation failed"; exit 1; }
+          unset TOKEN
+          echo "Private baseline integrity PASS; read token revoked"
+      - name: Replay final checkpoints and diagnose collision
+        timeout-minutes: 8
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RR_ROOT/private"
+          "$RR_ROOT/venv/bin/python" -m py_compile tools/river-raid-diagnose-v59.py
+          export EVAL_DIR="$RR_ROOT/evaluation"
+          echo "EVAL_DIR=$EVAL_DIR" >> "$GITHUB_ENV"
+          if ! sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$RR_ROOT/venv/bin/python" -u tools/river-raid-diagnose-v59.py "$EVAL_DIR" 2>&1 | tee "$RR_ROOT/eval.log" | python3 -u -c 'import re,sys; p=re.compile(r"Diagnostic (distance|survival|no_loss|earlier) frame=\d+ first_frame_deaths=\d+ causes=(?:(?:active|fuel|bridge_object|enemy_object|playfield|unclassified):\d+,?)+|Collision diagnostic PASS"); [print(line.strip(),flush=True) for line in sys.stdin if p.fullmatch(line.strip())]'; then
+            python3 - "$RR_ROOT/eval.log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          labels=("ROM mismatch","knowledge mismatch","diagnostic restore mismatch","legal action mismatch","spatial checkpoint mismatch","checkpoint replay mismatch","section phase increment mismatch","invalid spatial telemetry","source configuration mismatch")
+          print("Diagnostic failure: "+next((x for x in labels if x in s),"unclassified runtime exception"))
+          for line,fn in re.findall(r'File "[^"\n]*river-raid-diagnose-v59\.py", line (\d+), in (\w+)',s)[-4:]: print("Diagnostic line "+line+" function "+fn)
+          PY
+            exit 1
+          fi
+          "$RR_ROOT/venv/bin/python" - "$EVAL_DIR" <<'PY'
+          import pathlib,hashlib,json,sys
+          p=pathlib.Path(sys.argv[1]);d=json.loads((p/"diagnostic.json").read_text())
+          assert d["status"]=="PASS" and {"distance","survival","no_loss"}<=set(d["results"])
+          for name,x in d["results"].items():
+              assert x["anchors"][0]["offset"]==0
+              assert all(len(a["probes"])==18 for a in x["anchors"])
+          (p/"SHA256SUMS.txt").write_text("".join(hashlib.sha256(f.read_bytes()).hexdigest()+"  "+f.name+"\n" for f in sorted(p.iterdir()) if f.is_file()))
+          print("Diagnostic archive validation PASS")
+          PY
+      - name: Mint fresh write token after search
+        id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Archive evaluation without replacing prior training knowledge
+        env:
+          TOKEN: ${{ steps.write.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          cd "$RR_ROOT/private"
+          path="references/game-river-raid/atari-2600/ntsc/evaluations/V5.9-diagnostic-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB"
+          {
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            test "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)" = "$PRIVATE_HEAD"
+            test ! -e "$path"
+            mkdir -p "$(dirname "$path")"
+            mv "$EVAL_DIR" "$path"
+            (cd "$path"; sha256sum --quiet -c SHA256SUMS.txt)
+            python3 - "$path" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path("HANDOFF.md")
+          header="# Project handoff\n\n"
+          content=p.read_text()
+          assert content.startswith(header)
+          path=pathlib.Path(sys.argv[1])
+          e=json.loads((path/"diagnostic.json").read_text())
+          p.write_text(header+"## V5.9 — collision diagnostic archived\nStatus: "+e["status"]+". Evidence: "+str(path)+". No training knowledge promotion; analyze collision flags and rollback anchors before next training.\n\n"+content[len(header):])
+          PY
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add --sparse -f "$path" HANDOFF.md
+            git commit -m 'docs(m2): archive V5.9 collision diagnostic'
+            git push origin HEAD:refs/heads/feature/river-raid-original-reference
+            test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)"
+          } >"$RR_ROOT/archive.log" 2>&1 || { echo "Private evaluation archive failed"; exit 1; }
+          echo "Private evaluation archive verified"
+      - name: Remove private local inputs and outputs
+        if: always()
+        run: if [ -n "${RR_ROOT:-}" ]; then rm -rf -- "$RR_ROOT"; fi
