@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "kind": "fuel_aware_spatial_homologation",
+  "workers": 4,
+  "search_seconds": 900,
+  "max_frames": 216000,
+  "classification": "RESTRICTED_PRIVATE_REFERENCE"
+}
