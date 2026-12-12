@@ -1,0 +1,154 @@
+name: River Raid · V6.0.2 visual route evaluation
+on:
+  push:
+    branches: [feature/ci-public-first]
+    paths: ['.github/transport-requests/v602-visual.json']
+permissions: {}
+concurrency:
+  group: river-raid-temporary-authenticated-transport
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.repository == 'pitinga/game-river-raid' && github.event_name == 'push' && github.ref == 'refs/heads/feature/ci-public-first' && github.actor == 'pitinga' && github.triggering_actor == 'pitinga' && github.event.forced == false && github.event.deleted == false
+    environment: river-raid-temporary-transport
+    runs-on: ubuntu-22.04
+    timeout-minutes: 25
+    env:
+      PRIVATE_HEAD: 'cf9d7a6088dd3be085fb2764078f0cf6a6082a45'
+    steps:
+      - name: Prepare pinned dependencies before receiving restricted material
+        run: |
+          set -euo pipefail
+          umask 077
+          export RR_ROOT="$RUNNER_TEMP/rr-v602-visual"
+          echo "RR_ROOT=$RR_ROOT" >> "$GITHUB_ENV"
+          mkdir -m 700 "$RR_ROOT"
+          python3 -m venv "$RR_ROOT/venv"
+          "$RR_ROOT/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'ale-py==0.12.1' 'numpy==2.2.6' 'pillow==12.3.0' >"$RR_ROOT/setup.log" 2>&1 || { echo "Dependency installation failed"; exit 1; }
+          test "$(nproc)" -ge 4 || { echo "Four CPUs not available"; exit 1; }
+          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- true || { echo "Network isolation preflight failed"; exit 1; }
+          echo "Dependencies and network isolation preflight PASS"
+      - name: Mint read-only installation token
+        id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: read
+          skip-token-revoke: false
+      - name: Fetch pinned private inputs and revoke read token
+        env:
+          TOKEN: ${{ steps.read.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          {
+            git clone --quiet --depth 1 --filter=blob:none --sparse --single-branch --branch feature/river-raid-original-reference https://github.com/pitinga/game-mobile-builds.git "$RR_ROOT/private"
+            cd "$RR_ROOT/private"
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            git sparse-checkout set --no-cone /HANDOFF.md /tools/river-raid-collect-v55.py /tools/river-raid-collect-v57.py /tools/river-raid-collect-v59.py /tools/river-raid-eval-v56.py /tools/river-raid-eval-v561.py /tools/river-raid-visual-v602.py /references/game-river-raid/atari-2600/ntsc/rom/river-raid-usa.a26 /references/game-river-raid/atari-2600/ntsc/training/v59/knowledge.json /references/game-river-raid/atari-2600/ntsc/training/v59/SHA256SUMS.txt /references/game-river-raid/atari-2600/ntsc/evaluations/V5.9-diagnostic-48998494154-1-evaluate/distance-34353.png /references/game-river-raid/atari-2600/ntsc/evaluations/V5.9-diagnostic-48998494154-1-evaluate/earlier-34293.png /references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.1-visual-49006113324-1-evaluate/distance-60-early-final.png
+            (cd references/game-river-raid/atari-2600/ntsc/training/v59; sha256sum -c SHA256SUMS.txt)
+          } >"$RR_ROOT/fetch.log" 2>&1 || { echo "Pinned private input fetch failed"; exit 1; }
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 auth
+          curl --fail --silent --show-error --max-time 20 -X DELETE -H "Authorization: Bearer $TOKEN" https://api.github.com/installation/token >"$RR_ROOT/revoke.log" 2>&1 || { echo "Read token revocation failed"; exit 1; }
+          unset TOKEN
+          echo "Private baseline integrity PASS; read token revoked"
+      - name: Evaluate image-derived route and real flight
+        timeout-minutes: 20
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RR_ROOT/private"
+          "$RR_ROOT/venv/bin/python" -m py_compile tools/river-raid-visual-v602.py
+          export EVAL_DIR="$RR_ROOT/evaluation"
+          echo "EVAL_DIR=$EVAL_DIR" >> "$GITHUB_ENV"
+          if ! sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$RR_ROOT/venv/bin/python" -u tools/river-raid-visual-v602.py "$EVAL_DIR" 2>&1 | tee "$RR_ROOT/eval.log" | python3 -u -c 'import re,sys; p=re.compile(r"Visual synthetic contracts PASS|Visual real image fixtures PASS|Visual case=(distance|earlier) offset=\d+ variant=(standard|early) status=(PASS|NO_CROSSING) progress=-?\d+ frames=\d+ plans=\d+|Visual evaluation complete: (PASS|NO_CROSSING_WITHIN_BUDGET)"); [print(line.strip(),flush=True) for line in sys.stdin if p.fullmatch(line.strip())]'; then
+            python3 - "$RR_ROOT/eval.log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          labels=("ROM mismatch","knowledge mismatch","screen dimensions mismatch","bridge fixture failed","fuel fixture missing","bridge false fuel fixture","fuel fixture duplicated","island fixture failed","red water fixture failed","red water fuel fixture failed","earlier obstacle checkpoint missing","visual replay mismatch","visual replay death","visual final state mismatch","spatial checkpoint mismatch","checkpoint replay mismatch","section phase increment mismatch","invalid spatial telemetry","source configuration mismatch","AssertionError","ValueError","IndexError","TypeError","RuntimeError")
+          print("Visual failure: "+next((x for x in labels if x in s),"unclassified runtime exception"))
+          for line,fn in re.findall(r'File "[^"\n]*river-raid-visual-v602\.py", line (\d+), in (\w+)',s)[-5:]:print("Visual line "+line+" function "+fn)
+          PY
+            exit 1
+          fi
+          "$RR_ROOT/venv/bin/python" - "$EVAL_DIR" <<'PY'
+          import pathlib,hashlib,json,sys
+          p=pathlib.Path(sys.argv[1]);d=json.loads((p/"evaluation.json").read_text())
+          assert d["status"] in ("PASS","NO_CROSSING_WITHIN_BUDGET")
+          assert set(d["cases"])=={"distance","earlier"}
+          assert len(d["results"])==32 and d["fixtures_verified"]
+          fixtures=json.loads((p/"fixtures.json").read_text())
+          assert fixtures["status"]=="PASS" and fixtures["red_water"] and len(fixtures["red_water_fuel"])==1
+          assert (p/"fixture-red-water.png").is_file()
+          assert (p/"fixture-bridge.png").is_file() and (p/"fixture-island.png").is_file()
+          assert len({(r['case'],r['offset'],r['variant']) for r in d['results']})==32
+          for name in d["cases"]:
+              assert {r["variant"] for r in d["results"] if r["case"]==name}=={"standard","early"}
+          for r in d["results"]:
+              assert r["complete_routes"]+r["partial_routes"]<=r["plans"] and r["temporal_pixels"]>=0
+              assert 0<=r["red_frames"]<=r["plans"] and r["tracked_objects"]>=0
+              label="%s-%d-%s"%(r["case"],r["offset"],r["variant"])
+              assert (p/(label+"-initial.png")).is_file() and (p/(label+"-final.png")).is_file()
+              assert (p/(label+"-decisions.json")).is_file()
+              if r["status"]=="PASS":
+                  assert r["failure"] is None and r["progress"]>=r["target"] and r["post"]>=120
+                  assert (p/(label+"-solution.json")).is_file()
+          assert (d["status"]=="PASS")==all(any(r["case"]==n and r["status"]=="PASS" for r in d["results"]) for n in d["cases"])
+          (p/"SHA256SUMS.txt").write_text("".join(hashlib.sha256(f.read_bytes()).hexdigest()+"  "+f.name+"\n" for f in sorted(p.iterdir()) if f.is_file()))
+          print("Visual archive validation PASS")
+          PY
+      - name: Mint fresh write token after search
+        id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Archive evaluation without replacing prior training knowledge
+        env:
+          TOKEN: ${{ steps.write.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          cd "$RR_ROOT/private"
+          path="references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.2-visual-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB"
+          {
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            test "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)" = "$PRIVATE_HEAD"
+            test ! -e "$path"
+            mkdir -p "$(dirname "$path")"
+            mv "$EVAL_DIR" "$path"
+            (cd "$path"; sha256sum --quiet -c SHA256SUMS.txt)
+            python3 - "$path" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path("HANDOFF.md")
+          header="# Project handoff\n\n"
+          content=p.read_text()
+          assert content.startswith(header)
+          path=pathlib.Path(sys.argv[1])
+          e=json.loads((path/"evaluation.json").read_text())
+          p.write_text(header+"## V6.0.2 — visual evaluation archived\nStatus: "+e["status"]+". Evidence: "+str(path)+". No training knowledge promotion; review visual routes and replay results before integration.\n\n"+content[len(header):])
+          PY
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add --sparse -f "$path" HANDOFF.md
+            git commit -m 'docs(m2): archive V6.0.2 visual evaluation'
+            git push origin HEAD:refs/heads/feature/river-raid-original-reference
+            test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)"
+          } >"$RR_ROOT/archive.log" 2>&1 || { echo "Private evaluation archive failed"; exit 1; }
+          echo "Private evaluation archive verified"
+      - name: Remove private local inputs and outputs
+        if: always()
+        run: if [ -n "${RR_ROOT:-}" ]; then rm -rf -- "$RR_ROOT"; fi
