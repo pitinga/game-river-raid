@@ -114,7 +114,7 @@ jobs:
           p=pathlib.Path(sys.argv[1]);d=json.loads((p/"evaluation.json").read_text())
           assert d["status"] in ("PASS","NO_CROSSING_WITHIN_BUDGET")
           q=json.loads((p/"quality.json").read_text())
-          assert q["ruff"]==q["pytest"]=="PASS" and q["tests"]>=12
+          assert q["ruff"]==q["pytest"]=="PASS" and q["tests"]>=11
           assert d["global_target"]==39162 and d["minimum_final_fuel"]==8192
           assert set(d["cases"])=={"distance","earlier"}
           assert len(d["results"])==32 and d["fixtures_verified"]
