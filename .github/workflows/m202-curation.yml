@@ -25,7 +25,28 @@ jobs:
           mkdir -m 700 "$RR_ROOT"
           python3 -m venv "$RR_ROOT/venv"
           "$RR_ROOT/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'ale-py==0.12.1' 'numpy==2.2.6' 'pillow==12.3.0' 'ruff==0.14.10' 'pytest==8.4.1' 'coverage==7.10.7' >"$RR_ROOT/setup.log" 2>&1 || { echo "Dependency installation failed"; exit 1; }
-          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo "AV tools missing"; exit 1; }
+          # Install only from the runner's configured Ubuntu package sources, before private inputs.
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo -n apt-get update -qq >"$RR_ROOT/av-setup.log" 2>&1 || { echo "AV package index update failed"; exit 1; }
+            sudo -n env DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends ffmpeg >>"$RR_ROOT/av-setup.log" 2>&1 || { echo "AV package installation failed"; exit 1; }
+          fi
+          test -x /usr/bin/ffmpeg && test -x /usr/bin/ffprobe || { echo "AV tools missing from isolated PATH"; exit 1; }
+          /usr/bin/ffmpeg -version | sed -n '1p'
+          /usr/bin/ffprobe -version | sed -n '1p'
+          # Smoke test the actual replay codec chain under the same offline PATH.
+          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" RR_ROOT="$RR_ROOT" bash -eu -o pipefail -c '
+            cd "$RR_ROOT"
+            python3 -c "from pathlib import Path; Path(\"synthetic.u8\").write_bytes(bytes(range(256))*120); Path(\"synthetic.rgb\").write_bytes(bytes(160*210*3*6))"
+            ffmpeg -v error -nostdin -y -f rawvideo -pixel_format rgb24 -video_size 160x210 -framerate 60 -i synthetic.rgb -vf scale=640:480:flags=neighbor,setsar=1 -c:v libx264 -preset fast -crf 18 -pix_fmt yuv420p -an synthetic-video.mp4
+            ffmpeg -v error -y -f u8 -ar 30720 -ac 1 -i synthetic.u8 -c:a flac synthetic.flac
+            ffmpeg -v error -y -i synthetic.flac -f u8 -acodec pcm_u8 synthetic-decoded.u8
+            cmp synthetic.u8 synthetic-decoded.u8
+            ffmpeg -v error -y -i synthetic-video.mp4 -i synthetic.flac -c:v copy -c:a aac -ar 48000 -b:a 96k -movflags +faststart synthetic-av.mp4
+            ffprobe -v error -count_frames -show_streams -of json synthetic-av.mp4 > synthetic-probe.json
+            python3 -c "import json; s=json.load(open(\"synthetic-probe.json\"))[\"streams\"]; v=next(x for x in s if x[\"codec_type\"]==\"video\"); assert v[\"codec_name\"]==\"h264\" and v[\"nb_read_frames\"]==\"6\" and v[\"avg_frame_rate\"]==\"60/1\"; assert any(x[\"codec_name\"]==\"aac\" for x in s)"
+            ffmpeg -v error -xerror -i synthetic-av.mp4 -f null -
+          ' >"$RR_ROOT/av-smoke.log" 2>&1 || { echo "Offline synthetic AV codec preflight failed"; exit 1; }
+          echo "Offline synthetic AV codec and PCM roundtrip PASS"
           test "$(nproc)" -ge 4 || { echo "Four CPUs not available"; exit 1; }
           sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- true || { echo "Network isolation preflight failed"; exit 1; }
           echo "Dependencies and network isolation preflight PASS"
