@@ -2,7 +2,7 @@
 goal: "Reconstruir com fidelidade visual, sonora e dinâmica a experiência original do River Raid para Atari 2600"
 version: "1.0"
 date_created: "2026-12-11"
-last_updated: "2026-12-11"
+last_updated: "2026-12-12"
 owner: "Desenvolvedor do projeto"
 status: In progress
 tags: [M2, fidelity, Atari2600, reference, audio, gameplay]
@@ -40,6 +40,10 @@ Baseline de planejamento: 6c254b3eacf66002697f086c9f94f53ffb355350. Fontes hist�
 | M2-05 | Fidelidade sonora clássica. Recriar efeitos e gatilhos, comparar forma de onda/espectro e duração/envelope, ouvir no dispositivo; testar mistura e sincronização. | No | |
 | M2-06 | Fidelidade dinâmica e jogabilidade. Implementar ajustes baseados em medições; testar progressão, comportamento, colisões, combustível, pontuação, vidas, checkpoints, continuidade e estabilidade. | No | |
 | M2-07 | Homologação integrada: CI, capturas, áudio, replay comparável, análise de divergências, revisão visual Copilot e APK privada do mesmo commit. Aprovação explícita do proprietário visual/sonora/dinâmica antes de M3. | No | |
+
+### Encerramento da busca e curadoria — 2026-12-12
+
+A busca por trajetórias encerrou na V6.0.5. Coleta suficiente segundo o proprietário; completar curadoria e replay final sem busca adicional. Usar manual e desassemblagem para mapear estados, fases e geração sonora, com capturas reais como comprovação. Ver [matriz de curadoria](../specifications/reference-curation.md). Não confundir M2-02 ainda em curadoria com aprovação M2. Preservar requisitos e exceções existentes.
 
 ### Protocolo de coleta
 
