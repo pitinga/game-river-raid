@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-02 — audiovisual runner provisioning correction
+Run 49029201772 job 150808881964 failed at dependency preflight with `AV tools missing` before minting any token or fetching restricted inputs; Python dependencies installed successfully. Public commit cdae8c28abceec97db077bf13bb6cd715a95fb67 conditionally installs FFmpeg from configured Ubuntu package sources before private access, verifies absolute isolated PATH, reports tool versions, and runs synthetic offline H.264/FLAC/PCM roundtrip/AAC mux/ffprobe/decode checks. Private HEAD verified unchanged at 4683875fa739ac23caf1b8517e447cc87acba47a. No change to replay, state selection, quality gates, training, permissions or historical evidence. Revision 2 request to retry; runtime confirmation and private archive/manual review pending.
+
 ## M2-02 — visual and audio extraction dispatched
 Owner requested continue selection. Private revision 4683875fa739ac23caf1b8517e447cc87acba47a adds fixed replay curation tool (V6.0.2 best spatial, V5.5 terminal, V5.9 no-loss). Three known traces only; no training, search, RAM edits or new decisions. CI repeats existing navigation 100% coverage, separate extraction self-tests and Ruff/compile checks, isolated replay with original nominal 60Hz and lossless PCM roundtrip validation. Best full-length MP4; native PNG candidates deduplicated by decoded RGB, WAV event clips from original mixed output, per-frame event log and hashes archived privately. Candidate state labels require visual/audio review; no claim that all states are captured or channel isolated. No new gameplay change; temporary transport remains until archive and review complete. Pending CI result.
 
