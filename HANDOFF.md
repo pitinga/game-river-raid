@@ -1,5 +1,8 @@
 # Handoff
 
+## V5.7 — retry after contract test failure
+Run 48973924101 failed in contract tests before search. Static review identified local list eligible shadowing eligible(c) in trim_focus; full traceback not emitted by original workflow. Corrected private revision b68f1e830385b471c6632dbde643d8b69f93ac77, added active and empty focus pool tests, replay final committed prefix after any speculative restore. Retry exposes only sanitized test names, exception classes and collector line/function identifiers, preserving private data isolation. Same 15-minute/four-worker budget and all promotion gates. V5.5 and V5.6.1 intact. No full six-hour run. Runtime validation pending.
+
 ## V5.7 — bounded integration homologation dispatched
 Owner authorized permanent collision-aware search and adaptive rollback from suspected no-return situations. 15 minutes of search, four workers, preserve V5.5 and independently replay the V5.6.1 seed. Normal decisions reject collision immediately; periodic beam rescue, intensified after three stagnant cycles, exponentially deeper rollback to earlier playable prefix under bounded job budget, geometry/terrain-signature and progress gates. Preserve separate high-life focus. Verified active states only; promote to separate training/v57 path on gates; future sessions use unique run/attempt/job suffix. Historical V5.5 duplicate-session repair still pending. Private pinned revision 38a76810032b3b50de9dbc2cffa2b56dc96e0345. No six-hour run or full equal-CPU A/B yet. Runtime checks pending; no paid/private CI, no merge, mandatory exit revocation remains.
 

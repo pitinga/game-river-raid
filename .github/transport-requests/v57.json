@@ -1,6 +1,6 @@
 {
   "schema": 1,
-  "revision": 1,
+  "revision": 2,
   "kind": "adaptive_rollback_homologation",
   "workers": 4,
   "search_seconds": 900,

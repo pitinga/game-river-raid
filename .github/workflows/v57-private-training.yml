@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 35
     env:
-      PRIVATE_HEAD: '38a76810032b3b50de9dbc2cffa2b56dc96e0345'
+      PRIVATE_HEAD: 'b68f1e830385b471c6632dbde643d8b69f93ac77'
     steps:
       - name: Prepare pinned dependencies before receiving restricted material
         run: |
@@ -67,9 +67,31 @@ jobs:
           umask 077
           cd "$RR_ROOT/private"
           mkdir -p evidence
-          "$RR_ROOT/venv/bin/python" tools/river-raid-collect-v57-tests.py >"$RR_ROOT/tests.log" 2>&1 || { echo "V5.7 contract tests failed"; exit 1; }
+          if ! sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 "$RR_ROOT/venv/bin/python" tools/river-raid-collect-v57-tests.py -v >"$RR_ROOT/tests.log" 2>&1; then
+            python3 - "$RR_ROOT/tests.log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          for line in s.splitlines():
+              match=re.match(r"^(test_\w+) \([^)]*\) \.\.\. (ok|FAIL|ERROR)$",line)
+              if match: print("Contract "+match.group(1)+": "+match.group(2))
+              match=re.match(r"^(AssertionError|UnboundLocalError|NameError|TypeError|ValueError|KeyError|SyntaxError|ImportError|ModuleNotFoundError):",line)
+              if match: print("Failure type: "+match.group(1))
+          PY
+            echo "V5.7 contract tests failed"
+            exit 1
+          fi
           echo "V5.7 contract tests PASS"
-          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$RR_ROOT/venv/bin/python" -u tools/river-raid-collect-v57.py references/game-river-raid/atari-2600/ntsc/rom/river-raid-usa.a26 evidence/ale-exploration 2>&1 | tee "$RR_ROOT/training.log" | python3 -u -c 'import re,sys; p=re.compile(r"cycle=\d+ attempts=\d+ bridges=\d+ frames=\d+ score=\d+ longest=\d+ frontier=\d+ errors=\d+"); [print(line.strip(),flush=True) for line in sys.stdin if p.fullmatch(line.strip())]'
+          if ! sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$RR_ROOT/venv/bin/python" -u tools/river-raid-collect-v57.py references/game-river-raid/atari-2600/ntsc/rom/river-raid-usa.a26 evidence/ale-exploration 2>&1 | tee "$RR_ROOT/training.log" | python3 -u -c 'import re,sys; p=re.compile(r"cycle=\d+ attempts=\d+ bridges=\d+ frames=\d+ score=\d+ longest=\d+ frontier=\d+ errors=\d+"); [print(line.strip(),flush=True) for line in sys.stdin if p.fullmatch(line.strip())]'; then
+            python3 - "$RR_ROOT/training.log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          types=re.findall(r"(?m)^(AssertionError|UnboundLocalError|NameError|TypeError|ValueError|KeyError|RuntimeError|MemoryError|BrokenProcessPool|FileNotFoundError|SyntaxError|ImportError|ModuleNotFoundError):",s)
+          frames=re.findall(r'File "[^"\n]*river-raid-collect-v57\.py", line (\d+), in (\w+)',s)
+          print("Failure types: "+",".join(sorted(set(types))) if types else "Training returned nonzero")
+          for line,fn in frames[-5:]:print("Collector line "+line+" function "+fn)
+          PY
+            exit 1
+          fi
           "$RR_ROOT/venv/bin/python" tools/river-raid-collect-validate.py --self-test >"$RR_ROOT/validation.log" 2>&1
           "$RR_ROOT/venv/bin/python" tools/river-raid-collect-validate.py not_requested success >>"$RR_ROOT/validation.log" 2>&1
           "$RR_ROOT/venv/bin/python" - <<'PY'
