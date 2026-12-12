@@ -1,0 +1,11 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "kind": "terrain_aware_beam_evaluation",
+  "workers": 4,
+  "beam_width": 48,
+  "step": 12,
+  "frame_budget_per_variant": 950000,
+  "wall_budget_per_variant": 150,
+  "classification": "RESTRICTED_PRIVATE_REFERENCE"
+}

@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "revision": 2,
+  "kind": "python_only_preflight",
+  "flight_cycle": false,
+  "classification": "RESTRICTED_PRIVATE_REFERENCE"
+}

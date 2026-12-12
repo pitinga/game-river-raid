@@ -1,0 +1,112 @@
+name: River Raid · V5.4 private reference training
+on:
+  push:
+    branches: [feature/ci-public-first]
+    paths: ['.github/transport-requests/v54.json']
+permissions: {}
+concurrency:
+  group: river-raid-temporary-authenticated-transport
+  cancel-in-progress: false
+jobs:
+  train:
+    if: github.repository == 'pitinga/game-river-raid' && github.event_name == 'push' && github.ref == 'refs/heads/feature/ci-public-first' && github.actor == 'pitinga' && github.triggering_actor == 'pitinga' && github.event.forced == false && github.event.deleted == false
+    environment: river-raid-temporary-transport
+    runs-on: ubuntu-22.04
+    timeout-minutes: 115
+    env:
+      PRIVATE_HEAD: 'c786a9c8638b754e0c621ac2776cfa17d97ac6d5'
+    steps:
+      - name: Prepare pinned dependencies before receiving restricted material
+        run: |
+          set -euo pipefail
+          umask 077
+          export RR_ROOT="$RUNNER_TEMP/rr-v54"
+          echo "RR_ROOT=$RR_ROOT" >> "$GITHUB_ENV"
+          mkdir -m 700 "$RR_ROOT"
+          python3 -m venv "$RR_ROOT/venv"
+          "$RR_ROOT/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'ale-py==0.12.1' 'numpy==2.2.6' 'pillow==12.3.0' >"$RR_ROOT/setup.log" 2>&1 || { echo "Dependency installation failed"; exit 1; }
+          test "$(nproc)" -ge 4 || { echo "Four CPUs not available"; exit 1; }
+          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- true || { echo "Network isolation preflight failed"; exit 1; }
+          echo "Dependencies and network isolation preflight PASS"
+      - name: Mint read-only installation token
+        id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: read
+          skip-token-revoke: false
+      - name: Fetch pinned private inputs and revoke read token
+        env:
+          TOKEN: ${{ steps.read.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          {
+            git clone --quiet --depth 1 --filter=blob:none --sparse --single-branch --branch feature/river-raid-original-reference https://github.com/pitinga/game-mobile-builds.git "$RR_ROOT/private"
+            cd "$RR_ROOT/private"
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            git sparse-checkout set --no-cone /HANDOFF.md /tools/river-raid-collect-v54.py /tools/river-raid-collect-v54-tests.py /tools/river-raid-collect-v54-archive.sh /tools/river-raid-collect-validate.py /references/game-river-raid/atari-2600/ntsc/manifest.json /references/game-river-raid/atari-2600/ntsc/rom/river-raid-usa.a26 /references/game-river-raid/atari-2600/ntsc/training/v5/knowledge.json /references/game-river-raid/atari-2600/ntsc/training/v5/SHA256SUMS.txt /references/game-river-raid/atari-2600/ntsc/sessions/M2-02-collection-48812024552-1/ale-exploration/fuel_priority/result.json /references/game-river-raid/atari-2600/ntsc/sessions/M2-02-collection-48812024552-1/ale-exploration/fuel_priority/input-trace.json /references/game-river-raid/atari-2600/ntsc/sessions/M2-02-collection-48812024552-1/ale-exploration/fuel_priority/frames/last.png
+            (cd references/game-river-raid/atari-2600/ntsc/training/v5; sha256sum -c SHA256SUMS.txt)
+          } >"$RR_ROOT/fetch.log" 2>&1 || { echo "Pinned private input fetch failed"; exit 1; }
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 auth
+          curl --fail --silent --show-error --max-time 20 -X DELETE -H "Authorization: Bearer $TOKEN" https://api.github.com/installation/token >"$RR_ROOT/revoke.log" 2>&1 || { echo "Read token revocation failed"; exit 1; }
+          unset TOKEN
+          echo "Private baseline integrity PASS; read token revoked"
+      - name: Run V5.4 isolated search and verify retained states
+        id: train
+        timeout-minutes: 103
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RR_ROOT/private"
+          mkdir -p evidence
+          "$RR_ROOT/venv/bin/python" tools/river-raid-collect-v54-tests.py >"$RR_ROOT/tests.log" 2>&1 || { echo "V5.4 contract tests failed"; exit 1; }
+          echo "V5.4 contract tests PASS"
+          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$RR_ROOT/venv/bin/python" -u tools/river-raid-collect-v54.py references/game-river-raid/atari-2600/ntsc/rom/river-raid-usa.a26 evidence/ale-exploration 2>&1 | tee "$RR_ROOT/training.log" | python3 -u -c 'import re,sys; p=re.compile(r"cycle=\d+ attempts=\d+ bridges=\d+ frames=\d+ score=\d+ longest=\d+ frontier=\d+ errors=\d+"); [print(line.strip(),flush=True) for line in sys.stdin if p.fullmatch(line.strip())]'
+          "$RR_ROOT/venv/bin/python" tools/river-raid-collect-validate.py --self-test >"$RR_ROOT/validation.log" 2>&1
+          "$RR_ROOT/venv/bin/python" tools/river-raid-collect-validate.py not_requested success >>"$RR_ROOT/validation.log" 2>&1
+          "$RR_ROOT/venv/bin/python" - <<'PY'
+          import json, pathlib
+          p=pathlib.Path("evidence")
+          r=json.loads((p/"ale-exploration/result.json").read_text())
+          s=json.loads((p/"collection-status.json").read_text())
+          assert r["workers"]==4 and r["worker_errors"]==0 and r["cycles_completed"]>0
+          assert r["champion_replay_verified"] and r["frontier_replay_verified"] and r["baseline_verified"]
+          assert r["cycles_total"]>422 and r["frames"]>=7464 and r["best_four_lives_frame"]>=4800
+          assert s["collection_status"] in ("SUCCESS","SUCCESS_PARTIAL")
+          print("Independent replay and non-regression PASS")
+          print("V5.4 summary:", json.dumps({k:r[k] for k in ("workers","cycles_completed","attempts","cycles_total","attempts_total","frames","last_lives","best_four_lives_frame","goal_reached","wall_seconds")}))
+          PY
+      - name: Mint fresh write token after search
+        id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Archive verified knowledge and evidence directly to private repository
+        env:
+          TOKEN: ${{ steps.write.outputs.token }}
+          EXPECTED_HEAD: ${{ env.PRIVATE_HEAD }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          cd "$RR_ROOT/private"
+          bash tools/river-raid-collect-v54-archive.sh >"$RR_ROOT/archive.log" 2>&1 || { echo "Private archive failed; prior knowledge was not intentionally overwritten"; exit 1; }
+          test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)" || { echo "Private archive verification failed"; exit 1; }
+          echo "Private archive and remote HEAD verification PASS"
+      - name: Remove private local inputs and outputs
+        if: always()
+        run: if [ -n "${RR_ROOT:-}" ]; then rm -rf -- "$RR_ROOT"; fi

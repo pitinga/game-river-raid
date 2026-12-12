@@ -1,0 +1,8 @@
+{
+  "schema": 1,
+  "revision": 2,
+  "budget_seconds": 5400,
+  "workers": 4,
+  "classification": "RESTRICTED_PRIVATE_REFERENCE",
+  "purpose": "V5.4 verified private reference training; owner environment approval required"
+}

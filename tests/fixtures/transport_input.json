@@ -1,0 +1,19 @@
+{
+  "schema": 1,
+  "classification": "SYNTHETIC_PUBLIC_SAFE",
+  "case": "transport-contract-v1",
+  "samples": [
+    {
+      "id": "alpha",
+      "value": 17
+    },
+    {
+      "id": "beta",
+      "value": 29
+    },
+    {
+      "id": "gamma",
+      "value": 41
+    }
+  ]
+}

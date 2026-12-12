@@ -29,3 +29,6 @@ Ao fim de **cada iteração de trabalho**, inclusive bloqueada, atualize HANDOFF
 
 ## Proveniência
 Modelo completo template-ai-ready v1.0.0; adaptar apenas informações específicas do projeto. Stack e workflow definidos nesta migração; licença e publicação não presumidas.
+
+## CI public-first
+Use standard GitHub-hosted runners in the public product repository for non-restricted code validation, tests, simulation and builds. Keep restricted binaries, original reference material and confidential evidence out of all public source, logs, artifacts, caches and releases. Never use untrusted PR code with secrets. Preserve test gates, branch policy and approved budget; avoid redundant runs. Restricted input processing requires separate verified rights, security review and least-privilege authenticated transport, tested with synthetic data first. If unavailable, keep such processing in an authorized private environment. No paid resources or credential changes without explicit approval.

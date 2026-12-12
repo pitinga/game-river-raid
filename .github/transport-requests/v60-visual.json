@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "revision": 2,
+  "kind": "image_route_evaluation",
+  "workers": 4,
+  "classification": "RESTRICTED_PRIVATE_REFERENCE"
+}

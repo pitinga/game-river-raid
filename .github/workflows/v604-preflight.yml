@@ -1,0 +1,140 @@
+name: River Raid · V6.0.4 Python preflight only
+on:
+  push:
+    branches: [feature/ci-public-first]
+    paths: ['.github/transport-requests/v604-preflight.json']
+permissions: {}
+concurrency:
+  group: river-raid-temporary-authenticated-transport
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.repository == 'pitinga/game-river-raid' && github.event_name == 'push' && github.ref == 'refs/heads/feature/ci-public-first' && github.actor == 'pitinga' && github.triggering_actor == 'pitinga' && github.event.forced == false && github.event.deleted == false
+    environment: river-raid-temporary-transport
+    runs-on: ubuntu-22.04
+    timeout-minutes: 12
+    env:
+      PRIVATE_HEAD: 'b40ac6062ed8a0b23e43a2c49e76359a2976b39b'
+    steps:
+      - name: Prepare pinned dependencies before receiving restricted material
+        run: |
+          set -euo pipefail
+          umask 077
+          export RR_ROOT="$RUNNER_TEMP/rr-v604-preflight"
+          echo "RR_ROOT=$RR_ROOT" >> "$GITHUB_ENV"
+          mkdir -m 700 "$RR_ROOT"
+          python3 -m venv "$RR_ROOT/venv"
+          "$RR_ROOT/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'numpy==2.2.6' 'pillow==12.3.0' 'ruff==0.14.10' 'pytest==8.4.1' 'coverage==7.10.7' >"$RR_ROOT/setup.log" 2>&1 || { echo "Dependency installation failed"; exit 1; }
+          test "$(nproc)" -ge 4 || { echo "Four CPUs not available"; exit 1; }
+          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- true || { echo "Network isolation preflight failed"; exit 1; }
+          echo "Dependencies and network isolation preflight PASS"
+      - name: Mint read-only installation token
+        id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: read
+          skip-token-revoke: false
+      - name: Fetch pinned private inputs and revoke read token
+        env:
+          TOKEN: ${{ steps.read.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          {
+            git clone --quiet --depth 1 --filter=blob:none --sparse --single-branch --branch feature/river-raid-original-reference https://github.com/pitinga/game-mobile-builds.git "$RR_ROOT/private"
+            cd "$RR_ROOT/private"
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            git sparse-checkout set --no-cone /HANDOFF.md /tools/river-raid-visual-v604.py /tools/river_raid_visual/ /tools/tests_visual/ /references/game-river-raid/atari-2600/ntsc/evaluations/V5.9-diagnostic-48998494154-1-evaluate/distance-34353.png /references/game-river-raid/atari-2600/ntsc/evaluations/V5.9-diagnostic-48998494154-1-evaluate/earlier-34293.png /references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.1-visual-49006113324-1-evaluate/distance-60-early-final.png /references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.3-visual-49009186020-1-evaluate/distance-60-standard-final.png /references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.3-visual-49009186020-1-evaluate/distance-60-standard-decisions.json
+          } >"$RR_ROOT/fetch.log" 2>&1 || { echo "Pinned private input fetch failed"; exit 1; }
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 auth
+          curl --fail --silent --show-error --max-time 20 -X DELETE -H "Authorization: Bearer $TOKEN" https://api.github.com/installation/token >"$RR_ROOT/revoke.log" 2>&1 || { echo "Read token revocation failed"; exit 1; }
+          unset TOKEN
+          echo "Private baseline integrity PASS; read token revoked"
+      - name: Offline Python and archived regression preflight
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RR_ROOT/private"
+          export EVAL_DIR="$RR_ROOT/evaluation"
+          echo "EVAL_DIR=$EVAL_DIR" >> "$GITHUB_ENV"
+          mkdir -m 700 "$EVAL_DIR"
+          if ! sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 PYTHONPATH="$RR_ROOT/private/tools" COVERAGE_FILE="$RR_ROOT/coverage.data" RR_ROOT="$RR_ROOT" EVAL_DIR="$EVAL_DIR" bash -eu -c '
+            "$RR_ROOT/venv/bin/ruff" check --no-cache --config tools/river_raid_visual/ruff.toml tools/river_raid_visual tools/tests_visual tools/river-raid-visual-v604.py
+            "$RR_ROOT/venv/bin/python" -m py_compile tools/river-raid-visual-v604.py
+            "$RR_ROOT/venv/bin/python" -m coverage run --branch --source=river_raid_visual -m pytest -c tools/river_raid_visual/pytest.ini -p no:cacheprovider -q --junitxml="$EVAL_DIR/junit.xml" tools/tests_visual
+            "$RR_ROOT/venv/bin/python" -m coverage json -o "$EVAL_DIR/coverage.json"
+            "$RR_ROOT/venv/bin/python" -m river_raid_visual.quality "$EVAL_DIR/junit.xml" "$EVAL_DIR/coverage.json" "$EVAL_DIR/quality.json"
+          ' >"$RR_ROOT/quality.log" 2>&1; then
+            python3 - "$RR_ROOT/quality.log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          for code in sorted(set(re.findall(r"(?m)^(?:[A-Z] )?([EF]\d{3,4})\b",s))):print("Ruff rule: "+code)
+          for name in re.findall(r"(?m)^FAILED .*?::(test_\w+)",s):print("Failed contract: "+name)
+          print("Python preflight failed; no flight started")
+          PY
+            exit 1
+          fi
+          python3 - "$EVAL_DIR" <<'PY'
+          import pathlib,json,hashlib,sys
+          p=pathlib.Path(sys.argv[1]);q=json.loads((p/"quality.json").read_text())
+          assert q["ruff"]==q["pytest"]=="PASS" and not q["flight_cycle"]
+          (p/"SHA256SUMS.txt").write_text("".join(hashlib.sha256(f.read_bytes()).hexdigest()+"  "+f.name+"\n" for f in sorted(p.iterdir()) if f.is_file()))
+          print("Python quality PASS: "+json.dumps(q))
+          PY
+      - name: Mint fresh write token after preflight
+        id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Archive Python preflight without starting flight
+        env:
+          TOKEN: ${{ steps.write.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          cd "$RR_ROOT/private"
+          path="references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.4-preflight-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB"
+          {
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            test "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)" = "$PRIVATE_HEAD"
+            test ! -e "$path"
+            mkdir -p "$(dirname "$path")"
+            mv "$EVAL_DIR" "$path"
+            (cd "$path"; sha256sum --quiet -c SHA256SUMS.txt)
+            python3 - "$path" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path("HANDOFF.md")
+          header="# Project handoff\n\n"
+          content=p.read_text()
+          assert content.startswith(header)
+          path=pathlib.Path(sys.argv[1])
+          e=json.loads((path/"quality.json").read_text())
+          p.write_text(header+"## V6.0.4 — Python-only preflight archived\nQuality: "+json.dumps(e)+". Evidence: "+str(path)+". No ROM, emulator flight, training or knowledge promotion.\n\n"+content[len(header):])
+          PY
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add --sparse -f "$path" HANDOFF.md
+            git commit -m 'docs(m2): archive V6.0.4 Python-only preflight'
+            git push origin HEAD:refs/heads/feature/river-raid-original-reference
+            test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)"
+          } >"$RR_ROOT/archive.log" 2>&1 || { echo "Private evaluation archive failed"; exit 1; }
+          echo "Private preflight archive verified"
+      - name: Remove private local inputs and outputs
+        if: always()
+        run: if [ -n "${RR_ROOT:-}" ]; then rm -rf -- "$RR_ROOT"; fi

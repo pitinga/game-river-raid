@@ -1,0 +1,46 @@
+name: River Raid · synthetic search contracts
+on:
+  pull_request:
+    branches: [develop, main, feature/classic-prototype-migration]
+    paths:
+      - 'scripts/river_raid_search_policy.py'
+      - 'tests/test_search_policy.py'
+      - 'scripts/synthetic_transport_contract.py'
+      - 'tests/test_synthetic_transport.py'
+      - 'tests/fixtures/transport_input.json'
+      - '.github/workflows/search-contracts.yml'
+  push:
+    branches: [main]
+    paths:
+      - 'scripts/river_raid_search_policy.py'
+      - 'tests/test_search_policy.py'
+      - 'scripts/synthetic_transport_contract.py'
+      - 'tests/test_synthetic_transport.py'
+      - 'tests/fixtures/transport_input.json'
+      - '.github/workflows/search-contracts.yml'
+permissions:
+  contents: read
+concurrency:
+  group: search-contracts-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  contracts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Run synthetic policy contracts
+        run: python3 -B -m unittest discover -s tests -p 'test_search_policy.py' -v
+      - name: Run synthetic transport contracts
+        run: python3 -B -m unittest discover -s tests -p 'test_synthetic_transport.py' -v
+      - name: Emit public-safe synthetic receipt
+        run: |
+          python3 -B - <<'PY'
+          import json, pathlib, sys
+          sys.path.insert(0, "scripts")
+          from synthetic_transport_contract import receipt
+          raw = pathlib.Path("tests/fixtures/transport_input.json").read_bytes()
+          print("SYNTHETIC_RECEIPT=" + json.dumps(receipt(raw, "da39b3439b0fc0c0281e4cf5e35b797fba5719f9"), sort_keys=True))
+          PY

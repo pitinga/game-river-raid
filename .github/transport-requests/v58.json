@@ -1,0 +1,9 @@
+{
+  "schema": 1,
+  "revision": 1,
+  "kind": "spatial_multiobjective_homologation",
+  "workers": 4,
+  "search_seconds": 900,
+  "max_frames": 216000,
+  "classification": "RESTRICTED_PRIVATE_REFERENCE"
+}
