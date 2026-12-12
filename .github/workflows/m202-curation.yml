@@ -1,0 +1,191 @@
+name: River Raid · M2-02 reference curation
+on:
+  push:
+    branches: [feature/ci-public-first]
+    paths: ['.github/transport-requests/m202-curation.json']
+permissions: {}
+concurrency:
+  group: river-raid-temporary-authenticated-transport
+  cancel-in-progress: false
+jobs:
+  evaluate:
+    if: github.repository == 'pitinga/game-river-raid' && github.event_name == 'push' && github.ref == 'refs/heads/feature/ci-public-first' && github.actor == 'pitinga' && github.triggering_actor == 'pitinga' && github.event.forced == false && github.event.deleted == false
+    environment: river-raid-temporary-transport
+    runs-on: ubuntu-22.04
+    timeout-minutes: 40
+    env:
+      PRIVATE_HEAD: '4683875fa739ac23caf1b8517e447cc87acba47a'
+    steps:
+      - name: Prepare pinned dependencies before receiving restricted material
+        run: |
+          set -euo pipefail
+          umask 077
+          export RR_ROOT="$RUNNER_TEMP/rr-m202-curation"
+          echo "RR_ROOT=$RR_ROOT" >> "$GITHUB_ENV"
+          mkdir -m 700 "$RR_ROOT"
+          python3 -m venv "$RR_ROOT/venv"
+          "$RR_ROOT/venv/bin/python" -m pip install --disable-pip-version-check --only-binary=:all: 'ale-py==0.12.1' 'numpy==2.2.6' 'pillow==12.3.0' 'ruff==0.14.10' 'pytest==8.4.1' 'coverage==7.10.7' >"$RR_ROOT/setup.log" 2>&1 || { echo "Dependency installation failed"; exit 1; }
+          command -v ffmpeg >/dev/null && command -v ffprobe >/dev/null || { echo "AV tools missing"; exit 1; }
+          test "$(nproc)" -ge 4 || { echo "Four CPUs not available"; exit 1; }
+          sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- true || { echo "Network isolation preflight failed"; exit 1; }
+          echo "Dependencies and network isolation preflight PASS"
+      - name: Mint read-only installation token
+        id: read
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: read
+          skip-token-revoke: false
+      - name: Fetch pinned private inputs and revoke read token
+        env:
+          TOKEN: ${{ steps.read.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          {
+            git clone --quiet --depth 1 --filter=blob:none --sparse --single-branch --branch feature/river-raid-original-reference https://github.com/pitinga/game-mobile-builds.git "$RR_ROOT/private"
+            cd "$RR_ROOT/private"
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            git sparse-checkout set --no-cone /HANDOFF.md /tools/river-raid-collect-v55.py /tools/river-raid-collect-v57.py /tools/river-raid-collect-v59.py /tools/river-raid-eval-v56.py /tools/river-raid-eval-v561.py /references/game-river-raid/atari-2600/ntsc/rom/river-raid-usa.a26 /references/game-river-raid/atari-2600/ntsc/training/v59/knowledge.json /references/game-river-raid/atari-2600/ntsc/training/v59/SHA256SUMS.txt /tools/river-raid-visual-v605.py /tools/river-raid-curate.py /references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.2-visual-49007126304-1-evaluate/earlier-240-standard-solution.json /references/game-river-raid/atari-2600/ntsc/sessions/M2-02-collection-48878007312-1/ale-exploration/knowledge.json /tools/river_raid_visual/ /tools/tests_visual/ /references/game-river-raid/atari-2600/ntsc/evaluations/V5.9-diagnostic-48998494154-1-evaluate/distance-34353.png /references/game-river-raid/atari-2600/ntsc/evaluations/V5.9-diagnostic-48998494154-1-evaluate/earlier-34293.png /references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.1-visual-49006113324-1-evaluate/distance-60-early-final.png /references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.3-visual-49009186020-1-evaluate/distance-60-standard-final.png /references/game-river-raid/atari-2600/ntsc/evaluations/V6.0.3-visual-49009186020-1-evaluate/distance-60-standard-decisions.json
+            (cd references/game-river-raid/atari-2600/ntsc/training/v59; sha256sum -c SHA256SUMS.txt)
+          } >"$RR_ROOT/fetch.log" 2>&1 || { echo "Pinned private input fetch failed"; exit 1; }
+          unset GIT_CONFIG_COUNT GIT_CONFIG_KEY_0 GIT_CONFIG_VALUE_0 auth
+          curl --fail --silent --show-error --max-time 20 -X DELETE -H "Authorization: Bearer $TOKEN" https://api.github.com/installation/token >"$RR_ROOT/revoke.log" 2>&1 || { echo "Read token revocation failed"; exit 1; }
+          unset TOKEN
+          echo "Private baseline integrity PASS; read token revoked"
+      - name: Offline Python and archived regression preflight
+        timeout-minutes: 5
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RR_ROOT/private"
+          export QUALITY_DIR="$RR_ROOT/quality"
+          echo "QUALITY_DIR=$QUALITY_DIR" >> "$GITHUB_ENV"
+          mkdir -m 700 "$QUALITY_DIR"
+          if ! sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 PYTHONPATH="$RR_ROOT/private/tools" COVERAGE_FILE="$RR_ROOT/coverage.data" RR_ROOT="$RR_ROOT" QUALITY_DIR="$QUALITY_DIR" bash -eu -c '
+            "$RR_ROOT/venv/bin/ruff" check --no-cache --config tools/river_raid_visual/ruff.toml tools/river_raid_visual tools/tests_visual tools/river-raid-visual-v605.py
+            "$RR_ROOT/venv/bin/ruff" check --no-cache --config tools/river_raid_visual/ruff.toml tools/river-raid-curate.py
+            "$RR_ROOT/venv/bin/python" -m py_compile tools/river-raid-curate.py
+            "$RR_ROOT/venv/bin/python" tools/river-raid-curate.py --self-test
+            "$RR_ROOT/venv/bin/python" -m py_compile tools/river-raid-visual-v605.py
+            "$RR_ROOT/venv/bin/python" -m coverage run --branch --source=river_raid_visual -m pytest -c tools/river_raid_visual/pytest.ini -p no:cacheprovider -q --junitxml="$QUALITY_DIR/junit.xml" tools/tests_visual
+            "$RR_ROOT/venv/bin/python" -m coverage json -o "$QUALITY_DIR/coverage.json"
+            "$RR_ROOT/venv/bin/python" -m coverage report --fail-under=100
+            "$RR_ROOT/venv/bin/python" -m river_raid_visual.quality "$QUALITY_DIR/junit.xml" "$QUALITY_DIR/coverage.json" "$QUALITY_DIR/quality.json"
+          ' >"$RR_ROOT/quality.log" 2>&1; then
+            python3 - "$RR_ROOT/quality.log" "$QUALITY_DIR/coverage.json" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          for code in sorted(set(re.findall(r"(?m)^(?:[A-Z] )?([EF]\d{3,4})\b",s))):print("Ruff rule: "+code)
+          for name in re.findall(r"(?m)^FAILED .*?::(test_\w+)",s):print("Failed contract: "+name)
+          import json
+          p=pathlib.Path(sys.argv[2])
+          if p.is_file():
+              d=json.loads(p.read_text())
+              print("Coverage measured: "+str(d["totals"]["percent_covered"]))
+              for name,f in d["files"].items():
+                  if f["missing_lines"] or f["missing_branches"]:
+                      print("Coverage gap "+pathlib.Path(name).name+": "+json.dumps({"lines":f["missing_lines"],"branches":f["missing_branches"]}))
+          print("Python preflight failed; no flight started")
+          PY
+            exit 1
+          fi
+          python3 - "$QUALITY_DIR" <<'PY'
+          import pathlib,json,hashlib,sys
+          p=pathlib.Path(sys.argv[1]);q=json.loads((p/"quality.json").read_text())
+          assert q["ruff"]==q["pytest"]=="PASS" and not q["flight_cycle"] and q["coverage_percent"]==100.0
+          cov=json.loads((p/"coverage.json").read_text())
+          assert cov["meta"]["branch_coverage"] and cov["totals"]["missing_lines"]==cov["totals"]["missing_branches"]==cov["totals"]["excluded_lines"]==0
+          (p/"SHA256SUMS.txt").write_text("".join(hashlib.sha256(f.read_bytes()).hexdigest()+"  "+f.name+"\n" for f in sorted(p.iterdir()) if f.is_file()))
+          print("Python quality PASS: "+json.dumps(q))
+          PY
+      - name: Extract references from immutable input traces (no search)
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          umask 077
+          cd "$RR_ROOT/private"
+          export EVAL_DIR="$RR_ROOT/curated"
+          echo "EVAL_DIR=$EVAL_DIR" >> "$GITHUB_ENV"
+          if ! sudo -n unshare --net --setuid "$(id -u)" --setgid "$(id -g)" -- env -i PATH=/usr/bin:/bin HOME="$RR_ROOT" PYTHONNOUSERSITE=1 OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1 MKL_NUM_THREADS=1 "$RR_ROOT/venv/bin/python" -u tools/river-raid-curate.py "$EVAL_DIR" >"$RR_ROOT/curation.log" 2>&1; then
+            python3 - "$RR_ROOT/curation.log" <<'PY'
+          import pathlib,re,sys
+          s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
+          print("Curation failed: "+next((x for x in ("source digest mismatch","checkpoint replay mismatch","spatial checkpoint mismatch","AssertionError","ValueError","TypeError","RuntimeError","CalledProcessError","FileNotFoundError","ModuleNotFoundError") if x in s),"unclassified error"))
+          for line,fn in re.findall(r'File "[^"\n]*river-raid-curate\.py", line (\d+), in (\w+)',s)[-5:]:print("Curation line "+line+" function "+fn)
+          PY
+            exit 1
+          fi
+          python3 - "$EVAL_DIR" "$RR_ROOT/curation.log" <<'PY'
+          import json,pathlib,re,sys
+          p=pathlib.Path(sys.argv[1]);r=json.loads((p/"result.json").read_text())
+          assert r["status"]=="PASS" and len(r["replays"])==3
+          assert all(x["replay_verified"] and x["pcm_roundtrip"] for x in r["replays"])
+          assert r["replays"][0]["frames"]==34733 and r["replays"][0]["score"]==35400
+          assert (p/"replays/best-distance/gameplay.mp4").is_file()
+          v=json.loads((p/"visual-index.json").read_text())
+          a=json.loads((p/"audio-index.json").read_text())
+          assert len(v)==r["visual_labels"] and len(a)==r["audio_samples"]
+          assert len({x["path"] for x in v})==r["unique_png"]
+          assert all((p/x["path"]).is_file() for x in v+a)
+          assert r["visual_review_pending"] and r["audio_review_pending"]
+          for line in pathlib.Path(sys.argv[2]).read_text().splitlines():
+              if re.fullmatch(r"Curation replay PASS: (best-distance|terminal-v55|no-loss-v59)",line):print(line)
+          print("Curation extraction PASS: "+json.dumps({k:r[k] for k in ("visual_labels","unique_png","audio_samples")}))
+          PY
+          (cd "$EVAL_DIR"; sha256sum --quiet -c SHA256SUMS.txt)
+      - name: Mint fresh write token after curation
+        id: write
+        uses: actions/create-github-app-token@f418cff399f7aef4c2f0ad47e25ca7a6abbdd6fc
+        with:
+          client-id: ${{ vars.RIVER_RAID_APP_CLIENT_ID }}
+          private-key: ${{ secrets.RIVER_RAID_APP_PRIVATE_KEY }}
+          owner: pitinga
+          repositories: game-mobile-builds
+          permission-contents: write
+          skip-token-revoke: false
+      - name: Archive curated evidence without changing prior knowledge
+        env:
+          TOKEN: ${{ steps.write.outputs.token }}
+        run: |
+          set -euo pipefail
+          umask 077
+          auth=$(printf 'x-access-token:%s' "$TOKEN" | base64 -w0)
+          echo "::add-mask::$auth"
+          export GIT_CONFIG_COUNT=1 GIT_CONFIG_KEY_0=http.https://github.com/.extraheader GIT_CONFIG_VALUE_0="AUTHORIZATION: basic $auth" GIT_TERMINAL_PROMPT=0
+          cd "$RR_ROOT/private"
+          path="references/game-river-raid/atari-2600/ntsc/curation/extractions/M2-02-$GITHUB_RUN_ID-$GITHUB_RUN_ATTEMPT-$GITHUB_JOB"
+          {
+            test "$(git rev-parse HEAD)" = "$PRIVATE_HEAD"
+            test "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)" = "$PRIVATE_HEAD"
+            test ! -e "$path"
+            mkdir -p "$(dirname "$path")"
+            mv "$EVAL_DIR" "$path"
+            (cd "$path"; sha256sum --quiet -c SHA256SUMS.txt)
+            python3 - "$path" <<'PY'
+          import json,pathlib,sys
+          p=pathlib.Path("HANDOFF.md")
+          header="# Project handoff\n\n"
+          content=p.read_text()
+          assert content.startswith(header)
+          path=pathlib.Path(sys.argv[1])
+          e=json.loads((path/"result.json").read_text())
+          p.write_text(header+"## M2-02 — fixed replay curation archived\nExtraction: "+json.dumps({k:e[k] for k in ("visual_labels","unique_png","audio_samples")})+". Evidence: "+str(path)+". Three fixed traces, final video and PCM masters verified; manual candidate review pending. No new search or training.\n\n"+content[len(header):])
+          PY
+            git config user.name 'github-actions[bot]'
+            git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+            git add --sparse -f "$path" HANDOFF.md
+            git commit -m 'docs(m2): archive fixed replay curation'
+            git push origin HEAD:refs/heads/feature/river-raid-original-reference
+            test "$(git rev-parse HEAD)" = "$(git ls-remote origin refs/heads/feature/river-raid-original-reference | cut -f1)"
+          } >"$RR_ROOT/archive.log" 2>&1 || { echo "Private curation archive failed"; exit 1; }
+          echo "Private evaluation archive verified"
+      - name: Remove private local inputs and outputs
+        if: always()
+        run: if [ -n "${RR_ROOT:-}" ]; then rm -rf -- "$RR_ROOT"; fi
