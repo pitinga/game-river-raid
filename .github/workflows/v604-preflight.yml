@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 12
     env:
-      PRIVATE_HEAD: '65da0dc3e1ed2e63be8e5dd59fc6d5c70810c6fe'
+      PRIVATE_HEAD: 'b40ac6062ed8a0b23e43a2c49e76359a2976b39b'
     steps:
       - name: Prepare pinned dependencies before receiving restricted material
         run: |
