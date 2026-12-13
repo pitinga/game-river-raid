@@ -17,3 +17,7 @@ Arquitetura: screen → control_layout/controls_renderer, model e game_renderer.
 ## Resultado inicial e investigação
 
 CI 49117990669: todos os testes existentes e cmp dos 2.226 estados passaram; primeira comparação PNG falhou em 1280x720-bridge_open.png. Diferença de arredondamento em Vector2 reproduzida numericamente, causa visual ainda não comprovada. Preservar aritmética do checkpoint em funções centralizadas; comparar RGBA decodificado exatamente, sem tolerância, emitir diagnóstico por imagem e armazenar pares se falhar. Não avançar à fidelidade visual até validar.
+
+## Encerramento da regressão estrutural
+
+CI 49118396138 SUCCESS, 2.226 estados JSON idênticos, 18/18 capturas RGBA idênticas, 14 fixtures; falhas 0 em modelo, controles e escala. A alteração do cálculo e a comparação de pixels decodificados passaram; causa isolada da primeira divergência PNG não pode ser provada retroativamente sem o par original. Node24 sem warning de depreciação; V-Sync virtual não suportado. Gate estrutural aprovado no escopo testado.

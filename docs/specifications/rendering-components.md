@@ -51,3 +51,7 @@ Referências estáticas: rio reto 72 clocks → 648 px; passagem de ponte 32 clo
 ## M2-03B — primeira implementação
 
 Checkpoint: `checkpoint/m2-02-before-rendering-20261213` em c67474e07a091770a92158a8c8b64d0b1caa28e0. RenderScale centraliza a transformação existente. Renderizadores por elemento e compositor preservam as primitivas, ordem e dimensões provisórias; model.gd não alterado. A bancada renderiza os mesmos módulos de produção em painel isolado, com fixtures determinísticas e captura PNG/métricas de produto. Não há renderizador de explosão real nem estilo Melhorado ainda; ambos dependem das etapas posteriores. Testes de escala e bancada são contratos da infraestrutura, não uma homologação de fidelidade. A comparação pixel a pixel com a versão pré-refatoração e referências originais permanece pendente.
+
+## M2-03A — calibração consolidada (2026-12-13)
+
+Ver [contrato dimensional](dimensional-calibration.md). Seis frames completos conferidos, kernel 160 linhas confirmado; abertura colorida x[8,160), y[2,163), HUD y[164,201). Manter campo lógico 160×160, P02 1440×960 + HUD 120, transformação compartilhada 9×6. Registro y=3 convencional, incerteza de uma linha não altera tamanhos. Proporções de campo, não PAR físico de CRT; altura definitiva do HUD a homologar na M2-04/07. Nenhum tamanho de sprite ou física alterado. CI estrutural 49118396138 passou 2.226 estados, 18 imagens exatas e 14 fixtures. Novo contrato dimensional pendente de CI.

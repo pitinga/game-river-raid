@@ -1,6 +1,13 @@
 extends RefCounted
 ## One mapping for the existing 160x160 model and P02 field.
-## Native capture aperture calibration is separate from the product HUD exception.
+## Reference geometry and product mapping are deliberately distinct.
+## Source: NTSC ALE capture, confirmed against the 160-line kernel.
+const NATIVE_CAPTURE := Vector2i(160, 210)
+const NATIVE_VISIBLE_FIELD := Rect2i(8, 2, 152, 161)
+const NATIVE_VISIBLE_HUD := Rect2i(8, 164, 152, 37)
+# Use 160 main lines, excluding the extra colored setup/boundary line.
+# y=3 is a registration convention; exact scanline phase is not established.
+const NATIVE_FIELD := Rect2i(0, 3, 160, 160)
 const Model = preload("res://src/model.gd")
 const CANVAS := Vector2(1920, 1080)
 const PANEL := Vector2(1440, 1080)
@@ -41,3 +48,17 @@ static func world(m: Model, px: float, z: float) -> Vector2:
 
 static func game_rect(swapped: bool) -> Rect2:
 	return Rect2(Vector2(192 if swapped else 288, 0), PANEL)
+
+# Native measurements use the whole logical width, not a cropped color mask.
+static func reference_size_to_panel(size: Vector2) -> Vector2:
+	return logical_size_to_panel(size)
+
+static func reference_to_logical(point: Vector2) -> Vector2:
+	return point - Vector2(NATIVE_FIELD.position)
+
+static func reference_to_panel(point: Vector2) -> Vector2:
+	return logical_to_panel(reference_to_logical(point))
+
+# Uniform device scaling of the complete 16:9 P02 canvas (M3 may change layout).
+static func device_factor(viewport_size: Vector2) -> float:
+	return minf(viewport_size.x / CANVAS.x, viewport_size.y / CANVAS.y)
