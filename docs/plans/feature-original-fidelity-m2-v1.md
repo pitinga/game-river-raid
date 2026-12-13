@@ -2,7 +2,7 @@
 goal: "Reconstruir com fidelidade visual, sonora e dinâmica a experiência original do River Raid para Atari 2600"
 version: "1.0"
 date_created: "2026-12-11"
-last_updated: "2026-12-12"
+last_updated: "2026-12-13"
 owner: "Desenvolvedor do projeto"
 status: In progress
 tags: [M2, fidelity, Atari2600, reference, audio, gameplay]
@@ -34,7 +34,7 @@ Baseline de planejamento: 6c254b3eacf66002697f086c9f94f53ffb355350. Fontes hist�
 | Task | Description | Completed | Date |
 |---|---|---|---|
 | M2-01 | Validar fonte e ambiente de emulação original. Conferir identidade da edição, origem autorizada, região e hashes; registrar versão/configuração. Sem ROM validada, captura própria fica NOT VERIFIED. | No | |
-| M2-02 | Construir acervo audiovisual de referência. Capturar PNGs, quadros consecutivos, vídeo e áudio por evento e cenários de jogo. Gerar manifesto, índices e hashes; separar evidência restrita de documentação pública. | No | |
+| M2-02 | Construir acervo audiovisual de referência. Capturar PNGs, quadros consecutivos, vídeo e áudio por evento e cenários de jogo. Gerar manifesto, índices e hashes; separar evidência restrita de documentação pública. | Yes | 2026-12-13 |
 | M2-03 | Benchmark e matriz de diferenças. Confrontar manual, análise estática prévia, captura real e protótipo. Medir visual, som e dinâmica; definir tolerâncias e exceções aprovadas. | No | |
 | M2-04 | Fidelidade visual clássica. Produzir sprites, cores, geometria, HUD, estados e animações próprios compatíveis com o original; comparar captura real com original em estados equivalentes. | No | |
 | M2-05 | Fidelidade sonora clássica. Recriar efeitos e gatilhos, comparar forma de onda/espectro e duração/envelope, ouvir no dispositivo; testar mistura e sincronização. | No | |
@@ -43,7 +43,7 @@ Baseline de planejamento: 6c254b3eacf66002697f086c9f94f53ffb355350. Fontes hist�
 
 ### Encerramento da busca e curadoria — 2026-12-12
 
-A busca por trajetórias encerrou na V6.0.5. Coleta suficiente segundo o proprietário; completar curadoria e replay final sem busca adicional. Usar manual e desassemblagem para mapear estados, fases e geração sonora, com capturas reais como comprovação. Ver [matriz de curadoria](../specifications/reference-curation.md). Não confundir M2-02 ainda em curadoria com aprovação M2. Preservar requisitos e exceções existentes.
+A busca por trajetórias encerrou na V6.0.5. Coleta suficiente segundo o proprietário; completar curadoria e replay final sem busca adicional. Usar manual e desassemblagem para mapear estados, fases e geração sonora, com capturas reais como comprovação. Ver [matriz de curadoria](../specifications/reference-curation.md). Não confundir a conclusão da coleta M2-02 com aprovação M2. Preservar requisitos e exceções existentes.
 
 ### Protocolo de coleta
 
@@ -115,3 +115,7 @@ Estado: M2-01 execução real Stella 7.0 NTSC e captura inicial aprovadas tecnic
 **M2-HUD-01 — exceção visual aprovada:** manter fundo cinza, cores, tipografia e aparência clássica do medidor central de combustível; deslocar contador de vidas/reservas para a esquerda e pontuação para a direita do medidor; omitir a marca Activision; reduzir a altura da faixa inferior apenas o necessário para ampliar a área útil do cenário. Preservar legibilidade e proporção 4:3 do painel completo, sem distorcer sprites ou alterar mecânicas. Altura exata e espaçamentos a homologar. Tratar como divergência intencional, não falha de fidelidade; 99% é objetivo qualitativo, não medição comprovada.
 
 Captura a 1x com disparo mantido desde antes do reset para superar o navio inicial; 60 segundos como meta de coleta, não garantia de sobrevivência. Armazenar novos áudios em FLAC após comprovar igualdade PCM com WAV; manter canais até medir igualdade. Preservar WAV e ZIP históricos. Exploração acelerada por ALE 0.12.1 com ROM autenticada, entradas legais, seed e frame skip 1, sem cheats ou alterações de RAM/ROM; eventos de 500 pontos são candidatos a destruição de ponte, validar travessia por sequência visual e vida preservada. Limites iniciais 18.000 quadros/360 s de relógio; estado e replay, quando tecnicamente suportados. Captura 1x separada para áudio/tempo; não misturar cores/geometria de emuladores. Armazenamento restrito com manifesto e checksums. Execução ampliada acionada, resultado pendente.
+
+## Fechamento da coleta M2-02 — 2026-12-13
+
+Acervo consolidado por solicitação do proprietário. Todas as 29 regiões de referência revisadas; nove perfis de terreno e 1.449 linhas conferidos; 72.208 frames em três replays fixos verificados. Estados não observados e referências parciais registrados no catálogo restrito. Escuta comparativa transferida para M2-05, preservando TEST-004 e aprovação sonora final. M2-03 liberada, sem início automático de implementação visual/sonora/dinâmica. Licença de distribuição não verificada; desativação do transporte temporário permanece pendência administrativa. Ver [especificação consolidada](../specifications/reference-curation.md).
