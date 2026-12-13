@@ -58,11 +58,22 @@ jobs:
           cmp "$RUNNER_TEMP/old-state.json" "$RUNNER_TEMP/new-state.json"
           test "$(find "$RUNNER_TEMP/old-screen" -name '*.png' | wc -l)" -eq 18
           test "$(find "$RUNNER_TEMP/new-screen" -name '*.png' | wc -l)" -eq 18
-          for image in "$RUNNER_TEMP/old-screen/"*.png; do
-            cmp "$image" "$RUNNER_TEMP/new-screen/$(basename "$image")"
-          done
+          timeout 120s godot --headless --path . --script res://tests/compare_screen_captures.gd -- "$RUNNER_TEMP/old-screen" "$RUNNER_TEMP/new-screen" 2>&1 | tee /tmp/m203-pixel-compare.log
+          grep -Fx 'M2 pixel comparison: 18/18 identical' /tmp/m203-pixel-compare.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-pixel-compare.log; then exit 1; fi
           echo "M2 differential model and screen parity PASS"
           git worktree remove --force "$old"
+      - name: Preserve product-only differential diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: m203-differential-diagnostics
+          path: |
+            ${{ runner.temp }}/old-screen/
+            ${{ runner.temp }}/new-screen/
+            /tmp/m203-pixel-compare.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Capture product render fixtures with software GL
         run: |
           set -euo pipefail

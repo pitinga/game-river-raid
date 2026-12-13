@@ -13,3 +13,7 @@ Base: 3b5425e2e74aec81f7230272f184cc71d1886a88; checkpoint original c67474e07a09
 | CC07 | Input Map, safe-area, layout e ergonomia ainda limitados | M3, sem substituir comportamento aprovado M1 por arquitetura especulativa |
 
 Arquitetura: screen → control_layout/controls_renderer, model e game_renderer. Model não depende de screen/render. GameRenderer compõe módulos; HUD e overlay recebem valores explícitos. Modelo step orquestra fases determinísticas. Sem autoload, ECS, herança profunda, factories ou sistema de eventos prematuro. Manter APIs existentes durante refatoração. Critério: CI anterior mais testes diferenciais e fixtures; não confundir com homologação do jogo original. Testes de caracterização preparados antes da extração no mesmo ciclo; execução red/green separada não realizada, comparação baseline/candidato é gate desta refatoração. Resultados pendentes até CI. Próxima revisão: investigar divergências reais e fechar geometria nativa; não ampliar escopo sem evidência.
+
+## Resultado inicial e investigação
+
+CI 49117990669: todos os testes existentes e cmp dos 2.226 estados passaram; primeira comparação PNG falhou em 1280x720-bridge_open.png. Diferença de arredondamento em Vector2 reproduzida numericamente, causa visual ainda não comprovada. Preservar aritmética do checkpoint em funções centralizadas; comparar RGBA decodificado exatamente, sem tolerância, emitir diagnóstico por imagem e armazenar pares se falhar. Não avançar à fidelidade visual até validar.

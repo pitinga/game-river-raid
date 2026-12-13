@@ -23,5 +23,14 @@ func _initialize() -> void:
 	var m: Model = Model.new()
 	m.reset()
 	check(Scale.world(m, m.x, m.distance) == Vector2(480,423), "world projection")
+	# Exact checkpoint formulas, not approximate equality: fractional points
+	# expose premature Vector2 rounding at the rendering boundary.
+	for px in [0.463, 0.503, 0.622, 0.747, 35.1234567, 80.0, 118.7654321, 159.99]:
+		for y in [-2.1234567, 0.0, 47.7654321, 141.0, 160.0]:
+			var expected_world := Vector2(120,0) + Vector2(px * 720.0 / 160.0, y * 480.0 / 160.0)
+			var expected_terrain := Vector2(120.0 + px * 4.5, y * 3.0)
+			check(Scale.project_world_position(px,y) == expected_world, "exact world arithmetic")
+			check(Scale.terrain_point(px,y) == expected_terrain, "exact terrain arithmetic")
+			check(Scale.terrain_island_rect(px,y) == Rect2(480.0-px*2.25,y*3.0,px*4.5,6.0), "exact island arithmetic")
 	print("M2 render scale failures: %d" % failures)
 	quit(0 if failures == 0 else 1)

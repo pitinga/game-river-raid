@@ -10,8 +10,8 @@ static func draw(canvas: CanvasItem, m: Model) -> void:
 	for row in range(0, int(Model.VIEW_H)+1, 2):
 		var z: float = m.distance + Model.PLAYER_Y - row
 		var half: float = m.lane_width(z) * 0.5
-		left.append(Scale.logical_to_legacy(Vector2(Model.W*0.5-half, float(row))))
-		right.append(Scale.logical_to_legacy(Vector2(Model.W*0.5+half, float(row))))
+		left.append(Scale.terrain_point(Model.W*0.5-half, float(row)))
+		right.append(Scale.terrain_point(Model.W*0.5+half, float(row)))
 	var water := left.duplicate()
 	for i in range(right.size()-1, -1, -1):
 		water.append(right[i])
@@ -22,5 +22,5 @@ static func draw(canvas: CanvasItem, m: Model) -> void:
 		var z: float = m.distance + Model.PLAYER_Y - row
 		var iw: float = m.island_width(z)
 		if iw > 0.0:
-			canvas.draw_rect(Rect2(Scale.logical_to_legacy(Vector2(Model.W*0.5-iw*0.5, float(row))), Vector2(iw,2.0)*Scale.LEGACY_PER_UNIT), Palette.COLORS.land)
+			canvas.draw_rect(Scale.terrain_island_rect(iw, float(row)), Palette.COLORS.land)
 
