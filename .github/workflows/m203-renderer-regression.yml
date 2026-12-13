@@ -76,10 +76,10 @@ jobs:
           cmp "$RUNNER_TEMP/old-state.json" "$RUNNER_TEMP/new-state.json"
           test "$(find "$RUNNER_TEMP/old-screen" -name '*.png' | wc -l)" -eq 18
           test "$(find "$RUNNER_TEMP/new-screen" -name '*.png' | wc -l)" -eq 18
-          timeout 120s godot --headless --path . --script res://tests/compare_screen_captures.gd -- "$RUNNER_TEMP/old-screen" "$RUNNER_TEMP/new-screen" 2>&1 | tee /tmp/m203-pixel-compare.log
-          grep -Fx 'M2 pixel comparison: 18/18 identical' /tmp/m203-pixel-compare.log
+          timeout 120s godot --headless --path . --script res://tests/compare_screen_captures.gd -- "$RUNNER_TEMP/old-screen" "$RUNNER_TEMP/new-screen" v01-player 2>&1 | tee /tmp/m203-pixel-compare.log
+          grep -E '^M2 V01 screen comparison: 18/18 accepted, [1-9][0-9]* changed, only player allowed$' /tmp/m203-pixel-compare.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-pixel-compare.log; then exit 1; fi
-          echo "M2 differential model and screen parity PASS"
+          echo "M2 exact model and V01 localized screen comparison PASS"
           git worktree remove --force "$old"
       - name: Preserve product-only differential diagnostics on failure
         if: failure()
@@ -131,6 +131,16 @@ jobs:
               grep -F "VISIBILITY FAIL: $failure anchor=$anchor" /tmp/m203-visibility-red.log
             done
           done
+          # Same provisional player at pre-visibility baseline: require a real art-contract RED.
+          cp tests/capture_render_fixture.gd "$old/tests/"
+          set +e
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path "$old" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/v01-red" player > /tmp/v01-red.log 2>&1
+          player_rc=$?
+          set -e
+          cat /tmp/v01-red.log
+          test "$player_rc" -eq 1
+          grep -F 'V01 straight player contract FAIL:' /tmp/v01-red.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v01-red.log; then exit 1; fi
           git worktree remove --force "$old"
           LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_field_visibility.gd 2>&1 | tee /tmp/m203-visibility-green.log
           grep -Fx 'M2 field visibility: 56 edge cases, 7 entity pairs, 2 terrain rows, 0 failures' /tmp/m203-visibility-green.log
@@ -141,6 +151,7 @@ jobs:
           command -v xvfb-run
           LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/g01-fixtures.log
           grep -Fx 'M2 render fixtures: 14' /tmp/g01-fixtures.log
+          grep -Fx 'V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74' /tmp/g01-fixtures.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-fixtures.log; then exit 1; fi
           test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 14
           test -s "$RUNNER_TEMP/render-fixtures/report.json"

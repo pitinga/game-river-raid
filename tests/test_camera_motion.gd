@@ -35,13 +35,13 @@ func capture(anchor: float) -> Image:
 	return viewport.get_texture().get_image()
 
 func player_mask(image: Image, anchor: float) -> PackedByteArray:
-	# Test provisional product art only: exact translated player-color mask.
+	# V01 straight player: exact translated player-color mask.
 	var center := Vector2i(1008,roundi(anchor * Scale.PIXELS_PER_UNIT.y))
 	var mask := PackedByteArray()
 	for y in range(center.y-42,center.y+42):
 		for x in range(center.x-36,center.x+36):
 			var c := image.get_pixel(x,y)
-			mask.append(1 if c.r8 == 255 and c.g8 == 225 and c.b8 == 91 else 0)
+			mask.append(1 if c.r8 == 232 and c.g8 == 232 and c.b8 == 74 else 0)
 	return mask
 
 func _run() -> void:
@@ -94,7 +94,7 @@ func _run() -> void:
 		var ma := player_mask(a,BASELINE)
 		var mb := player_mask(b,LOW)
 		var pixels := ma.count(1)
-		check(pixels > 0 and ma == mb, "player translated 45px with identical mask at tick %d" % tick)
+		check(pixels == 2430 and ma == mb, "player translated 45px with identical mask at tick %d" % tick)
 		check(a.get_region(Rect2i(288,960,1440,120)).get_data() == b.get_region(Rect2i(288,960,1440,120)).get_data(), "HUD independent of camera")
 		check(a.save_png(out.path_join("%03d-141.png" % tick)) == OK and b.save_png(out.path_join("%03d-148_5.png" % tick)) == OK, "save evidence")
 		print("CAMERA tick=%d speed=%.1f player_pixels=%d" % [tick,model.speed,pixels])

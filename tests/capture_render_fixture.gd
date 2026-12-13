@@ -45,6 +45,7 @@ func _run() -> void:
 		var found := false
 		var bg := Color("#101820")
 		var count := 0
+		var wrong_player_color := 0
 		for y in range(image.get_height()):
 			for x in range(image.get_width()):
 				if not image.get_pixel(x,y).is_equal_approx(bg):
@@ -52,10 +53,21 @@ func _run() -> void:
 					bounds = bounds.merge(rect) if found else rect
 					found = true
 					count += 1
+					if name == "player":
+						var color := image.get_pixel(x,y)
+						if color.r8 != 232 or color.g8 != 232 or color.b8 != 74:
+							wrong_player_color += 1
 		if not found or (name != "composite" and count == image.get_width()*image.get_height()):
 			push_error("Fixture missing foreground or background: " + name)
 			quit(1)
 			return
+		if name == "player":
+			var center := Vector2(bounds.position)+Vector2(bounds.size)*0.5
+			if bounds.size != Vector2i(63,78) or absf(center.x-720.0)>0.5 or center.y!=480.0 or count!=2430 or wrong_player_color!=0:
+				push_error("V01 straight player contract FAIL: bounds=%s pixels=%d wrong_color=%d" % [str(bounds),count,wrong_player_color])
+				quit(1)
+				return
+			print("V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74")
 		if image.save_png(out.path_join(name+".png")) != OK:
 			push_error("Cannot save fixture: " + name)
 			quit(1)

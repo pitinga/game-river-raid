@@ -61,3 +61,7 @@ Para cada ID visual: selecionar evidência restrita e estado, estabelecer boundi
 ## Liberação M2-04 — 2026-12-13
 
 Gate aprovado em 3176478: CI 49124919161 SUCCESS e [Copilot NO BLOCKING FINDINGS](https://github.com/pitinga/game-river-raid/pull/2#issuecomment-7674732909); CI posterior 49125760025 também SUCCESS. V01 é o primeiro componente. Critérios de fidelidade e tolerâncias propostos continuam sujeitos à homologação; esta decisão não altera as metas dimensionais nem aprova arte. Clipping integral e verificação completa do rótulo F permanecem no escopo visual.
+
+## V01A — avião reto em implementação
+
+[Contrato e critérios V01A](v01-player-straight.md). Candidato com arte independente em grade lógica 7×13, 45 células, RGB232/232/74, escala compartilhada. Testes com mudança visual localizada, sem alteração de física; CI e avaliação visual pendentes. V01B e V02 ainda não iniciados.

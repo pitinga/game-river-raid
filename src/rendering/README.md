@@ -7,3 +7,5 @@ Baseline renderer modules (not final retro artwork). game_renderer.gd composes t
 `render_scale.gd` depends on pure geometry only; world() takes explicit distance/x/z/anchor. Camera and scale never mutate Model. Terrain and GameRenderer still read Model directly for world queries/composition; no artificial DTO layer until a real need. Element renderers receive visual arguments only.
 
 Visual culling: each element renderer owns conservative bounds in legacy coordinates; Scale.visible_bounds tests intersection with the field, never collision geometry. The compositor does not discard by center. Bounds culling is not a complete raster clipping mask (HUD covers the lower edge in current composition); exact horizontal/letterbox clipping remains M2-04/M3. Update bounds with artwork and keep edge fixtures.
+
+V01A straight player: independent geometric bands in logical units, shared Scale.LEGACY_PER_UNIT, no model imports; see docs/specifications/v01-player-straight.md. Other renderers remain provisional.
