@@ -67,3 +67,5 @@ Gate aprovado em 3176478: CI 49124919161 SUCCESS e [Copilot NO BLOCKING FINDINGS
 [Contrato e critérios V01A](v01-player-straight.md). Candidato com arte independente em grade lógica 7×13, 45 células, RGB232/232/74, escala compartilhada. Testes com mudança visual localizada, sem alteração de física; CI e avaliação visual pendentes. V01B e V02 ainda não iniciados.
 
 V01A: CI 49126375201 SUCCESS; medidas reais aprovadas tecnicamente, comparação de silhuetas revelou IoU63,6% (35/55 células), diferenças relevantes de forma. Fidelidade visual ainda pendente. Ver [resultado V01A](v01-player-straight.md) e regra de três capturas em AGENTS.md.
+
+V01A revisão 2: desenho próprio com asas mais altas/recortadas, fuselagem estreita e cauda escalonada. Diagnóstico geométrico previsto IoU91,49%, ainda não medido em novas capturas; CI e aceite visual pendentes. Não avançar V01B.

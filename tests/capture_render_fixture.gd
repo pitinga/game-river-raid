@@ -67,6 +67,28 @@ func _run() -> void:
 				push_error("V01 straight player contract FAIL: bounds=%s pixels=%d wrong_color=%d" % [str(bounds),count,wrong_player_color])
 				quit(1)
 				return
+			# Own geometric design contract: stepped wings, separated tips and
+			# a tapered tail. Measure full raster rows, not just total area.
+			var expected_widths := [1,1,1,3,5,7,7,5,3,1,3,5,3]
+			for row in range(13):
+				var occupied := 0
+				for y in range(bounds.position.y+row*6,bounds.position.y+(row+1)*6):
+					for x in range(bounds.position.x,bounds.end.x):
+						var c := image.get_pixel(x,y)
+						if c.r8==232 and c.g8==232 and c.b8==74:
+							occupied += 1
+				if occupied!=expected_widths[row]*54:
+					push_error("V01 straight player contract FAIL: row %d occupancy %d expected %d" % [row,occupied,expected_widths[row]*54])
+					quit(1)
+					return
+			# At the swept trailing wing, a gap must separate each wing from
+			# the central fuselage; no solid horizontal rectangle is accepted.
+			for column in [2,4]:
+				var sample := image.get_pixel(bounds.position.x+column*9+4,bounds.position.y+7*6+3)
+				if not sample.is_equal_approx(bg):
+					push_error("V01 straight player contract FAIL: trailing wing gap")
+					quit(1)
+					return
 			print("V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74")
 		if image.save_png(out.path_join(name+".png")) != OK:
 			push_error("Cannot save fixture: " + name)
