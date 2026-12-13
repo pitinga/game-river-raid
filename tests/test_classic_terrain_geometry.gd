@@ -1,5 +1,6 @@
 extends SceneTree
 const Geometry = preload("res://src/domain/classic_terrain_geometry.gd")
+const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 
 var failures: int = 0
 
@@ -43,13 +44,14 @@ func _initialize() -> void:
 				for flag in [false, true]:
 					var island: bool = flag
 					var spans := Geometry.water_intervals(previous, current, sample, island)
+					var row := Raster.terrain_row(previous,current,sample,island)
 					for x in range(160):
 						var land := Geometry.is_land(previous, current, sample, island, x)
 						var water: bool = false
 						for span in spans:
 							if x >= span.x and x < span.y:
 								water = true
-						if land == water:
+						if land == water or row[x]!=int(land):
 							cell_mismatches += 1
 						checked_cells += 1
 						land_count += int(land)

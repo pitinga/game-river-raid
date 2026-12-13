@@ -24,7 +24,7 @@ func _initialize() -> void:
 	var left := Flight.step(state,-1,-1)
 	check(left.x == 75 and left.fraction == 248 and left.acceleration == 8 and left.reflected,"initial left movement")
 	var straight := Flight.step(left,0,0)
-	check(straight.x == 75 and straight.acceleration == 0 and straight.fraction == 0 and not straight.banked and straight.reflected,"neutral resets lateral accumulator, preserves reflect")
+	check(straight.x == 75 and straight.acceleration == 0 and straight.fraction == 0 and not straight.banked and not straight.reflected,"neutral resets lateral accumulator and reflection")
 	var reversed := Flight.step(left,1,0)
 	check(reversed.x == 76 and reversed.fraction == 15,"right after left uses fresh fractional origin")
 	state.acceleration = 248

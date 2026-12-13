@@ -64,8 +64,9 @@ static func player_mask(s: Core.Snapshot) -> PackedByteArray:
 		return mask
 	if s.phase==Life.Phase.EXPLODING:
 		return stamp(mask,Vector2i(s.player.x+1,PLAYER_TOP+2),Shapes.fragment_parts(),7,s.player.reflected)
+	# The reflected pose receives an extra X increment in the original setup.
 	if s.player.banked:
-		return stamp(mask,Vector2i(s.player.x+(1 if s.player.reflected else 2),PLAYER_TOP),Shapes.BANK_PARTS,5,s.player.reflected)
+		return stamp(mask,Vector2i(s.player.x+2,PLAYER_TOP),Shapes.BANK_PARTS,5,s.player.reflected)
 	return stamp(mask,Vector2i(s.player.x+1,PLAYER_TOP),Shapes.PLAYER_PARTS,7,s.player.reflected)
 
 static func missile_mask(s: Core.Snapshot) -> PackedByteArray:
@@ -73,7 +74,9 @@ static func missile_mask(s: Core.Snapshot) -> PackedByteArray:
 	mask.resize(WIDTH*HEIGHT)
 	if s.missile_y<=167:
 		var parts: Array[Rect2] = [Rect2(0,0,1,8)]
-		mask=stamp(mask,Vector2i(s.missile_x-1,HEIGHT-s.missile_y-8),parts,1)
+		# ENAM0 updates on alternating kernel lines; the entry offset selects phase.
+		var top: int = HEIGHT-s.missile_y-8+2-(s.offset&1)
+		mask=stamp(mask,Vector2i(s.missile_x-1,top),parts,1)
 	return mask
 
 ## Registration from native block coordinate and measured sprite extents.
@@ -111,7 +114,7 @@ static func object_mask(s: Core.Snapshot) -> PackedByteArray:
 			Motion.Shape.BRIDGE:
 				parts=Shapes.bridge_parts()
 				width=Shapes.BRIDGE_WIDTH
-				local_y=6
+				local_y=8
 			Motion.Shape.EXPLOSION_1,Motion.Shape.EXPLOSION_2,Motion.Shape.EXPLOSION_3:
 				var late: bool = slot.shape==Motion.Shape.EXPLOSION_3
 				parts=Shapes.blast_parts(late,slot.scale)

@@ -37,7 +37,6 @@ static func step(current: State, steer: int, throttle: int) -> State:
 	result.x = current.x
 	result.speed = next_speed(current.speed,throttle)
 	result.previous_right = steer > 0
-	result.reflected = current.reflected
 	if steer == 0:
 		return result
 	result.banked = true

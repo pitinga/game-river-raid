@@ -56,18 +56,24 @@ static func terrain_mask(parts: Array[Vector3i], offset: int) -> PackedByteArray
 	for p in parts:
 		assert(p.x>=0 and p.x<=Geometry.MAX_PATTERN and p.y>=0 and p.y<=Geometry.MAX_PATTERN and p.z in [0,1])
 	var result := PackedByteArray()
+	var rows: Dictionary = {}
 	for y in range(HEIGHT):
 		var addr := terrain_address(offset,y)
 		var p := parts[addr.x]
-		result.append_array(terrain_row(p.x,p.y,addr.y,p.z==1))
+		var key := Vector4i(p.x,p.y,p.z,Geometry.land_units(p.x,p.y,addr.y))
+		if not rows.has(key):
+			rows[key] = terrain_row(p.x,p.y,addr.y,p.z==1)
+		result.append_array(rows[key])
 	return result
 
 ## Explicit pattern sample, independent of screen-coordinate conversion.
 static func terrain_row(previous: int, current: int, sample: int, island: bool) -> PackedByteArray:
 	var result := PackedByteArray()
 	result.resize(WIDTH)
-	for x in range(WIDTH):
-		result[x] = int(Geometry.is_land(previous,current,sample,island,x))
+	result.fill(1)
+	for span in Geometry.water_intervals(previous,current,sample,island):
+		for x in range(span.x,span.y):
+			result[x] = 0
 	return result
 
 ## Project a logical sprite row with reflection, horizontal expansion and

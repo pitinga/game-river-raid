@@ -43,6 +43,31 @@ func _initialize() -> void:
 		slot.previous_pattern=0
 		slot.pattern=0
 		slot.island=false
+	# The missile enable phase changes with odd/even scroll entry offsets.
+	state.missile_x=71
+	state.missile_y=85
+	for offset in range(32):
+		state.offset=offset
+		var shot := Provider.missile_mask(state)
+		var first_y: int = 69 if offset%2==0 else 68
+		check(shot.count(1)==8 and shot[first_y*160+70]==1 and shot[(first_y-1)*160+70]==0,"missile phase")
+	state.offset=0
+	state.player.banked=true
+	state.player.reflected=true
+	var banked := Provider.player_mask(state)
+	check(banked[147*160+78]==1 and banked[147*160+77]==0,"reflected pose X increment")
+	state.player.banked=false
+	state.player.reflected=false
+	# Clipped upper bridge remains hittable at its actual lower support row.
+	state.offset=11
+	state.missile_x=72
+	state.missile_y=145
+	state.slots[5].shape=Motion.Shape.BRIDGE
+	state.slots[5].x=63
+	state.slots[5].scale=4
+	check(Raster.contacts(Provider.project(state)).missile_slot==5,"partial bridge support contact")
+	state.slots[5].shape=Motion.Shape.EMPTY
+	state.offset=0
 	var target := state.slots[2]
 	target.shape=Motion.Shape.FUEL
 	target.x=80

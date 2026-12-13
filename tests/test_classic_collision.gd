@@ -33,6 +33,24 @@ func _initialize() -> void:
 		var t: bool = (bits & 8)!=0
 		var expected: int = int(p and t) + 2*int(m and t) + 4*int(p and o) + 8*int(m and o) + 16*int(o and t)
 		check(Collision.scanline(row([72]) if p else empty,row([72]) if m else empty,row([72]) if o else empty,row([72]) if t else empty)==expected,"single cell truth table")
+	# Independent full-cell oracle for binary fast path and nonbinary fallback.
+	for seed in range(128):
+		var masks: Array[PackedByteArray] = []
+		for layer in range(4):
+			var mask := PackedByteArray()
+			mask.resize(160)
+			for x in range(160):
+				var value: int = (seed*31+x*(layer+3)+layer*17)%23
+				mask[x] = (1 if seed%2==0 else 2+layer) if value<seed%23 else 0
+			masks.append(mask)
+		var expected: int = 0
+		for x in range(160):
+			var p: bool = masks[0][x]!=0
+			var m: bool = masks[1][x]!=0
+			var o: bool = masks[2][x]!=0
+			var t: bool = masks[3][x]!=0
+			expected |= int(p and t) + 2*int(m and t) + 4*int(p and o) + 8*int(m and o) + 16*int(o and t)
+		check(Collision.scanline(masks[0],masks[1],masks[2],masks[3])==expected,"dense/sparse and nonbinary oracle")
 	var l := Collision.Latches.new()
 	var window: int = Collision.scanline(row([10]),row([11]),row([10,11]),empty)
 	window |= Collision.scanline(empty,empty,row([12]),row([12]))
