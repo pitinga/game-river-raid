@@ -20,8 +20,6 @@ static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.
 	for key in m.blocks.keys():
 		var o: Dictionary = m.blocks[key]
 		var p := Scale.world(m.distance, m.object_x(o), float(o.z), anchor)
-		if p.y < -16.0 or p.y > 496.0:
-			continue
 		var kind: String = o.kind
 		if kind == "bridge":
 			Bridge.draw(canvas, p, m.destroyed.has(key))

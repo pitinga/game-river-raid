@@ -1,8 +1,16 @@
 name: River Raid · M2-03 renderer regression
 on:
-  push:
-    branches: [feature/ci-public-first]
-    paths: [.github/workflows/m203-renderer-regression.yml]
+  pull_request:
+    branches: [develop, main, feature/classic-prototype-migration]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'scripts/simulation/**'
+      - 'scripts/verify-godot.sh'
+      - 'tests/**'
+      - 'project.godot'
+      - '.github/workflows/m203-renderer-regression.yml'
   workflow_dispatch:
 permissions:
   contents: read
@@ -12,6 +20,8 @@ jobs:
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
       - uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6
         with:
           version: 4.7.2
@@ -99,6 +109,32 @@ jobs:
             /tmp/m203-camera-motion.log
           if-no-files-found: ignore
           retention-days: 7
+      - name: Verify field visibility before and after the correction
+        run: |
+          set -euo pipefail
+          old="$RUNNER_TEMP/pre-visibility"
+          baseline=37c9d30d275c24a1d0aa16d57d3242b512220a9d
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach "$old" "$baseline"
+          cp tests/test_field_visibility.gd "$old/tests/"
+          timeout 90s godot --headless --path "$old" --editor --import --quit 2>&1 | tee /tmp/m203-visibility-old-import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-old-import.log; then exit 1; fi
+          set +e
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path "$old" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_field_visibility.gd > /tmp/m203-visibility-red.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/m203-visibility-red.log
+          test "$rc" -eq 1
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-red.log; then exit 1; fi
+          for anchor in 141.0 148.5; do
+            for failure in 'fuel top partial' 'fuel bottom partial' 'house bottom partial' 'projectile top partial' 'projectile bottom partial'; do
+              grep -F "VISIBILITY FAIL: $failure anchor=$anchor" /tmp/m203-visibility-red.log
+            done
+          done
+          git worktree remove --force "$old"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_field_visibility.gd 2>&1 | tee /tmp/m203-visibility-green.log
+          grep -Fx 'M2 field visibility: 56 edge cases, 7 entity pairs, 2 terrain rows, 0 failures' /tmp/m203-visibility-green.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-green.log; then exit 1; fi
       - name: Capture product render fixtures with software GL
         run: |
           set -euo pipefail

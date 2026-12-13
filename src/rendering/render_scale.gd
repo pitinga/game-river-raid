@@ -63,3 +63,7 @@ static func reference_to_panel(point: Vector2) -> Vector2:
 # Uniform device scaling of the complete 16:9 P02 canvas (M3 may change layout).
 static func device_factor(viewport_size: Vector2) -> float:
 	return minf(viewport_size.x / CANVAS.x, viewport_size.y / CANVAS.y)
+
+# Bounds are visual legacy-space extents, never collision boxes.
+static func visible_bounds(position: Vector2, local_bounds: Rect2) -> bool:
+	return FIELD.intersects(Rect2(position + local_bounds.position, local_bounds.size))
