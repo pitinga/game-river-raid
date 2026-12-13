@@ -34,6 +34,12 @@ jobs:
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-render-scale.log; then exit 1; fi
           timeout 30s godot --headless --path . --quit-after 120 2>&1 | tee /tmp/g01-smoke.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-smoke.log; then exit 1; fi
+      - name: Validate simulation session
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path . --script res://tests/test_simulation_session.gd 2>&1 | tee /tmp/m203-session.log
+          grep -Fx 'M2 simulation session failures: 0' /tmp/m203-session.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-session.log; then exit 1; fi
       - name: Compare immutable checkpoint with candidate
         run: |
           set -euo pipefail
@@ -88,4 +94,32 @@ jobs:
         with:
           name: m203-product-render-fixtures
           path: ${{ runner.temp }}/render-fixtures/
+          retention-days: 7
+      - name: Exercise headless and graphical trace and video
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          trace=tests/fixtures/simulation-demo.json
+          timeout 90s godot --headless --path . --script res://scripts/simulation/run.gd -- "$trace" "$RUNNER_TEMP/sim-headless" 2>&1 | tee /tmp/m203-sim-headless.log
+          grep -Fx 'M2 simulation: 120 frames, 0 images' /tmp/m203-sim-headless.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://scripts/simulation/run.gd -- "$trace" "$RUNNER_TEMP/sim-visual" 2 2>&1 | tee /tmp/m203-sim-visual.log
+          grep -Fx 'M2 simulation: 120 frames, 60 images' /tmp/m203-sim-visual.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-sim-{headless,visual}.log; then exit 1; fi
+          cmp "$RUNNER_TEMP/sim-headless/observations.jsonl" "$RUNNER_TEMP/sim-visual/observations.jsonl"
+          test "$(wc -l < "$RUNNER_TEMP/sim-visual/observations.jsonl")" -eq 121
+          test "$(find "$RUNNER_TEMP/sim-visual/frames" -name '*.png' | wc -l)" -eq 60
+          test -s "$RUNNER_TEMP/sim-visual/final.png"
+          ffmpeg -hide_banner -loglevel error -framerate 30 -i "$RUNNER_TEMP/sim-visual/frames/%06d.png" -c:v libx264 -pix_fmt yuv420p "$RUNNER_TEMP/sim-visual/gameplay.mp4"
+          test "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$RUNNER_TEMP/sim-visual/gameplay.mp4")" -eq 60
+          echo 'M2 headless/graphical trace parity and video PASS'
+      - name: Archive product simulation demonstration
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m203-product-simulation
+          path: |
+            ${{ runner.temp }}/sim-visual/manifest.json
+            ${{ runner.temp }}/sim-visual/observations.jsonl
+            ${{ runner.temp }}/sim-visual/final.png
+            ${{ runner.temp }}/sim-visual/gameplay.mp4
           retention-days: 7
