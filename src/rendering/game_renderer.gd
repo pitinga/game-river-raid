@@ -32,7 +32,7 @@ static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.
 			"jet": EnemyJet.draw(canvas, p)
 			"fuel": Fuel.draw(canvas, p, font)
 			"house": House.draw(canvas, p)
-	Player.draw(canvas, Scale.world(m.distance, m.x, m.distance, anchor), m.immune <= 0.0 or m.tick % 8 < 4)
+	Player.draw(canvas, Scale.world(m.distance, m.x, m.distance, anchor), m.immune <= 0.0 or m.tick % 8 < 4, int(signf(m.vx)))
 	if m.shot_live:
 		Projectile.draw(canvas, Scale.world(m.distance, m.shot.x, m.shot.y, anchor))
 	Hud.draw(canvas, m.score, m.lives, m.fuel, m.sector, font)

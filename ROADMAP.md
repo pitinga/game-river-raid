@@ -51,3 +51,5 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 **Gate M2-03 → M2-04: APROVADO.** CI 49124919161 e 49125760025 SUCCESS; [Copilot](https://github.com/pitinga/game-river-raid/pull/2#issuecomment-7674732909) NO BLOCKING FINDINGS em 3176478. Três achados resolvidos. Próximo: V01 avião reto, fixture independente e comparação dimensional; preservar física e controles. Fidelidade visual/sonora ainda não homologada.
 
 **M2-04 / V01A:** avião reto, [contrato de arte independente e validação](docs/specifications/v01-player-straight.md). Implementação candidata, CI e avaliação visual pendentes; inclinação V01B depois.
+
+**M2-04 / V01B:** V01A R3 tecnicamente validada, proprietário autorizou prosseguimento. Inclinação esquerda/direita candidata, [contrato](docs/specifications/v01-player-bank.md); CI, capturas reais e avaliação visual pendentes.

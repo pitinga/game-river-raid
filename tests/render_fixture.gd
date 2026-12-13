@@ -2,7 +2,7 @@ extends Node2D
 const Model = preload("res://src/model.gd")
 const Scale = preload("res://src/rendering/render_scale.gd")
 const Render = preload("res://src/rendering/game_renderer.gd")
-const CASES := ["player", "boat", "helicopter", "enemy_jet", "fuel", "house", "bridge_intact", "bridge_open", "projectile", "terrain", "hud", "overlay_pause", "overlay_end", "composite"]
+const CASES := ["player", "player_left", "player_right", "boat", "helicopter", "enemy_jet", "fuel", "house", "bridge_intact", "bridge_open", "projectile", "terrain", "hud", "overlay_pause", "overlay_end", "composite"]
 var fixture_case: String = "player"
 var m: Model = Model.new()
 
@@ -23,6 +23,8 @@ func _draw() -> void:
 	var font := ThemeDB.fallback_font
 	match fixture_case:
 		"player": Render.Player.draw(self,p,true)
+		"player_left": Render.Player.draw(self,p,true,-1)
+		"player_right": Render.Player.draw(self,p,true,1)
 		"boat": Render.Boat.draw(self,p)
 		"helicopter": Render.Helicopter.draw(self,p)
 		"enemy_jet": Render.EnemyJet.draw(self,p)

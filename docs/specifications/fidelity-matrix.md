@@ -73,3 +73,5 @@ V01A revisão 2: desenho próprio com asas mais altas/recortadas, fuselagem estr
 V01A revisão 3: cauda com três pontas separadas, mantendo medidas e área. Novo teste de espaçamento; validação GL e aceite pendentes.
 
 V01A R3: CI 49129816494 SUCCESS; fixture e captura integrada verificadas, ambas máscara alinhada idêntica à amostra reta (2430 pixels de interseção/união, XOR0), cor e dimensão exatas. Aprovação do formato de comparação com fundo comum registrada em AGENTS; aceite visual do componente ainda pendente. Escopo: uma pose reta, não fidelidade global.
+
+V01B: recorte player-right frame30880 reclassificado como reto. Referência direita válida frame5500, 5×14/37 células, espelho da esquerda; [contrato V01B](v01-player-bank.md). Candidato procedural com sinal de vx, sem física; CI/capturas e aceite pendentes. V01A R3 permanece validada e proprietário autorizou prosseguir.

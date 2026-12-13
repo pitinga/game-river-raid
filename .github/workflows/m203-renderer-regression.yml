@@ -150,11 +150,49 @@ jobs:
           set -euo pipefail
           command -v xvfb-run
           LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/g01-fixtures.log
-          grep -Fx 'M2 render fixtures: 14' /tmp/g01-fixtures.log
+          grep -Fx 'M2 render fixtures: 16' /tmp/g01-fixtures.log
           grep -Fx 'V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74' /tmp/g01-fixtures.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-fixtures.log; then exit 1; fi
-          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 14
+          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 16
           test -s "$RUNNER_TEMP/render-fixtures/report.json"
+          grep -Fx 'V01B banked fixture PASS: player_left 45x84, 1998 pixels' /tmp/g01-fixtures.log
+          grep -Fx 'V01B banked fixture PASS: player_right 45x84, 1998 pixels' /tmp/g01-fixtures.log
+      - name: Verify steering poses before and after V01B
+        run: |
+          set -euo pipefail
+          old="$RUNNER_TEMP/pre-bank"
+          baseline=76b995a4ca912388c89008af053228ab060fa0af
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach "$old" "$baseline"
+          cp tests/test_player_bank.gd "$old/tests/"
+          timeout 90s godot --headless --path "$old" --editor --import --quit 2>&1 | tee /tmp/v01b-old-import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v01b-old-import.log; then exit 1; fi
+          set +e
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path "$old" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_player_bank.gd -- "$RUNNER_TEMP/render-fixtures" "$RUNNER_TEMP/bank-red" > /tmp/v01b-red.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/v01b-red.log
+          test "$rc" -eq 1
+          grep -Fx 'V01B FAIL: integrated pose left' /tmp/v01b-red.log
+          grep -Fx 'V01B FAIL: integrated pose right' /tmp/v01b-red.log
+          grep -Fx 'V01B integrated: 5 poses, 2 failures' /tmp/v01b-red.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v01b-red.log; then exit 1; fi
+          git worktree remove --force "$old"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_player_bank.gd -- "$RUNNER_TEMP/render-fixtures" "$RUNNER_TEMP/bank-green" 2>&1 | tee /tmp/v01b-green.log
+          grep -Fx 'V01B integrated: 5 poses, 0 failures' /tmp/v01b-green.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v01b-green.log; then exit 1; fi
+          test "$(find "$RUNNER_TEMP/bank-green" -name '*.png' | wc -l)" -eq 5
+      - name: Archive product-only bank evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m204-v01b-bank-evidence
+          path: |
+            ${{ runner.temp }}/bank-green/
+            /tmp/v01b-red.log
+            /tmp/v01b-green.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Archive product-only fixtures
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (Node.js 24)
         with:
