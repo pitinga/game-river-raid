@@ -19,7 +19,7 @@ static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.
 	Terrain.draw(canvas, m, anchor)
 	for key in m.blocks.keys():
 		var o: Dictionary = m.blocks[key]
-		var p := Scale.world(m, m.object_x(o), float(o.z), anchor)
+		var p := Scale.world(m.distance, m.object_x(o), float(o.z), anchor)
 		if p.y < -16.0 or p.y > 496.0:
 			continue
 		var kind: String = o.kind
@@ -34,8 +34,8 @@ static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.
 			"jet": EnemyJet.draw(canvas, p)
 			"fuel": Fuel.draw(canvas, p, font)
 			"house": House.draw(canvas, p)
-	Player.draw(canvas, Scale.world(m, m.x, m.distance, anchor), m.immune <= 0.0 or m.tick % 8 < 4)
+	Player.draw(canvas, Scale.world(m.distance, m.x, m.distance, anchor), m.immune <= 0.0 or m.tick % 8 < 4)
 	if m.shot_live:
-		Projectile.draw(canvas, Scale.world(m, m.shot.x, m.shot.y, anchor))
+		Projectile.draw(canvas, Scale.world(m.distance, m.shot.x, m.shot.y, anchor))
 	Hud.draw(canvas, m.score, m.lives, m.fuel, m.sector, font)
 	Overlay.draw(canvas, m.paused, m.ended, font)

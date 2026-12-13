@@ -17,6 +17,8 @@ jobs:
         with:
           version: 4.7.2
           use-dotnet: false
+      - name: Validate architecture boundaries
+        run: python3 tests/test_architecture_boundaries.py
       - name: Validate engine
         run: bash scripts/verify-godot.sh
       - name: Validate isolated prototype

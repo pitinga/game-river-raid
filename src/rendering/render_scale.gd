@@ -8,15 +8,15 @@ const NATIVE_VISIBLE_HUD := Rect2i(8, 164, 152, 37)
 # Use 160 main lines, excluding the extra colored setup/boundary line.
 # y=3 is a registration convention; exact scanline phase is not established.
 const NATIVE_FIELD := Rect2i(0, 3, 160, 160)
-const Model = preload("res://src/model.gd")
+const Layout = preload("res://src/p02_layout.gd")
 const View = preload("res://src/rendering/view_projection.gd")
-const CANVAS := Vector2(1920, 1080)
-const PANEL := Vector2(1440, 1080)
+const CANVAS := Layout.CANVAS
+const PANEL := Layout.PANEL
 const FIELD_SIZE := Vector2(1440, 960)
 const HUD_SIZE := Vector2(1440, 120)
 const LEGACY_ORIGIN := Vector2(120, 0)
 const LEGACY_FACTOR := 2.0
-const LOGICAL_SIZE := Vector2(Model.W, View.FIELD_HEIGHT)
+const LOGICAL_SIZE := Vector2(NATIVE_FIELD.size.x, View.FIELD_HEIGHT)
 const PIXELS_PER_UNIT := FIELD_SIZE / LOGICAL_SIZE
 const LEGACY_PER_UNIT := PIXELS_PER_UNIT / LEGACY_FACTOR
 const FIELD := Rect2(LEGACY_ORIGIN, FIELD_SIZE / LEGACY_FACTOR)
@@ -36,7 +36,7 @@ static func panel_to_logical(p: Vector2) -> Vector2:
 # Preserve scalar precision until the same Vector2 boundary as the checkpoint.
 # Algebraic simplification through an intermediate Vector2 can round twice.
 static func project_world_position(px: float, y: float) -> Vector2:
-	return FIELD.position + Vector2(px * FIELD.size.x / Model.W, y * FIELD.size.y / View.FIELD_HEIGHT)
+	return FIELD.position + Vector2(px * FIELD.size.x / LOGICAL_SIZE.x, y * FIELD.size.y / View.FIELD_HEIGHT)
 
 static func terrain_point(px: float, y: float) -> Vector2:
 	return Vector2(FIELD.position.x + px * LEGACY_PER_UNIT.x, y * LEGACY_PER_UNIT.y)
@@ -44,11 +44,11 @@ static func terrain_point(px: float, y: float) -> Vector2:
 static func terrain_island_rect(width: float, y: float) -> Rect2:
 	return Rect2(FIELD.position.x + FIELD.size.x * 0.5 - width * (LEGACY_PER_UNIT.x * 0.5), y * LEGACY_PER_UNIT.y, width * LEGACY_PER_UNIT.x, 2.0 * LEGACY_PER_UNIT.y)
 
-static func world(m: Model, px: float, z: float, anchor: float = View.PLAYER_SCREEN_Y) -> Vector2:
-	return project_world_position(px, View.screen_y(m.distance, z, anchor))
+static func world(player_distance: float, px: float, z: float, anchor: float = View.PLAYER_SCREEN_Y) -> Vector2:
+	return project_world_position(px, View.screen_y(player_distance, z, anchor))
 
 static func game_rect(swapped: bool) -> Rect2:
-	return Rect2(Vector2(192 if swapped else 288, 0), PANEL)
+	return Layout.game_rect(swapped)
 
 # Native measurements use the whole logical width, not a cropped color mask.
 static func reference_size_to_panel(size: Vector2) -> Vector2:

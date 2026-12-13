@@ -23,8 +23,18 @@ func _ready() -> void:
 
 func _layout() -> void:
 	var size := get_viewport_rect().size
-	scale_factor = minf(size.x / CANVAS.x, size.y / CANVAS.y)
+	scale_factor = Scale.device_factor(size)
 	offset = (size - CANVAS * scale_factor) * 0.5
+	clear_inputs()
+	queue_redraw()
+
+## Explicit post-ready binding for offline replay/capture. The caller owns the model clock.
+func attach_external_model(external_model: Model) -> void:
+	assert(is_node_ready())
+	assert(external_model != null)
+	set_physics_process(false)
+	set_process_input(false)
+	m = external_model
 	clear_inputs()
 	queue_redraw()
 

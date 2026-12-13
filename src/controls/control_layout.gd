@@ -1,4 +1,5 @@
 extends RefCounted
+const P02 = preload("res://src/p02_layout.gd")
 ## P02 coordinates are measured in the approved reference canvas, not device pixels.
 const DIRECTION_NEUTRAL := Vector2(147, 570)
 const DIRECTION_RIM_CENTER := Vector2(145, 568)
@@ -12,16 +13,16 @@ const AUX_ACTIONS := ["swap", "pause", "reset"]
 const DIRECTION_ACTIONS := ["right", "down", "left", "up"]
 const DIRECTION_DEAD_ZONE := 24.0
 const DIAGONAL_RATIO := 0.5
-const DIRECTION_PANEL_WIDTH := 288.0
-const FIRE_PANEL_WIDTH := 192.0
-const PANEL_HEIGHT := 1080.0
-const FIRE_PANEL_X := 1728.0
+const DIRECTION_PANEL_WIDTH := P02.DIRECTION_WIDTH
+const FIRE_PANEL_WIDTH := P02.FIRE_WIDTH
+const PANEL_HEIGHT := P02.CANVAS.y
+const FIRE_PANEL_X := P02.FIRE_X
 
 static func direction_offset(swapped: bool) -> Vector2:
-	return Vector2(1632, 0) if swapped else Vector2.ZERO
+	return P02.direction_offset(swapped)
 
 static func fire_offset(swapped: bool) -> Vector2:
-	return Vector2(-1728, 0) if swapped else Vector2.ZERO
+	return P02.fire_offset(swapped)
 
 static func direction_center(swapped: bool) -> Vector2:
 	return DIRECTION_NEUTRAL + direction_offset(swapped)

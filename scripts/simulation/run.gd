@@ -74,10 +74,7 @@ func _run() -> void:
 		root.add_child(viewport)
 		screen = Screen.new()
 		viewport.add_child(screen)
-		screen.set_physics_process(false)
-		screen.set_process_input(false)
-		screen.m = session.model
-		screen._layout()
+		screen.attach_external_model(session.model)
 		if DirAccess.make_dir_recursive_absolute(out.path_join("frames")) != OK:
 			fail("cannot create frames directory")
 			return

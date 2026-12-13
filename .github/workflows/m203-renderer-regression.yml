@@ -16,6 +16,8 @@ jobs:
         with:
           version: 4.7.2
           use-dotnet: false
+      - name: Validate architecture boundaries
+        run: python3 tests/test_architecture_boundaries.py
       - name: Validate engine
         run: bash scripts/verify-godot.sh
       - name: Validate isolated prototype and reference dimensional contract
@@ -78,6 +80,23 @@ jobs:
             ${{ runner.temp }}/old-screen/
             ${{ runner.temp }}/new-screen/
             /tmp/m203-pixel-compare.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verify camera independence through acceleration and braking
+        run: |
+          set -euo pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_camera_motion.gd -- "$RUNNER_TEMP/camera-motion" 2>&1 | tee /tmp/m203-camera-motion.log
+          grep -Fx 'M2 camera motion: 6 pairs, 0 failures' /tmp/m203-camera-motion.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-camera-motion.log; then exit 1; fi
+          test "$(find "$RUNNER_TEMP/camera-motion" -name '*.png' | wc -l)" -eq 12
+      - name: Archive camera motion evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m203-camera-motion
+          path: |
+            ${{ runner.temp }}/camera-motion/
+            /tmp/m203-camera-motion.log
           if-no-files-found: ignore
           retention-days: 7
       - name: Capture product render fixtures with software GL
