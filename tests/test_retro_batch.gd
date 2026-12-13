@@ -70,7 +70,36 @@ func _initialize() -> void:
 	check(load_image(folder,"bridge_open").get_pixel(720,477).is_equal_approx(BG),"bridge open center")
 	var pause := load_image(folder,"composite_pause")
 	var terminal := load_image(folder,"composite_end")
-	check(pause.get_pixel(720,480)==load_image(folder,"composite").get_pixel(720,480),"pause preserves center scene")
+	# Actual GL raster: field is 1440x960; black panel is 600x160.
+	var isolated_pause := load_image(folder,"overlay_pause")
+	var running := load_image(folder,"composite")
+	var panel := Rect2i(420,400,600,160)
+	var ink := Rect2i()
+	var ink_count := 0
+	var invalid := 0
+	var changed_outside := 0
+	for y in range(PANEL.y):
+		for x in range(PANEL.x):
+			var point := Vector2i(x,y)
+			var c := isolated_pause.get_pixel(x,y)
+			if panel.has_point(point):
+				if c==Color("#ff0000"):
+					var pixel := Rect2i(point,Vector2i.ONE)
+					ink=ink.merge(pixel) if ink_count>0 else pixel
+					ink_count+=1
+				elif c!=Color.BLACK:
+					invalid+=1
+				if pause.get_pixel(x,y)!=c:
+					invalid+=1
+			else:
+				if c!=BG:
+					invalid+=1
+				if pause.get_pixel(x,y)!=running.get_pixel(x,y):
+					changed_outside+=1
+	check(invalid==0,"pause single black panel and red lettering")
+	check(ink==Rect2i(604,452,232,56),"pause actual ink centered on both axes")
+	check(ink_count==5184,"pause only five intended glyphs")
+	check(changed_outside==0,"pause preserves scene outside panel")
 	check(terminal.get_pixel(720,891).is_equal_approx(Color("#2d32b8")),"terminal no player")
 	check(load_image(folder,"overlay_end").get_pixel(720,480).is_equal_approx(BG),"terminal no modal")
 	print("M204 batch: %d entity comparisons, %d failures" % [CASES.size(),failures])

@@ -1,5 +1,9 @@
 # Handoff
 
+## M2-04 — R3 V13 pause correction candidate
+Owner clarified rejection: original black rectangle and text were not centered, with stray pause symbol. Explicitly requests black rectangle, red PAUSE centered within, no extra symbol. Implemented field-centered 600x160 product-pixel rectangle (center 720,480 in 1440x960 gameplay field, not HUD), independent red 5x7 glyph geometry with actual ink bounds 232x56 centered at same point. Black panel and glyph size chosen provisionally; no model, controls, HUD, terrain, bridge or terminal changes. Test actual isolated/composed pixels, exact panel and ink extents, ink count 5184, unchanged scene outside rectangle and terminal no modal. Existing 54 captures and historical regressions retained. GodotPrompter 2d-essentials consulted. No local Godot binary; CI and R3 visual approval pending. Other rejected items V09/V11/V12 remain separate. Present isolated/composed R3 capture individually with optional rejection comments; preserve accepted components. No merge/release.
+
+
 ## M2-04 — R2 individual review completed: V13 pause rejected
 Owner explicitly rejected V13 pause R2. Small top PAUSE label can overlap gameplay objects (observed FUEL); owner did not specify the exact cause or desired alternative. R2 review consolidated: V06 FUEL and V13 terminal approved; V09 bridge, V11 terrain, V12 HUD and V13 pause rejected. V05 existing mirrored fixture accepted earlier. Preserve approved components. Next correction cycle R3 should address four rejected items and present new real captures individually; consider pause indication outside active playfield, HUD balanced gaps and bridge/terrain matched context fixtures. These are candidate directions, not owner-approved design decisions. No source changes, merge or release in this review.
 
