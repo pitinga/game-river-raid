@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-04 — R2 individual review completed: V13 pause rejected
+Owner explicitly rejected V13 pause R2. Small top PAUSE label can overlap gameplay objects (observed FUEL); owner did not specify the exact cause or desired alternative. R2 review consolidated: V06 FUEL and V13 terminal approved; V09 bridge, V11 terrain, V12 HUD and V13 pause rejected. V05 existing mirrored fixture accepted earlier. Preserve approved components. Next correction cycle R3 should address four rejected items and present new real captures individually; consider pause indication outside active playfield, HUD balanced gaps and bridge/terrain matched context fixtures. These are candidate directions, not owner-approved design decisions. No source changes, merge or release in this review.
+
 ## M2-04 — R2 individual review: V13 terminal approved
 Owner explicitly approved V13 end-of-game presentation after viewing original and integrated R2 terminal captures. Accepted removal of modal and player, retention of world and final score; terrain/HUD remain separate rejected items. V06 approved; V05 reflected evidence accepted; V09, V11, V12 rejected. Next present V13 pause individually. No source changes, merge or release.
 
