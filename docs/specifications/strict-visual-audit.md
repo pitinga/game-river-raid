@@ -1,6 +1,6 @@
 # M2-04 — Auditoria estrita de fidelidade visual
 
-Decisão do proprietário 2026-12-13: igualdade de ocupação e RGB de cada célula lógica. Únicas exceções da arte: pausa e organização de vidas/pontuação. O layout externo P02 é avaliado separadamente. Não declarar fidelidade de um cenário diferente, não adaptar a referência à imagem candidata e não substituir original por captura de outra revisão do Godot.
+Decisão do proprietário 2026-12-13: igualdade de ocupação e RGB de cada célula lógica. Únicas exceções da arte: pausa e organização de vidas/pontuação. Exceção técnica de captura aprovada posteriormente: blanking HMOVE, conforme regra abaixo. O layout externo P02 é avaliado separadamente. Não declarar fidelidade de um cenário diferente, não adaptar a referência à imagem candidata e não substituir original por captura de outra revisão do Godot.
 
 ## Execução privada
 
@@ -21,3 +21,7 @@ Nenhum original, manifesto privado com material restrito ou comparação contend
 ## R5 / R6
 
 R5 artifact 16690389874 verified: 21 PASS, 12 NOT_VERIFIED, aggregate FAIL. All 17 isolated sprite poses and two isolated bridge states, absence mask and matched high gauge: zero differing cells. R6 corrects gauge marking priority after measuring the original quartile frames (fuel raw 16287/32671/49055/65503). Four exact gauge positions are checked in the private audit using production captures; R6 capture validation pending. Geometry/timing/full-field and remaining states cannot pass by approximation.
+
+## Exceção técnica autorizada — blanking HMOVE
+Exceção técnica aprovada pelo proprietário em 2026-12-13 — blanking horizontal HMOVE do TIA: não reproduzir a faixa preta de oito pixels à esquerda quando comprovadamente causada pelo hardware. Manter a matriz lógica de 160 × 160 e as coordenadas originais; não recortar, deslocar ou redimensionar o campo. Na auditoria visual, desconsiderar somente células x=0..7 nas linhas/quadros em que a referência independente comprovar o blanking; não inferir a exclusão apenas pela cor preta ou pela divergência do candidato. Registrar a proveniência, as linhas/quadros afetados e as contagens de células excluídas e efetivamente comparadas. Sem comprovação, não excluir células; evidência insuficiente permanece NOT_VERIFIED. Exigir zero diferenças RGB nas demais células. A exceção é exclusivamente visual: não afeta geometria, colisões, estados, entradas, dinâmica ou posicionamento. Nenhuma outra máscara ou tolerância é autorizada.
+Não utilizar as opções genéricas de máscara das fixtures isoladas para aplicar esta exceção ao replay. A implementação e seus testes ainda estão pendentes.
