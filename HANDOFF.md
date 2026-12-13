@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-04 — R3 V13 pause approved
+Owner explicitly approved V13 Pause R3 after viewing real Godot integrated capture and enlarged panel. Source c6e16ac4e58c42142eada3fcc901f1cf4d4b5d60, renderer CI 49145724446 and synthetic CI 49145724421 SUCCESS. Verified artifact 16688679075 SHA256 65e30143066a282890ea3cd571444f83b36edb333b477f4c87d5be0ed1455d3e; exact black rectangle 600x160 and red text 232x56 centered at (720,480), 5184 red pixels, identical scene outside panel. V13 terminal and pause approved, V06 approved and V05 reflected evidence accepted. Remaining rejected items V09 bridge, V11 terrain, V12 HUD; next revise those and present individual real captures with optional rejection comments. Preserve approved components. No code changes, merge or release in this approval.
+
 ## M2-04 — R3 V13 pause CI and capture verified
 Exact candidate c6e16ac4e58c42142eada3fcc901f1cf4d4b5d60: renderer CI 49145724446 and synthetic 49145724421 both completed SUCCESS. Downloaded artifact 16688679075; ZIP SHA256 65e30143066a282890ea3cd571444f83b36edb333b477f4c87d5be0ed1455d3e verified. Independently measured red ink bbox (604,452)-(836,508) exclusive, 5184 red pixels, center (720,480) same as black 600x160 panel; pixels outside panel identical to unpaused fixture. Actual composite and close-up presented inline for owner approval with comments. V13 pause not yet approved; V09, V11, V12 still open. No product changes or merge/release in this verification.
 
