@@ -7,3 +7,5 @@ Rendering: `rendering/render_scale.gd` centralizes the legacy/P02 transform; `ga
 Controls geometry and painting are separate under `controls/`; model.step() coordinates named deterministic phases, not rendering. Keep gameplay independent of display and input devices.
 
 `p02_layout.gd` is the shared reference geometry for controls and panel. `render_scale.gd` accepts scalar world coordinates, not Model. The offline capture adapter binds its model through `Screen.attach_external_model()` after ready, disabling autonomous input and ticks.
+
+Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` (part selection and checkpoint choice, detached typed snapshots). Not yet integrated with `model.gd`. Domain modules must not import presentation or controls; see architecture guard.

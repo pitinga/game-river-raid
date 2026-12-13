@@ -30,9 +30,10 @@ func _initialize() -> void:
 		1569:[54418,48,16,2,12,2,0,0,0,27209]}
 	var roads: int = 0
 	var mismatches: int = 0
-	var first_section_two: Dictionary = {}
+	var section_two: Array = []
+	var first_level_five_early: bool = false
 	for n in range(1, 3201):
-		var value: Dictionary = stream.advance()
+		var value := stream.advance()
 		if value.road:
 			roads += 1
 		if expected.has(n):
@@ -40,16 +41,53 @@ func _initialize() -> void:
 				value.pattern,value.island_state,int(value.road),int(value.light_land),value.checkpoint_seed]
 			if actual != expected[n]:
 				mismatches += 1
-		if n == 33:
-			first_section_two = value.duplicate()
+		if n >= 33 and n <= 64:
+			section_two.append(value)
+		if n == 129:
+			first_level_five_early = value.early_width_limit
 	check(mismatches == 0,"section/part state vectors")
 	check(roads == 100,"one road per 32 streaming events")
 	check(Stream.SECTION_LINES == 1024,"logical section spans 1024 lines")
 	var restarted := Stream.new()
-	restarted.reset(44334,2)
-	var restart_part: Dictionary = restarted.advance()
-	check(restart_part.rng == first_section_two.rng and restart_part.pattern == first_section_two.pattern
-		and restart_part.initial_family == first_section_two.initial_family,"checkpoint regenerates first part")
+	restarted.restart_at(Stream.make_checkpoint(2,44334,43028))
+	for expected_part in section_two:
+		var actual_part := restarted.advance()
+		check(actual_part.rng == expected_part.rng and actual_part.pattern == expected_part.pattern
+			and actual_part.initial_family == expected_part.initial_family
+			and actual_part.remaining == expected_part.remaining and actual_part.part == expected_part.part
+			and actual_part.road == expected_part.road and actual_part.light_land == expected_part.light_land
+			and actual_part.previous_pattern == expected_part.previous_pattern
+			and actual_part.island_state == expected_part.island_state
+			and actual_part.checkpoint_seed == expected_part.checkpoint_seed
+			and actual_part.previous_checkpoint_seed == expected_part.previous_checkpoint_seed
+			and actual_part.early_width_limit == expected_part.early_width_limit,"checkpoint regenerates section two")
+	var current := Stream.make_checkpoint(5,7097,16747)
+	var stayed := Stream.checkpoint_after_loss(current,1234,true,true,false,true)
+	check(stayed.level == 5 and stayed.seed == 7097 and stayed.previous_seed == 16747,"same-color loss")
+	stayed = Stream.checkpoint_after_loss(current,1234,true,false,true,false)
+	check(stayed.level == 5 and stayed.seed == 7097 and stayed.previous_seed == 16747,"road present")
+	var advanced := Stream.checkpoint_after_loss(current,1234,true,false,false,false)
+	check(advanced.level == 6 and advanced.seed == 1234 and advanced.previous_seed == 7097,"advance saved checkpoint")
+	var rolled := Stream.checkpoint_after_loss(current,1234,true,false,false,true)
+	check(rolled.level == 4 and rolled.seed == 16747 and rolled.previous_seed == 16747,"restore previous saved checkpoint")
+	var at_max := Stream.make_checkpoint(48,100,200)
+	advanced = Stream.checkpoint_after_loss(at_max,1234,true,false,false,false)
+	check(advanced.level == 47 and advanced.seed == 1234 and advanced.previous_seed == 100,"maximum difficulty wraps forward")
+	rolled = Stream.checkpoint_after_loss(advanced,4321,true,false,false,true)
+	check(rolled.level == 48 and rolled.seed == 100,"maximum difficulty wraps backward")
+	restarted.restart_at(current)
+	check(first_level_five_early and not restarted.advance().early_width_limit,"width-limit flag differs on level five restart")
+	# Returned objects are detached snapshots, not mutable internal state.
+	var original := Stream.new()
+	var twin := Stream.new()
+	var detached := original.advance()
+	twin.advance()
+	detached.rng = 0
+	detached.level = 48
+	var saved := original.checkpoint()
+	saved.seed = 0
+	check(original.checkpoint().seed == 43028,"checkpoint snapshot is detached")
+	check(original.advance().rng == twin.advance().rng,"part snapshot is detached")
 	# Verify island transitions, including early-level caps and final closure.
 	check(Stream.choose_pattern(0,10,2,0, true)==Vector2i(1,0),"begin island")
 	check(Stream.choose_pattern(1,10,2,15,true)==Vector2i(3,8),"grow island and early cap")

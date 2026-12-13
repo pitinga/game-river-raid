@@ -23,3 +23,5 @@ V01B: `test_player_bank.gd -- FIXTURE_DIRECTORY OUTPUT_DIRECTORY` uses real GL a
 V02A: `test_player_loss_preview.gd -- FIXTURE_DIRECTORY` validates three GL-captured phase masks at matched anchor, exact rest of scene, and absence; `negative-control` substitutes flight for fragments and must fail. Four new fixtures are explicit previews, not life-loss simulation. Normal flight gameplay stays unchanged.
 
 M204 batch: new dimensions, 14 isolated/composed sprite comparisons, mirrors, HUD and palette, revised visibility masks without font exceptions. Historical RED test pinned to pre-batch commit; screen comparison m204-panel protects exact controls while permitting intended game panel changes. Full original comparisons private; no original masks in CI.
+
+Classic candidate: `godot --headless --path . --script res://tests/test_classic_world_stream.gd` checks synthetic selection, full section restart, checkpoint decisions and detached typed snapshots. `python3 -B -m unittest discover -s tests -p 'test_compare_replay.py' -v` checks exact streaming comparison and negative cases. Neither establishes original replay parity.
