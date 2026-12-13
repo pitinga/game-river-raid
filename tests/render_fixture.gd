@@ -14,6 +14,9 @@ func select_case(value: String) -> void:
 	m.reset()
 	m.paused = value == "overlay_pause"
 	m.ended = value in ["overlay_end","composite_end"]
+	if m.ended:
+		m.lives = 0
+		m.score = 26170
 	m.paused = value in ["overlay_pause","composite_pause"]
 	if value in ["hud_low","composite_hud_low"]:
 		m.fuel=15.0

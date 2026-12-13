@@ -12,8 +12,8 @@ static func centered(canvas: CanvasItem, font: Font, value: String, center: Vect
 
 static func draw(canvas: CanvasItem, score: int, lives: int, fuel: float, _sector: int, font: Font) -> void:
 	canvas.draw_rect(HUD,Palette.COLORS.hud)
-	centered(canvas,font,str(lives),Vector2(252,518),26,YELLOW)
-	centered(canvas,font,"%06d"%score,Vector2(704,518),26,YELLOW)
+	centered(canvas,font,str(lives),Vector2(340,518),26,YELLOW)
+	centered(canvas,font,"%06d"%score,Vector2(636,518),26,YELLOW)
 	canvas.draw_rect(GAUGE,BLACK,false,2)
 	centered(canvas,font,"E",Vector2(400,507),14,BLACK)
 	centered(canvas,font,"1/2",Vector2(480,507),14,BLACK)

@@ -17,9 +17,17 @@ static func draw(canvas: CanvasItem, p: Vector2, destroyed: bool) -> void:
 		strip(canvas,x,top,side_width,HEIGHT,SHOULDER)
 		strip(canvas,x,top+4,side_width,18,ROAD)
 		strip(canvas,x,top+12,side_width,2,LINE)
-	if not destroyed:
-		for row in range(0,18,2):
-			strip(canvas,side_width,top+4+row,GAP,2,Color("#86861d") if row%4==0 else Color("#69690f"))
-		strip(canvas,side_width,top+12,GAP,2,Color("#bbbb35"))
-		strip(canvas,side_width,top+3,GAP,1,Color("#7c2c00"))
-		strip(canvas,side_width,top+22,GAP,1,Color("#7c2c00"))
+	if destroyed:
+		return
+	# Paired supports and symmetric bands around the central stripe.
+	var support := Color("#7c2c00")
+	for offset in [4.0,GAP-8.0]:
+		strip(canvas,side_width+offset,top+2,4,1,support)
+		strip(canvas,side_width+offset,top+23,4,1,support)
+	for row in [3.0,22.0]:
+		strip(canvas,side_width,top+row,GAP,1,support)
+	for row in range(0,8,2):
+		var color := Color("#86861d") if row%4==0 else Color("#69690f")
+		strip(canvas,side_width,top+4+row,GAP,2,color)
+		strip(canvas,side_width,top+20-row,GAP,2,color)
+	strip(canvas,side_width,top+12,GAP,2,Color("#bbbb35"))

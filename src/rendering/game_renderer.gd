@@ -37,7 +37,8 @@ static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.
 	if blast_preview>=0:
 		Blast.draw(canvas,Scale.logical_to_legacy(Vector2(80,80)),blast_preview==1)
 	var player := Scale.world(m.distance, m.x, m.distance, anchor)
-	match player_phase:
+	var visible_phase := Loss.Phase.ABSENT if m.ended else player_phase
+	match visible_phase:
 		Loss.Phase.FLIGHT:
 			Player.draw(canvas, player, m.immune <= 0.0 or m.tick % 8 < 4, int(signf(m.vx)))
 		Loss.Phase.FRAGMENTS:

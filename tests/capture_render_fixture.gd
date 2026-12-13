@@ -57,7 +57,7 @@ func _run() -> void:
 						var color := image.get_pixel(x,y)
 						if color.r8 != 232 or color.g8 != 232 or color.b8 != 74:
 							wrong_player_color += 1
-		if (not found and name != "player_absent") or (not name.begins_with("composite") and count == image.get_width()*image.get_height()):
+		if (not found and name not in ["player_absent","overlay_end"]) or (not name.begins_with("composite") and count == image.get_width()*image.get_height()):
 			push_error("Fixture missing foreground or background: " + name)
 			quit(1)
 			return
@@ -115,6 +115,10 @@ func _run() -> void:
 				quit(1)
 				return
 			print("V02 fragments fixture PASS: 63x66, 648 pixels")
+		if name == "overlay_end" and found:
+			push_error("M204 terminal overlay must be absent")
+			quit(1)
+			return
 		if name == "player_absent":
 			if found or count!=0:
 				push_error("V02 absent fixture FAIL: visible pixels")
