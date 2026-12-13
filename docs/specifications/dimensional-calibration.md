@@ -52,3 +52,7 @@ render_scale.gd é a única fonte de transformação; funções novas de referê
 ## Independência da câmera — correção de arquitetura
 
 O modelo não conhece mais a altura/âncora do viewport. view_projection.gd contém a projeção pura e Screen fornece a âncora a todos os renderizadores, incluindo terreno, objetos e projétil. O limite do projétil (147 unidades à frente) e buffer de geração (224 unidades à frente) preservam as regras anteriores como constantes de mundo, não derivadas da câmera. A posição visual padrão 141 é mantida para comparar com checkpoint; avaliar 148,5 (±1) em M2-04 como mudança estritamente visual. A hipótese de alterar colisões para deslocar a câmera foi rejeitada pelo proprietário. Testes exigem projeção alternativa sem mudança da simulação; alteração de física somente se sustentada por benchmark independente.
+
+## Âncora aprovada — 2026-12-13
+
+Proprietário autorizou 148,5 como padrão visual (891 px a partir do topo do campo, +45 px FHD). CI 49122430032 passou seis pares, 128 ticks, máscaras idênticas, estado e HUD invariantes, com imunidade apenas de bancada. Modelo permanece byte a byte; a comparação histórica de 18 imagens usa explicitamente 141 em ambas as versões, novo teste confirma o padrão 148,5. Registro original permanece ±1 linha; nenhuma alteração de física. Ver [matriz consolidada](fidelity-matrix.md).

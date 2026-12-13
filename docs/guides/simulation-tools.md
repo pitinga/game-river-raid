@@ -1,6 +1,6 @@
 # Ferramentas locais de simulação e captura
 
-Contrato v1, exclusivamente para QA/desenvolvimento do produto. Godot 4.7.2, sem dependência adicional no APK, sem serviço de rede, sem nova busca de trajetória. A simulação usa a mesma instância do Model que o jogo e os mesmos renderizadores do Screen. Posição visual padrão continua 141 nesta etapa para preservar a comparação estrutural. view_projection.gd isola a âncora da câmera; Screen.player_screen_y e Session.observe(anchor) permitem variar a apresentação, sem alterar mundo, colisões, projétil ou geração. Referência ~148,5 (±1) será calibrada visualmente na M2-04; alterações físicas, se necessárias por evidência independente, somente M2-06. Nenhum acesso a ROM ou mídia histórica.
+Contrato v1, exclusivamente para QA/desenvolvimento do produto. Godot 4.7.2, sem dependência adicional no APK, sem serviço de rede, sem nova busca de trajetória. A simulação usa a mesma instância do Model que o jogo e os mesmos renderizadores do Screen. Posição visual padrão 148,5 autorizada pelo proprietário; a comparação estrutural fixa 141 explicitamente. view_projection.gd isola a âncora da câmera; Screen.player_screen_y e Session.observe(anchor) permitem variar a apresentação, sem alterar mundo, colisões, projétil ou geração. Referência ~148,5 (±1) aplicada; alterações físicas, se necessárias por evidência independente, somente M2-06. Nenhum acesso a ROM ou mídia histórica.
 
 ## Interface
 

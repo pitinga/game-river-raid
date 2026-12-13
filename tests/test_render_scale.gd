@@ -24,7 +24,7 @@ func _initialize() -> void:
 	check(Scale.game_rect(true) == Rect2(192,0,1440,1080), "P02 mirrored")
 	var m: Model = Model.new()
 	m.reset()
-	check(Scale.world(m.distance, m.x, m.distance) == Vector2(480,423), "world projection")
+	check(Scale.world(m.distance, m.x, m.distance) == Vector2(480,445.5), "production world projection")
 	# Exact checkpoint formulas, not approximate equality: fractional points
 	# expose premature Vector2 rounding at the rendering boundary.
 	for px in [0.463, 0.503, 0.622, 0.747, 35.1234567, 80.0, 118.7654321, 159.99]:
@@ -55,10 +55,10 @@ func _initialize() -> void:
 	# The camera can shift every projected entity without affecting world-space rules.
 	var lower_anchor := 148.5
 	check(View.screen_y(100.0,100.0,lower_anchor) == lower_anchor, "lower player anchor")
-	check(View.screen_y(100.0,130.0,lower_anchor) - View.screen_y(100.0,130.0) == 7.5, "obstacle shifts with camera")
-	check(View.world_z(100.0,0.0,lower_anchor) - View.world_z(100.0,0.0) == 7.5, "additional forward visibility")
+	check(View.screen_y(100.0,130.0,lower_anchor) - View.screen_y(100.0,130.0,141.0) == 7.5, "obstacle shifts with camera")
+	check(View.world_z(100.0,0.0,lower_anchor) - View.world_z(100.0,0.0,141.0) == 7.5, "additional forward visibility")
 	check(View.world_z(100.0,View.screen_y(100.0,135.0,lower_anchor),lower_anchor) == 135.0, "projection inverse")
-	check(Scale.world(m.distance,m.x,m.distance,lower_anchor).y - Scale.world(m.distance,m.x,m.distance).y == 22.5, "legacy camera shift")
+	check(Scale.world(m.distance,m.x,m.distance,lower_anchor).y - Scale.world(m.distance,m.x,m.distance,141.0).y == 22.5, "legacy camera shift")
 	check(Model.PROJECTILE_MAX_AHEAD == 147.0 and Model.BUFFER_FORWARD == 224.0, "world budgets independent of camera")
 	print("M2 render scale failures: %d" % failures)
 	quit(0 if failures == 0 else 1)

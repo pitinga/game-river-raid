@@ -27,8 +27,8 @@ func _initialize() -> void:
 		session.advance(steer,0.0,true)
 		repeat.advance(steer,0.0,true)
 		direct.step(steer,0.0,true)
-		var baseline := session.observe()
-		var lower_view := session.observe(148.5)
+		var baseline := session.observe(141.0)
+		var lower_view := session.observe()
 		check(lower_view.y == 148.5 and baseline.y == 141.0, "alternate camera observation")
 		for field in ["distance","x","vx","speed","fuel","score","lives","sector","tick","ended"]:
 			check(baseline[field] == lower_view[field], "camera-independent " + field)

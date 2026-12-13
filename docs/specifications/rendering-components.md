@@ -55,3 +55,7 @@ Checkpoint: `checkpoint/m2-02-before-rendering-20261213` em c67474e07a091770a921
 ## M2-03A — calibração consolidada (2026-12-13)
 
 Ver [contrato dimensional](dimensional-calibration.md). Seis frames completos conferidos, kernel 160 linhas confirmado; abertura colorida x[8,160), y[2,163), HUD y[164,201). Manter campo lógico 160×160, P02 1440×960 + HUD 120, transformação compartilhada 9×6. Registro y=3 convencional, incerteza de uma linha não altera tamanhos. Proporções de campo, não PAR físico de CRT; altura definitiva do HUD a homologar na M2-04/07. Nenhum tamanho de sprite ou física alterado. CI estrutural 49118396138 passou 2.226 estados, 18 imagens exatas e 14 fixtures. Novo contrato dimensional pendente de CI.
+
+## M2-03C — matriz consolidada
+
+[Matriz de diferenças](fidelity-matrix.md) confronta referência, código atual, lacunas, exceções e critérios de validação visual/sonora/dinâmica. Posição 148,5 autorizada; CI anterior 49122430032 passou. A entrada em M2-04 depende da CI do novo padrão e revisão Copilot (arquitetura/Clean Code).

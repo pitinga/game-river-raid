@@ -23,6 +23,11 @@ func _run() -> void:
 	viewport.add_child(screen)
 	screen.set_physics_process(false)
 	screen.set_process_input(false)
+	# Historical parity at a matched anchor; old checkpoint has no configurable camera.
+	for property in screen.get_property_list():
+		if property.name == "player_screen_y":
+			screen.set("player_screen_y", 141.0)
+			break
 	var count := 0
 	for size in SIZES:
 		viewport.size = size

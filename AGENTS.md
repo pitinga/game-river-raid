@@ -39,3 +39,5 @@ Use standard GitHub-hosted runners in the public product repository for non-rest
 - Antes de alterar arquitetura, criar testes de caracterização; comparar estado e imagens com baseline imutável no mesmo ambiente, preservando a ordem de efeitos e as exceções aprovadas. Não tratar CI verde de smoke como equivalência visual. Registrar limitações. Revisão com GodotPrompter, Superpowers e Trail of Bits conforme disciplina.
 
 - Fronteiras verificáveis: modelo não importa apresentação, controle, captura ou teste; geometria/projeção recebem valores, não instâncias de simulação; renderizadores de elementos recebem apenas dados visuais. Testar dependências estáticas e invariância real da simulação sob câmera/renderização diferentes. Módulos de QA não controlam o clock automaticamente ao vincular um modelo externo.
+
+- Gate M2-03→M2-04: validar âncora visual aprovada 148,5 sem alterações do modelo; preservar teste histórico de imagens com âncora equivalente 141. Revisão efetivamente emitida pelo Copilot sobre arquitetura e Clean Code, conforme .github/copilot-instructions.md; tratar achados impeditivos antes da fidelidade visual. Não substituir por CI verde.

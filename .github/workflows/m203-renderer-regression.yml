@@ -42,7 +42,7 @@ jobs:
           timeout 90s godot --headless --path . --script res://tests/test_simulation_session.gd 2>&1 | tee /tmp/m203-session.log
           grep -Fx 'M2 simulation session failures: 0' /tmp/m203-session.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-session.log; then exit 1; fi
-      - name: Compare immutable checkpoint with candidate
+      - name: Compare immutable checkpoint with candidate at matched anchor 141
         run: |
           set -euo pipefail
           baseline=c67474e07a091770a92158a8c8b64d0b1caa28e0

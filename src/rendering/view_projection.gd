@@ -1,7 +1,7 @@
 extends RefCounted
 ## Camera geometry only. The world simulation never imports this module.
 const FIELD_HEIGHT: float = 160.0
-const PLAYER_SCREEN_Y: float = 141.0
+const PLAYER_SCREEN_Y: float = 148.5
 
 static func screen_y(player_distance: float, world_z: float, anchor: float = PLAYER_SCREEN_Y) -> float:
 	return anchor - (world_z - player_distance)

@@ -4,6 +4,7 @@ const Model = preload("res://src/model.gd")
 const Screen = preload("res://src/screen.gd")
 const View = preload("res://src/rendering/view_projection.gd")
 const Scale = preload("res://src/rendering/render_scale.gd")
+const BASELINE := 141.0
 const LOW := 148.5
 const FIELDS := ["seed_value","distance","x","vx","speed","fuel","score","lives","sector","tick","next_bonus","immune","shot","shot_live","blocks","destroyed","rewarded","ended","paused"]
 const SAMPLE_SPEEDS := {0:60.0,24:96.0,40:120.0,64:84.0,104:30.0,128:60.0}
@@ -58,6 +59,7 @@ func _run() -> void:
 	root.add_child(viewport)
 	screen = Screen.new()
 	viewport.add_child(screen)
+	check(screen.player_screen_y == LOW and View.PLAYER_SCREEN_Y == LOW, "production default is approved anchor")
 	var model := Model.new()
 	var direct := Model.new()
 	model.reset(1982)
@@ -75,21 +77,21 @@ func _run() -> void:
 			direct.step(0.0,throttle,true)
 			check(state(model) == state(direct), "world state at tick %d" % tick)
 			var z := 200.0
-			var baseline_delta := View.screen_y(model.distance,z) - View.screen_y(before,z)
+			var baseline_delta := View.screen_y(model.distance,z,BASELINE) - View.screen_y(before,z,BASELINE)
 			var lower_delta := View.screen_y(model.distance,z,LOW) - View.screen_y(before,z,LOW)
 			check(is_equal_approx(baseline_delta,lower_delta) and is_equal_approx(baseline_delta,model.speed*Model.STEP), "scroll delta at tick %d" % tick)
 		if not SAMPLE_SPEEDS.has(tick):
 			continue
 		check(is_equal_approx(model.speed,float(SAMPLE_SPEEDS[tick])), "expected speed at tick %d" % tick)
 		var before_draw := state(model)
-		var a := await capture(View.PLAYER_SCREEN_Y)
-		var b := await capture(LOW)
+		var a := await capture(BASELINE)
+		var b := await capture(View.PLAYER_SCREEN_Y)
 		check(state(model) == before_draw and state(model) == state(direct), "render is read-only at tick %d" % tick)
 		if a == null or b == null or a.is_empty() or b.is_empty() or a.get_size() != Vector2i(Scale.CANVAS) or b.get_size() != Vector2i(Scale.CANVAS):
 			push_error("invalid capture")
 			quit(1)
 			return
-		var ma := player_mask(a,View.PLAYER_SCREEN_Y)
+		var ma := player_mask(a,BASELINE)
 		var mb := player_mask(b,LOW)
 		var pixels := ma.count(1)
 		check(pixels > 0 and ma == mb, "player translated 45px with identical mask at tick %d" % tick)
