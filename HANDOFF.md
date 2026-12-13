@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-04 — R2 individual review: V09 rejected
+Owner explicitly rejected V09 bridge R2 after viewing original and integrated Godot intact/open captures. Reason not specified; observed visible mismatch includes road/river bank alignment. Keep V09 open for correction; do not infer owner acceptance of any subcomponent. V06 remains approved. Continue individual review of V11, V12, V13 terminal and pause before next grouped correction. No gameplay/source changes, merge or release.
+
 ## M2-04 — R2 individual approval: V06
 Owner explicitly approved V06 FUEL after viewing actual original/R1/R2/integrated captures. R2 CI 49139435214 SUCCESS; aligned FUEL foreground comparison 378 differing RGB pixels in R1, zero in R2. V06 accepted; V05 existing reflected evidence already accepted. Next present V09 individually, then V11, V12, V13 terminal and pause. No gameplay/source changes, merge or release.
 
