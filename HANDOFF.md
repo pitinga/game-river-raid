@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-04 — R3 V13 pause CI and capture verified
+Exact candidate c6e16ac4e58c42142eada3fcc901f1cf4d4b5d60: renderer CI 49145724446 and synthetic 49145724421 both completed SUCCESS. Downloaded artifact 16688679075; ZIP SHA256 65e30143066a282890ea3cd571444f83b36edb333b477f4c87d5be0ed1455d3e verified. Independently measured red ink bbox (604,452)-(836,508) exclusive, 5184 red pixels, center (720,480) same as black 600x160 panel; pixels outside panel identical to unpaused fixture. Actual composite and close-up presented inline for owner approval with comments. V13 pause not yet approved; V09, V11, V12 still open. No product changes or merge/release in this verification.
+
 ## M2-04 — R3 V13 pause correction candidate
 Owner clarified rejection: original black rectangle and text were not centered, with stray pause symbol. Explicitly requests black rectangle, red PAUSE centered within, no extra symbol. Implemented field-centered 600x160 product-pixel rectangle (center 720,480 in 1440x960 gameplay field, not HUD), independent red 5x7 glyph geometry with actual ink bounds 232x56 centered at same point. Black panel and glyph size chosen provisionally; no model, controls, HUD, terrain, bridge or terminal changes. Test actual isolated/composed pixels, exact panel and ink extents, ink count 5184, unchanged scene outside rectangle and terminal no modal. Existing 54 captures and historical regressions retained. GodotPrompter 2d-essentials consulted. No local Godot binary; CI and R3 visual approval pending. Other rejected items V09/V11/V12 remain separate. Present isolated/composed R3 capture individually with optional rejection comments; preserve accepted components. No merge/release.
 
