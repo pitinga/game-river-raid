@@ -34,3 +34,6 @@ Aprovação de M1 não encerra fidelidade do jogo. M2 exige acervo de evidência
 
 ## M2 — Exceção HUD aprovada em 2026-12-11
 **M2-HUD-01 — exceção visual aprovada:** manter fundo cinza, cores, tipografia e aparência clássica do medidor central de combustível; deslocar contador de vidas/reservas para a esquerda e pontuação para a direita do medidor; omitir a marca Activision; reduzir a altura da faixa inferior apenas o necessário para ampliar a área útil do cenário. Preservar legibilidade e proporção 4:3 do painel completo, sem distorcer sprites ou alterar mecânicas. Altura exata e espaçamentos a homologar. Tratar como divergência intencional, não falha de fidelidade; 99% é objetivo qualitativo, não medição comprovada.
+
+## M2 — Equivalência lógica integral (decisão posterior)
+O motor clássico deve repetir a mesma trajetória com as mesmas ações a cada quadro, inclusive geração, movimento de inimigos, colisões, combustível, pontuação e vidas. Gate obrigatório: [replay de 34.733 quadros e complementares](classic-replay-parity.md). Valores de estado são distintos da disposição visual do HUD. A regra antiga de combustível indestrutível não é exceção do gate clássico; nenhuma alteração de produção autorizada por este registro isolado. O critério normativo é equivalência exata, não aproximação de 99%.

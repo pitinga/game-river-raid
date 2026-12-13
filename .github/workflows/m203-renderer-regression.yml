@@ -50,6 +50,8 @@ jobs:
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-render-scale.log; then exit 1; fi
           timeout 30s godot --headless --path . --quit-after 120 2>&1 | tee /tmp/g01-smoke.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-smoke.log; then exit 1; fi
+      - name: Validate archived ALE input adapter
+        run: python3 -B -m unittest discover -s tests -p 'test_ale_trace_adapter.py' -v
       - name: Validate simulation session
         run: |
           set -euo pipefail

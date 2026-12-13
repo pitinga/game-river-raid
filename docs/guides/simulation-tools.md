@@ -20,3 +20,12 @@ Em Linux CI, executar Godot gráfico via Xvfb/software GL. A CI instala FFmpeg v
 ## Validação
 
 Teste unitário compara sessão com Model direto, repetição determinística, rejeição de entrada inválida e reset. CI executa trace headless e gráfico, compara JSONL byte a byte, verifica 121 linhas, 60 quadros PNG e final PNG, codifica MP4 com FFmpeg e verifica quantidade de quadros via ffprobe. Não alegar execução até resultado real. As capturas independentes de cada elemento continuam em tests/capture_render_fixture.gd. Não executar busca/treinamento novo neste ciclo.
+
+## Importação dos comandos originais (QA)
+Com Python 3, converter o trace privado ALE 0.12.1 (pares [ação, quadros]) sem modificar a origem:
+
+```powershell
+python scripts/simulation/convert_ale_trace.py <input-trace.json> <novo-trace.json> --expected-frames 34733
+```
+
+O adaptador valida as 18 ações, preserva segmentos e duração, usa seed clássica 0xA814 por padrão e rejeita sobrescrita. A semente tem significado diferente no modelo provisório. Converter entradas não prova paridade ou alinhamento do primeiro quadro. O limite de 3600 capturas não cobre replay integral; desenvolver comparação em fluxo. Ver [contrato de replay](../specifications/classic-replay-parity.md).
