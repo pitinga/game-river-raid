@@ -25,3 +25,29 @@ Estilo Retrô: recursos próprios de baixa resolução/arestas nítidas e transf
 Criar cena de teste independente do jogo, com fixtures determinísticas por elemento, orientação e fase; reutilizar exatamente os renderizadores de produção, não duplicar desenho para teste. Renderizar em tamanho nativo de referência e em painel P02 (e dimensões de tela alternativas), capturar PNG e métricas JSON/relatório: dimensões, âncora, cor, contorno/máscara, pixels divergentes, clipping, proporção, fase e timing. Comparar imagens após alinhamento, correção de aspecto e exclusão de contexto não correspondente; cores/silhueta por estado, diferença pixel a pixel somente em grade equivalente e nos limites permitidos. Nenhum material original em Git público, artifacts/logs públicos; comparação restrita com catálogo M2-02. Teste de invariância: replay idêntico nos dois estilos e no renderer desligado produz mesmo estado lógico; trocar resolução não muda gameplay. Testes de imagem executados com ambiente gráfico/offscreen comprovado; headless dummy renderer não presumido capaz de gerar pixels. Cada componente tem contrato e aceite isolado antes da integração.
 
 Sequência: medir/calibrar de/para e inventariar medidas → extrair módulos sem alteração de mecânicas → criar bancada/fixtures → fechar matriz de diferenças por componente → M2-04 fidelidade retrô (avião primeiro, depois demais elementos) → M2-05 som e M2-06 dinâmica → M2-07 homologação. M4 implementa o estilo Melhorado, mantendo Retrô. FUEL indestrutível, HUD modificado, P02/M1 preservados. Nenhum novo replay de busca/treinamento. Tolerâncias e geometria definitiva pendentes de validação, nenhuma implementação iniciada.
+
+
+## M2-03A — primeira tabela dimensional medida (2026-12-13)
+
+Decodificação direta dos PNGs RGB8 do acervo consolidado, revisão privada 5d98664045195ff0d3cad849664398b882265a66. A caixa visível exclui as três cores de fundo de água/terra; para avião e partículas do jogador, máscara amarela RGB 232,232,74. Caixas half-open nos recortes. A transformação operacional P02 mantém campo lógico 160×160, campo apresentado 1440×960 e HUD 120: X=9, Y=6. Coordenadas lógicas e hitboxes permanecem invariáveis na refatoração. Dimensões calculadas são metas de referência sob essa geometria, não aceite final do aspecto original. A captura inteira 160×210 inclui margens; não assumir que o HUD original ocupa exatamente 50 linhas nem que os 144 pixels coloridos representam a totalidade dos clocks horizontais. Abertura e aspecto exatos ainda devem ser confrontados com a implementação original.
+
+| Referência (ID de recorte) | Caixa visível nativa | Pixels de primeiro plano | P02 campo 1440×960 (X9/Y6) | Observação |
+|---|---:|---:|---:|---|
+| player-respawn | 7×13 | 45 | 63×78 | reto, referência limpa |
+| player-left | 5×14 | 37 | 45×84 | máscara amarela contextual; confirmar fase |
+| player-right | 7×13 | 45 | 63×78 | máscara amarela contextual; confirmar orientação |
+| ship-reflected / ship-unreflected | 16×8 | 68 | 144×48 | ambas |
+| helicopter-0/1, reflected/unreflected | 8×10 | 40 | 72×60 | quatro amostras; fase não provada pela caixa |
+| enemy-jet-reflected/unreflected | 8×6 | 23 | 72×36 | ambas |
+| fuel | 7×24 | 132 | 63×144 | divergência do protótipo (7×18 visual/lógico); tratar na matriz, sem mudar colisão agora |
+| house-and-tree | 16×19 | 122 | 144×114 | conjunto, não casa isolada |
+| projectile-flight / projectile-later | 1×8 | 8 | 9×48 | ambos |
+| player-explosion / fuel-exhaustion-effect | 7×11 | 12 | 63×66 | fase observada, não atlas completo |
+| object-blast-stage | 16×12 | 28 | 144×72 | fase observada |
+| object-blast-late | 12×8 | 16 | 108×48 | fase observada |
+
+Referências estáticas: rio reto 72 clocks → 648 px; passagem de ponte 32 clocks → 288 px. Largura visual de água nos perfis não é automaticamente largura de colisão. Medidas de HUD, bordas, fases restantes e geometria absoluta do terreno ainda abertas. O protótipo já usa escalas 9×6; isso não implica que os desenhos provisórios correspondam às dimensões acima.
+
+## M2-03B — primeira implementação
+
+Checkpoint: `checkpoint/m2-02-before-rendering-20261213` em c67474e07a091770a92158a8c8b64d0b1caa28e0. RenderScale centraliza a transformação existente. Renderizadores por elemento e compositor preservam as primitivas, ordem e dimensões provisórias; model.gd não alterado. A bancada renderiza os mesmos módulos de produção em painel isolado, com fixtures determinísticas e captura PNG/métricas de produto. Não há renderizador de explosão real nem estilo Melhorado ainda; ambos dependem das etapas posteriores. Testes de escala e bancada são contratos da infraestrutura, não uma homologação de fidelidade. A comparação pixel a pixel com a versão pré-refatoração e referências originais permanece pendente.

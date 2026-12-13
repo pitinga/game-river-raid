@@ -2,9 +2,9 @@ extends Node2D
 const Model = preload("res://src/model.gd")
 # Original approved raster; only side regions are ever rendered.
 const P02_ART: Texture2D = preload("res://assets/controls/p02-reference.png")
-const FIELD := Rect2(120, 0, 720, 480) # Legacy artwork coordinates only; rendered at 2x into P02.
-const CANVAS := Vector2(1920, 1080)
-const COLORS := {"water":Color("#245d98"), "land":Color("#527842"), "shore":Color("#b3a75b"), "hud":Color("#142432"), "ink":Color("#f1e1b5")}
+const Scale = preload("res://src/rendering/render_scale.gd")
+const GameRenderer = preload("res://src/rendering/game_renderer.gd")
+const CANVAS := Scale.CANVAS
 var m: Model = Model.new()
 var fingers: Dictionary = {}
 var mouse_action: String = ""
@@ -35,7 +35,7 @@ func _notification(what: int) -> void:
 		clear_inputs()
 
 func game_rect() -> Rect2:
-	return Rect2(192 if swapped else 288, 0, 1440, 1080)
+	return Scale.game_rect(swapped)
 
 # Measured from the approved 1920x1080 P02 raster, not estimated by the reviewer.
 const DIRECTION_NEUTRAL := Vector2(147, 570)
@@ -161,83 +161,8 @@ func _draw() -> void:
 		if active(keys[i]):
 			draw_circle(ARROW_CENTERS[i] + direction_offset(), 18, Color(1, 1, 1, 0.13), true, -1.0, true)
 	# Preserve the entire legacy game/HUD artwork and its relative positions.
-	draw_set_transform(offset + Vector2(game_rect().position.x - 240.0, 0) * scale_factor, 0.0, Vector2.ONE * scale_factor * 2.0)
+	draw_set_transform(offset + (game_rect().position - Scale.LEGACY_ORIGIN * Scale.LEGACY_FACTOR) * scale_factor, 0.0, Vector2.ONE * scale_factor * Scale.LEGACY_FACTOR)
 	draw_game()
 
-func world(px: float, z: float) -> Vector2:
-	return FIELD.position + Vector2(px * FIELD.size.x / Model.W, m.screen_y(z) * FIELD.size.y / Model.VIEW_H)
-
-func label_at(text: String, p: Vector2, size: int, color: Color = Color.WHITE) -> void:
-	draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, color)
-
 func draw_game() -> void:
-	draw_rect(FIELD, COLORS.land)
-	var left := PackedVector2Array()
-	var right := PackedVector2Array()
-	for row in range(0, 161, 2):
-		var z: float = m.distance + Model.PLAYER_Y - row
-		var half: float = m.lane_width(z) * 0.5
-		left.append(Vector2(FIELD.position.x + (80.0-half)*4.5, float(row)*3.0))
-		right.append(Vector2(FIELD.position.x + (80.0+half)*4.5, float(row)*3.0))
-	var water := left.duplicate()
-	for i in range(right.size()-1, -1, -1):
-		water.append(right[i])
-	draw_colored_polygon(water, COLORS.water)
-	draw_polyline(left, COLORS.shore, 2.0, true)
-	draw_polyline(right, COLORS.shore, 2.0, true)
-	for row in range(0, 160, 2):
-		var z: float = m.distance + Model.PLAYER_Y - row
-		var iw: float = m.island_width(z)
-		if iw > 0.0:
-			draw_rect(Rect2(480.0-iw*2.25, float(row)*3.0, iw*4.5, 6.0), COLORS.land)
-	for key in m.blocks.keys():
-		var o: Dictionary = m.blocks[key]
-		var p := world(m.object_x(o), float(o.z))
-		if p.y < -16.0 or p.y > 496.0:
-			continue
-		var kind: String = o.kind
-		if kind == "bridge":
-			var y := p.y
-			draw_rect(Rect2(120,y-10,288,20),Color("#7d7765"))
-			draw_rect(Rect2(552,y-10,288,20),Color("#7d7765"))
-			if not m.destroyed.has(key):
-				draw_rect(Rect2(408,y-10,144,20),Color("#b8a88c"))
-				draw_line(Vector2(408,y-6),Vector2(552,y-6),Color("#554936"),2)
-				draw_line(Vector2(408,y+6),Vector2(552,y+6),Color("#554936"),2)
-			continue
-		if m.destroyed.has(key):
-			continue
-		match kind:
-			"boat":
-				draw_colored_polygon(PackedVector2Array([p+Vector2(-36,0),p+Vector2(-24,-12),p+Vector2(28,-12),p+Vector2(36,0),p+Vector2(28,12),p+Vector2(-24,12)]),Color("#bce0de"))
-				draw_rect(Rect2(p-Vector2(11,8),Vector2(22,16)),Color("#305b65"))
-			"heli":
-				draw_rect(Rect2(p-Vector2(16,10),Vector2(32,20)),Color("#d4b868"))
-				draw_line(p-Vector2(18,0),p+Vector2(18,0),Color("#e8e8d2"),3)
-				draw_line(p,p+Vector2(18,8),Color("#d4b868"),4)
-			"jet":
-				draw_colored_polygon(PackedVector2Array([p+Vector2(-18,0),p+Vector2(13,-12),p+Vector2(18,0),p+Vector2(13,12)]),Color("#ef8f65"))
-			"fuel":
-				draw_rect(Rect2(p-Vector2(15.75,27),Vector2(31.5,54)),Color("#b34b37"))
-				label_at("F",p+Vector2(-5,5),16)
-			"house":
-				draw_rect(Rect2(p-Vector2(20,10),Vector2(40,20)),Color("#b39b69"))
-				draw_colored_polygon(PackedVector2Array([p+Vector2(-23,-10),p+Vector2(0,-22),p+Vector2(23,-10)]),Color("#7b5044"))
-	var player := world(m.x,m.distance)
-	if m.immune <= 0.0 or m.tick % 8 < 4:
-		draw_colored_polygon(PackedVector2Array([player+Vector2(0,-19.5),player+Vector2(5,-4),player+Vector2(15.75,7),player+Vector2(15.75,13),player+Vector2(5,8),player+Vector2(3,19.5),player+Vector2(-3,19.5),player+Vector2(-5,8),player+Vector2(-15.75,13),player+Vector2(-15.75,7),player+Vector2(-5,-4)]),Color("#ffe15b"))
-	if m.shot_live:
-		var q := world(m.shot.x,m.shot.y)
-		if FIELD.has_point(q):
-			draw_line(q-Vector2(0,6),q+Vector2(0,6),Color.WHITE,2)
-	draw_rect(Rect2(120,480,720,60),COLORS.hud)
-	label_at("SCORE %06d"%m.score,Vector2(136,515),22,COLORS.ink)
-	label_at("LIVES %d"%m.lives,Vector2(338,515),22,COLORS.ink)
-	label_at("FUEL",Vector2(490,503),16,COLORS.ink)
-	draw_rect(Rect2(490,510,160,14),Color("#324651"))
-	draw_rect(Rect2(490,510,160*m.fuel/100.0,14),Color("#d95c42") if m.fuel<25.0 else Color("#cdd768"))
-	label_at("S%02d"%m.sector,Vector2(750,515),22,COLORS.ink)
-	if m.paused or m.ended:
-		draw_rect(Rect2(250,170,460,130),Color("#142432"))
-		label_at("GAME OVER" if m.ended else "PAUSE",Vector2(395,222),30)
-		label_at("ENTER / TAP FIRE" if m.ended else "Ⅱ",Vector2(365,267),22)
+	GameRenderer.draw(self, m, font)

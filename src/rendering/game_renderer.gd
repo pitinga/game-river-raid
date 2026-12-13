@@ -1,0 +1,40 @@
+extends RefCounted
+## Production composition: render only, never mutate the model.
+const Model = preload("res://src/model.gd")
+const Scale = preload("res://src/rendering/render_scale.gd")
+const Terrain = preload("res://src/rendering/terrain_renderer.gd")
+const Bridge = preload("res://src/rendering/bridge_renderer.gd")
+const Boat = preload("res://src/rendering/boat_renderer.gd")
+const Helicopter = preload("res://src/rendering/helicopter_renderer.gd")
+const EnemyJet = preload("res://src/rendering/enemy_jet_renderer.gd")
+const Fuel = preload("res://src/rendering/fuel_renderer.gd")
+const House = preload("res://src/rendering/house_renderer.gd")
+const Player = preload("res://src/rendering/player_renderer.gd")
+const Projectile = preload("res://src/rendering/projectile_renderer.gd")
+const Hud = preload("res://src/rendering/hud_renderer.gd")
+const Overlay = preload("res://src/rendering/overlay_renderer.gd")
+
+static func draw(canvas: CanvasItem, m: Model, font: Font) -> void:
+	Terrain.draw(canvas, m)
+	for key in m.blocks.keys():
+		var o: Dictionary = m.blocks[key]
+		var p := Scale.world(m, m.object_x(o), float(o.z))
+		if p.y < -16.0 or p.y > 496.0:
+			continue
+		var kind: String = o.kind
+		if kind == "bridge":
+			Bridge.draw(canvas, p, m.destroyed.has(key))
+			continue
+		if m.destroyed.has(key):
+			continue
+		match kind:
+			"boat": Boat.draw(canvas, p)
+			"heli": Helicopter.draw(canvas, p)
+			"jet": EnemyJet.draw(canvas, p)
+			"fuel": Fuel.draw(canvas, p, font)
+			"house": House.draw(canvas, p)
+	Player.draw(canvas, Scale.world(m, m.x, m.distance), m.immune <= 0.0 or m.tick % 8 < 4)
+	if m.shot_live:
+		Projectile.draw(canvas, Scale.world(m, m.shot.x, m.shot.y))
+	Hud.draw(canvas, m, font)
+	Overlay.draw(canvas, m, font)
