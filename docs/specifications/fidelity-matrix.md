@@ -69,3 +69,5 @@ Gate aprovado em 3176478: CI 49124919161 SUCCESS e [Copilot NO BLOCKING FINDINGS
 V01A: CI 49126375201 SUCCESS; medidas reais aprovadas tecnicamente, comparação de silhuetas revelou IoU63,6% (35/55 células), diferenças relevantes de forma. Fidelidade visual ainda pendente. Ver [resultado V01A](v01-player-straight.md) e regra de três capturas em AGENTS.md.
 
 V01A revisão 2: desenho próprio com asas mais altas/recortadas, fuselagem estreita e cauda escalonada. Diagnóstico geométrico previsto IoU91,49%, ainda não medido em novas capturas; CI e aceite visual pendentes. Não avançar V01B.
+
+V01A revisão 3: cauda com três pontas separadas, mantendo medidas e área. Novo teste de espaçamento; validação GL e aceite pendentes.

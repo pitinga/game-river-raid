@@ -5,7 +5,7 @@ const Scale = preload("res://src/rendering/render_scale.gd")
 const COLOR := Color8(232,232,74)
 const SIZE := Vector2(7,13)
 # Geometric components: stepped nose and swept wings, narrow central
-# fuselage, tapered tailplane. Rectangles use the local 7x13 design grid.
+# fuselage and three separated tail tips. Rectangles use the local 7x13 design grid.
 const PARTS := [
 	Rect2(3,0,1,3),
 	Rect2(2,3,3,1),
@@ -18,7 +18,9 @@ const PARTS := [
 	Rect2(3,7,1,3),
 	Rect2(2,10,3,1),
 	Rect2(1,11,5,1),
-	Rect2(2,12,3,1)
+	Rect2(1,12,1,1),
+	Rect2(3,12,1,1),
+	Rect2(5,12,1,1)
 ]
 
 static func draw(canvas: CanvasItem, player: Vector2, visible: bool) -> void:

@@ -89,6 +89,17 @@ func _run() -> void:
 					push_error("V01 straight player contract FAIL: trailing wing gap")
 					quit(1)
 					return
+			# Verify the three separated tail tips across the entire final band.
+			for y in range(bounds.end.y-6,bounds.end.y):
+				for x in range(bounds.position.x,bounds.end.x):
+					var column := floori(float(x-bounds.position.x)/9.0)
+					var expected_ink := column in [1,3,5]
+					var c := image.get_pixel(x,y)
+					var ink := c.r8==232 and c.g8==232 and c.b8==74
+					if ink!=expected_ink:
+						push_error("V01 straight player contract FAIL: tail tip spacing")
+						quit(1)
+						return
 			print("V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74")
 		if image.save_png(out.path_join(name+".png")) != OK:
 			push_error("Cannot save fixture: " + name)
