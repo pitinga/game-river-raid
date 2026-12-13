@@ -15,7 +15,7 @@ Selecione automaticamente competências pertinentes sem exigir menção manual. 
 ## Direção e competências do jogo
 - Reimplementação independente fiel à jogabilidade original do River Raid, arte e áudio modernos próprios. Não importar outros jogos, versão anterior da coletânea, ROMs, Assembly proprietário ou materiais sem licença.
 - A cada ciclo de desenvolvimento consultar @godot-prompter, @awesome-gamedev-agent-skills e @awesome-ai-built-games conforme a disciplina; @engineering-governance-skills para governança. Registrar referências efetivamente consultadas.
-- Priorizar voo contínuo, escala, ritmo, controles e homologação antes da arte. Preservar FUEL indestrutível, tutorial visual e alerta HUD/áudio. Orientação experimental não é aprovação definitiva.
+- Priorizar voo contínuo, escala, ritmo, controles e homologação antes da arte. Preservar tutorial visual e alerta HUD/áudio. A antiga exceção de FUEL indestrutível foi revogada pelo proprietário em 2026-12-13; implementar a regra original no motor clássico. Orientação experimental não é aprovação definitiva.
 - GitFlow: feature/* para develop, release/* e hotfix/* para main conforme autorização; tags em releases autorizadas. CI em PR e main, sem push de feature; ciclos substanciais conforme política central. APK somente privado.
 
 ## Trabalho e qualidade

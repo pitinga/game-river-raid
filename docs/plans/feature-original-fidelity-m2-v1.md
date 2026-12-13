@@ -14,7 +14,7 @@ tags: [M2, fidelity, Atari2600, reference, audio, gameplay]
 
 M1 aprovada com ressalvas. M2 estabelece a versão clássica fiel ao River Raid de 1982 para Atari 2600, publicado pela Activision. Não usar River Raid II, ports para outras plataformas, remakes, clones, fan games, versões modernizadas ou imagens geradas por IA como evidência do original. M3 continua destinada aos controles; M4 à apresentação audiovisual moderna. A fidelidade visual e sonora clássica agora é requisito da M2, não apenas arte provisória.
 
-Baseline de planejamento: 6c254b3eacf66002697f086c9f94f53ffb355350. Fontes históricas e estimativas já existem; ainda não há telemetria coletada em emulador. A decisão FUEL indestrutível continua válida até alteração explícita do proprietário; documentar divergências intencionais do original, sem presumir que todas as decisões anteriores foram revogadas.
+Baseline de planejamento: 6c254b3eacf66002697f086c9f94f53ffb355350. Fontes históricas e estimativas já existem; ainda não há telemetria coletada em emulador. A decisão histórica FUEL indestrutível foi explicitamente revogada em 2026-12-13. Restaurar a lógica original; documentar outras divergências intencionais vigentes.
 
 ## 1. Requirements & Constraints
 
@@ -96,7 +96,7 @@ Formato de acervo proposto: sessão identificada com manifest.json, checksums SH
 - RISK-002: pixel aspect, filtros CRT e latência distorcem comparações; conservar capture nativa e representação corrigida separadas.
 - RISK-003: captura sonora externa mistura ou altera nível/tempo; isolar áudio e manter PCM, documentar configuração.
 - RISK-004: reprodução literal de conteúdo protegido; reimplementação independente e validação de direitos antes de distribuição.
-- RISK-005: diferenças por decisões do proprietário (ex.: FUEL indestrutível); registrar e preservar até decisão explícita.
+- RISK-005: diferenças por decisões do proprietário (a exceção histórica FUEL indestrutível foi revogada em 2026-12-13); registrar e preservar até decisão explícita.
 - ASSUMPTION-001: baseline NTSC proposto por benchmark prévio, confirmação na coleta.
 - Rollback: commits atômicos após baseline M1, preservar testes e evidências de comparação, reverter componente regressivo.
 
@@ -121,4 +121,6 @@ Captura a 1x com disparo mantido desde antes do reset para superar o navio inici
 Acervo consolidado por solicitação do proprietário. Todas as 29 regiões de referência revisadas; nove perfis de terreno e 1.449 linhas conferidos; 72.208 frames em três replays fixos verificados. Estados não observados e referências parciais registrados no catálogo restrito. Escuta comparativa transferida para M2-05, preservando TEST-004 e aprovação sonora final. M2-03 liberada, sem início automático de implementação visual/sonora/dinâmica. Licença de distribuição não verificada; desativação do transporte temporário permanece pendência administrativa. Ver [especificação consolidada](../specifications/reference-curation.md).
 
 ## Decisão posterior — equivalência integral por replay
-O [contrato de replay clássico](../specifications/classic-replay-parity.md) é obrigatório e prevalece sobre tolerâncias de aproximação. Mesmas entradas e estado inicial, comparação por quadro e zero diferenças nos estados canônicos e pixels comparáveis. REQ-006/TEST-005 abrangem toda a lógica original, inclusive inimigos e sua movimentação. A exceção dinâmica antiga de FUEL não é compatível com este gate: referência original no teste estrito; nenhuma alteração de produção ou novo modo nesta revisão. M2-04 e M2-06 devem ser integradas quanto às dependências de dinâmica. Não iniciar M3/M4 sem homologação completa.
+O [contrato de replay clássico](../specifications/classic-replay-parity.md) é obrigatório e prevalece sobre tolerâncias de aproximação. Mesmas entradas e estado inicial, comparação por quadro e zero diferenças nos estados canônicos e pixels comparáveis. REQ-006/TEST-005 abrangem toda a lógica original, inclusive inimigos e sua movimentação. A exceção dinâmica antiga de FUEL foi revogada: restaurar o comportamento original no motor clássico, sem modo alternativo. M2-04 e M2-06 devem ser integradas quanto às dependências de dinâmica. Não iniciar M3/M4 sem homologação completa.
+
+Decisão do proprietário em 2026-12-13: revogada a exceção de FUEL indestrutível. Ela existia porque o disparo era contínuo; com botão de disparo independente, o combustível deve seguir integralmente a lógica original, inclusive destruição por tiro, +80 pontos, efeitos e temporização, e impossibilidade de abastecer em depósito destruído. Não criar modo alternativo. A implementação será incorporada à migração do motor clássico e validada por replay; o protótipo histórico ainda não foi alterado nesta revisão.

@@ -47,7 +47,7 @@ Capturar PCM/WAV sem normalização, preservando master lossless. O replay V5.4 
 - Consumo independente da velocidade; menor velocidade sobre o depósito prolonga abastecimento. A rotina e os dados já medidos refinam as taxas.
 - Colisão e esgotamento causam perda de avião; posição de retomada depende da destruição da ponte.
 - A dificuldade física da rota não é requisito de piloto automático do produto. Usar medições de movimento, geração de terreno, objetos, densidade e combustível para testes determinísticos de jogabilidade.
-- Preservar exceções já aprovadas: FUEL indestrutível no produto (original destrutível), HUD modificado, P02 e controles M1. Modos de dificuldade de míssil e dois jogadores são referências, não ampliação automática de escopo.
+- Preservar HUD modificado, P02 e controles M1. A exceção histórica de FUEL indestrutível foi revogada pelo proprietário em 2026-12-13; usar a lógica original. Modos de dificuldade de míssil e dois jogadores são referências, não ampliação automática de escopo.
 
 ## Acervo e aceite
 
@@ -79,4 +79,4 @@ A matriz de revisão individual e as medições detalhadas foram arquivadas em a
 - Limites: reservas 0–4 e combustível lógico 31–65535 observados. Reservas 5–9, pontuação máxima especial e modos alternativos são referências estáticas; atlas completo de dígitos/fases, expiração exata do projétil e geometria navegável não estão homologados. Não fabricar evidência nem iniciar novas buscas para preencher lacunas.
 - Catálogo detalhado, índices e hashes preservados no acervo restrito; nenhum asset original no produto. Licença de distribuição não verificada. Desativação do transporte temporário e reparo histórico do acervo permanecem pendências administrativas, sem alteração de credenciais nesta iteração.
 
-M2-03 deve confrontar o protótipo com essas referências, registrar medidas, critérios/tolerâncias, divergências e testes por dimensão, distinguindo observação, análise estática e hipótese. FUEL indestrutível, HUD modificado e controles P02/M1 permanecem decisões vigentes. Nenhuma implementação M2-04/05/06 foi iniciada por esta consolidação.
+M2-03 deve confrontar o protótipo com essas referências, registrar medidas, critérios/tolerâncias, divergências e testes por dimensão, distinguindo observação, análise estática e hipótese. HUD modificado e controles P02/M1 permanecem decisões vigentes; FUEL indestrutível era decisão histórica, revogada em 2026-12-13. Nenhuma implementação M2-04/05/06 foi iniciada por esta consolidação.
