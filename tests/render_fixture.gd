@@ -2,7 +2,7 @@ extends Node2D
 const Model = preload("res://src/model.gd")
 const Scale = preload("res://src/rendering/render_scale.gd")
 const Render = preload("res://src/rendering/game_renderer.gd")
-const CASES := ["player", "player_left", "player_right", "player_fragments", "player_absent", "boat", "helicopter", "enemy_jet", "fuel", "house", "bridge_intact", "bridge_open", "projectile", "terrain", "hud", "overlay_pause", "overlay_end", "composite", "composite_fragments", "composite_absent", "boat_reflected", "helicopter_reflected", "helicopter_phase1", "helicopter_phase1_reflected", "enemy_jet_reflected", "blast_early", "blast_late", "terrain_flash", "terrain_island", "hud_low", "hud_empty", "hud_full", "composite_empty", "composite_boat", "composite_boat_reflected", "composite_heli", "composite_heli_reflected", "composite_heli_phase1", "composite_heli_phase1_reflected", "composite_jet", "composite_fuel", "composite_house", "composite_bridge", "composite_bridge_open", "composite_projectile", "composite_blast_early", "composite_blast_late", "composite_flash", "composite_island", "composite_pause", "composite_end", "composite_hud_low", "composite_hud_empty", "composite_hud_full", "composite_bridge_context", "composite_bridge_context_open", "composite_bridge_context_flash", "hud_reference", "composite_hud_reference"]
+const CASES := ["player", "player_left", "player_right", "player_fragments", "player_absent", "boat", "helicopter", "enemy_jet", "fuel", "house", "bridge_intact", "bridge_open", "projectile", "terrain", "hud", "overlay_pause", "overlay_end", "composite", "composite_fragments", "composite_absent", "boat_reflected", "helicopter_reflected", "helicopter_phase1", "helicopter_phase1_reflected", "enemy_jet_reflected", "blast_early", "blast_late", "terrain_flash", "terrain_island", "hud_low", "hud_empty", "hud_full", "composite_empty", "composite_boat", "composite_boat_reflected", "composite_heli", "composite_heli_reflected", "composite_heli_phase1", "composite_heli_phase1_reflected", "composite_jet", "composite_fuel", "composite_house", "composite_bridge", "composite_bridge_open", "composite_projectile", "composite_blast_early", "composite_blast_late", "composite_flash", "composite_island", "composite_pause", "composite_end", "composite_hud_low", "composite_hud_empty", "composite_hud_full", "composite_bridge_context", "composite_bridge_context_open", "composite_bridge_context_flash", "hud_reference", "composite_hud_reference", "hud_reference_low", "hud_reference_mid", "hud_reference_full", "composite_hud_reference_low", "composite_hud_reference_mid", "composite_hud_reference_full"]
 var fixture_case: String = "player"
 var m: Model = Model.new()
 
@@ -18,8 +18,15 @@ func select_case(value: String) -> void:
 		m.lives = 0
 		m.score = 26170
 	m.paused = value in ["overlay_pause","composite_pause"]
-	if value in ["hud_reference","composite_hud_reference"]:
-		m.fuel=100.0*49055.0/65535.0
+	if value in ["hud_reference","composite_hud_reference","hud_reference_low","composite_hud_reference_low","hud_reference_mid","composite_hud_reference_mid","hud_reference_full","composite_hud_reference_full"]:
+		var raw_fuel := 49055
+		if value.ends_with("_low"):
+			raw_fuel=16287
+		elif value.ends_with("_mid"):
+			raw_fuel=32671
+		elif value.ends_with("_full"):
+			raw_fuel=65503
+		m.fuel=100.0*float(raw_fuel)/65535.0
 		m.score=770
 		m.lives=3
 	elif value in ["hud_low","composite_hud_low"]:
@@ -47,7 +54,7 @@ func select_case(value: String) -> void:
 			m.destroyed[31]=true
 		queue_redraw()
 		return
-	if value.begins_with("composite_") and value not in ["composite_fragments","composite_absent","composite_pause","composite_end","composite_island","composite_hud_low","composite_hud_empty","composite_hud_full","composite_hud_reference"]:
+	if value.begins_with("composite_") and value not in ["composite_fragments","composite_absent","composite_pause","composite_end","composite_island","composite_hud_low","composite_hud_empty","composite_hud_full","composite_hud_reference","composite_hud_reference_low","composite_hud_reference_mid","composite_hud_reference_full"]:
 		m.blocks.clear()
 		m.destroyed.clear()
 		var kind := ""
@@ -104,7 +111,7 @@ func _draw() -> void:
 		"blast_late": Render.Blast.draw(self,p,true)
 		"terrain_flash": Render.Terrain.draw(self,m,Render.View.PLAYER_SCREEN_Y,true)
 		"terrain_island": Render.Terrain.draw(self,m)
-		"hud_low","hud_empty","hud_full","hud_reference": Render.Hud.draw(self,m.score,m.lives,m.fuel,m.sector,font)
+		"hud_low","hud_empty","hud_full","hud_reference","hud_reference_low","hud_reference_mid","hud_reference_full": Render.Hud.draw(self,m.score,m.lives,m.fuel,m.sector,font)
 		"composite_blast_early","composite_blast_late": Render.draw(self,m,font,Render.View.PLAYER_SCREEN_Y,Render.Loss.Phase.FLIGHT,false,1 if fixture_case=="composite_blast_late" else 0)
 		"composite_flash","composite_bridge_context_flash": Render.draw(self,m,font,Render.View.PLAYER_SCREEN_Y,Render.Loss.Phase.FLIGHT,true)
 		_: Render.draw(self,m,font)

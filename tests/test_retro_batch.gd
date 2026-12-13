@@ -51,7 +51,7 @@ func _initialize() -> void:
 	var empty_hud := load_image(folder,"hud_empty")
 	check(hud.get_pixel(5,970).is_equal_approx(Color("#8e8e8e")),"HUD gray")
 	check(hud.get_data()!=low.get_data() and low.get_data()!=empty_hud.get_data(),"HUD varies")
-	for name in ["hud_full","hud_low","hud_empty","hud_reference"]:
+	for name in ["hud_full","hud_low","hud_empty","hud_reference","hud_reference_low","hud_reference_mid","hud_reference_full"]:
 		var a := load_image(folder,name)
 		var b := load_image(folder,"composite_"+name)
 		check(a.get_region(Rect2i(0,960,1440,120)).get_data()==b.get_region(Rect2i(0,960,1440,120)).get_data(),"HUD composed "+name)
@@ -95,6 +95,26 @@ func _initialize() -> void:
 			if (x<gauge.position.x+9 or x>=gauge.end.x-9 or y<gauge.position.y+6 or y>=gauge.end.y-6) and c!=Color.BLACK:
 				gauge_errors+=1
 	check(gauge_errors==0 and yellow_count==1080,"native gauge frame and matched fuel needle")
+	# Compare every gauge raster pixel at the three other measured needle positions.
+	# The high reference has no needle/marking overlap, so it exposes the entire fixed black mask.
+	for spec in [["hud_reference_low",10,20],["hud_reference_mid",18,16],["hud_reference_full",34,19]]:
+		var sample := load_image(folder,str(spec[0]))
+		var needle_start := 544+int(spec[1])*9
+		var count := 0
+		var differences := 0
+		for y in range(gauge.position.y,gauge.end.y):
+			for x in range(gauge.position.x,gauge.end.x):
+				var expected := Color("#8e8e8e")
+				if matched_hud.get_pixel(x,y)==Color.BLACK:
+					expected=Color.BLACK
+				elif x>=needle_start and x<needle_start+18 and y>=999 and y<1059:
+					expected=Color("#fcfc54")
+				var actual := sample.get_pixel(x,y)
+				if actual!=expected:
+					differences+=1
+				if actual==Color("#fcfc54"):
+					count+=1
+		check(differences==0 and count==int(spec[2])*54,"gauge marking priority "+str(spec[0]))
 	var pause := load_image(folder,"composite_pause")
 	var terminal := load_image(folder,"composite_end")
 	# Actual GL raster: field is 1440x960; black panel is 600x160.

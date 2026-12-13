@@ -157,10 +157,10 @@ jobs:
           set -euo pipefail
           command -v xvfb-run
           LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/g01-fixtures.log
-          grep -Fx 'M2 render fixtures: 59' /tmp/g01-fixtures.log
+          grep -Fx 'M2 render fixtures: 65' /tmp/g01-fixtures.log
           grep -Fx 'V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74' /tmp/g01-fixtures.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-fixtures.log; then exit 1; fi
-          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 59
+          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 65
           test -s "$RUNNER_TEMP/render-fixtures/report.json"
           grep -Fx 'V01B banked fixture PASS: player_left 45x84, 1998 pixels' /tmp/g01-fixtures.log
           grep -Fx 'V01B banked fixture PASS: player_right 45x84, 1998 pixels' /tmp/g01-fixtures.log

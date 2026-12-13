@@ -58,6 +58,9 @@ static func gauge_fraction(canvas: CanvasItem) -> void:
 	gauge_part(canvas,21,12,3,1)
 
 static func draw_gauge(canvas: CanvasItem, fuel: float) -> void:
+	# The stationary black markings occlude the moving yellow needle.
+	var needle_x := 3+mini(31,floori(clampf(fuel,0.0,100.0)*32.0/100.0))
+	gauge_part(canvas,needle_x,4,2,10,Color("#fcfc54"))
 	gauge_part(canvas,0,0,39,1)
 	gauge_part(canvas,0,14,39,1)
 	gauge_part(canvas,0,1,1,13)
@@ -68,8 +71,6 @@ static func draw_gauge(canvas: CanvasItem, fuel: float) -> void:
 	gauge_letter(canvas,3,true)
 	gauge_letter(canvas,31,false)
 	gauge_fraction(canvas)
-	var needle_x := 3+mini(31,floori(clampf(fuel,0.0,100.0)*32.0/100.0))
-	gauge_part(canvas,needle_x,4,2,10,Color("#fcfc54"))
 
 static func draw(canvas: CanvasItem, score: int, lives: int, fuel: float, _sector: int, _font: Font) -> void:
 	canvas.draw_rect(HUD,Palette.COLORS.hud)
