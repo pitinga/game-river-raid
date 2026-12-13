@@ -7,7 +7,8 @@ permissions:
   contents: read
 jobs:
   acquire:
-    if: ${{ github.event.head_commit.message == 'chore: stage verified Godot auxiliary transport' && github.run_attempt == 1 }}
+    if: >-
+      ${{ github.event.head_commit.message == 'Godot auxiliary transport - YAML correction' && github.run_attempt == 1 }}
     runs-on: ubuntu-latest
     timeout-minutes: 8
     permissions:
@@ -24,7 +25,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           ref: ${{ github.sha }}
-          fetch-depth: 2
+          fetch-depth: 3
           lfs: false
       - name: Download official immutable tool and verify both checksums
         run: |
@@ -37,7 +38,7 @@ jobs:
           printf '%s  %s\n' "$EXPECTED_SHA512" "$package" | sha512sum --check
           git lfs version
           test ! -e "$TOOL_PATH"
-          test "$(git rev-parse HEAD^)" = "$SOURCE_SHA"
+          git merge-base --is-ancestor "$SOURCE_SHA" HEAD
       - name: Prepare bounded local runtime and pinned product source transport
         run: |
           set -euo pipefail

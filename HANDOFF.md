@@ -1,5 +1,8 @@
 # Handoff
 
+## M2 — auxiliary workflow syntax correction
+Initial transport 49177165311 failed before any job (zero jobs, workflow condition with unquoted colon). Corrected YAML folded scalar and one-shot commit message; source remains pinned to 4f2b53a. No acquisition or LFS bytes verified yet. Normal PR CI 49177169609 also queued by PR-wide path matching despite tooling-only change; no cancellation capability in current connector. Do not claim single run or local runtime until actual verification. No manual rerun.
+
 ## M2 — Godot auxiliary tool transport
 Owner requested reuse of successful PowerShell auxiliary/LFS route for local iteration. Verified Godot 4.7.2 stable standard Linux x64 official release asset metadata: 77860424 bytes, SHA256 cadd3204e728a35d3f13adb7fd0d7902636b79f6b95c40c265eb73b6c35329e4, SHA512 matches existing scripts/verify-godot.sh. Local x86_64 sandbox lacks Godot and GitHub DNS; no version upgrade. Added tools/auxiliary manifest, exact-path LFS attributes/checksums and a bounded one-shot public transport workflow on existing branch; official acquisition, split artifact and pinned public source 4f2b53a064d147fcc541ae2d635dd1c323e887b6, then verified LFS pointer/fsck and non-force push. No restricted inputs/ROMs in transport; no test CI, new branch, paid upgrade, secret or merge. Scoped contents-write only for acquisition publication, remove workflow after results. Acquisition/local execution NOT VERIFIED at commit. Next inspect run, verify artifact size/hash, materialize exact original archive, reconstruct, safely extract and execute version/headless smoke; update handoff with actual evidence. Private replay gate remains separate.
  
