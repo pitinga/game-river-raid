@@ -37,3 +37,5 @@ Classic flight: `godot --headless --path . --script res://tests/test_classic_pla
 Classic combat/fuel: `godot --headless --path . --script res://tests/test_classic_combat_fuel.gd`; exhaustive 65,536 fuel inputs with and without refuel, missile boundaries/latched hits, scoring/bonus/overflow. Does not validate physical collision detection.
 
 Classic collision: `godot --headless --path . --script res://tests/test_classic_collision.gd`; synthetic exact occupancy, edge pixels, five contact truth table, latch overwrite/reset and contact priority. Does not validate original mask or scanline registration.
+
+Classic lifecycle: `godot --headless --path . --script res://tests/test_classic_lifecycle.gd`; 79-tick preparation, 96-tick loss, held input and indefinite waiting, one reserve debit, terminal stability. These are source/telemetry-derived synthetic cases, not integrated replay evidence.
