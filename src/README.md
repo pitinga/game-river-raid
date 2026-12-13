@@ -25,3 +25,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_lifecycle.gd`: single-player preparation/wait/active/explosion/terminal state transition; reset, debit and start signals only, no ownership of reserve count, checkpoints, audio or renderer. Not integrated.
 
 - `domain/classic_occupancy_projection.gd`: complete logical masks and explicit row/window contract; geometry remains domain-owned. `domain/classic_frame_engine.gd`: candidate phase composition, requiring an occupancy provider and explicit initial seed/counter. No reference trace or renderer import. Not connected to the historical model; real calibrated provider required.
+
+- `Snapshot.terrain_mask()` exposes the detached, full-width candidate terrain occupancy using the shared terrain row address (offset/slot/sample); no RGB or renderer dependency. Native profile diagnostic supports the candidate but does not certify sprite/latch-window registration or full parity.

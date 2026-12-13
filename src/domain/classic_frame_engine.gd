@@ -16,7 +16,7 @@ const Rules = preload("res://src/domain/classic_collision_rules.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 
 class Slot:
-	var previous_pattern: int = 8
+	var previous_pattern: int = 12
 	var pattern: int = 12
 	var island: bool
 	var light_land: bool = true
@@ -64,6 +64,14 @@ class Snapshot:
 	var missile_y: int
 	var faulted: bool
 
+	## Shared terrain occupancy candidate. Road colors and enemy sprite
+	## occupancy are separate; this mask is not inferred from captured RGB.
+	func terrain_mask() -> PackedByteArray:
+		var parts: Array[Vector3i] = []
+		for slot in slots:
+			parts.append(Vector3i(slot.previous_pattern,slot.pattern,int(slot.island)))
+		return Raster.terrain_mask(parts,offset)
+
 var _stream := Stream.new()
 var _slots: Array[Slot] = []
 var _life := Life.initial()
@@ -96,16 +104,16 @@ func _init(projection: Callable, motion_seed: int, counter: int,
 	_frame_counter=counter
 	_reserves=reserves
 	_guided=guided
-	_reset_world(_stream.checkpoint(),false)
+	_reset_world(_stream.checkpoint())
 
-func _reset_world(checkpoint: Stream.Checkpoint, restart: bool) -> void:
+func _reset_world(checkpoint: Stream.Checkpoint) -> void:
 	_stream.restart_at(checkpoint)
 	_rng=checkpoint.seed
 	_slots.clear()
 	for i in range(6):
 		var slot := Slot.new()
 		slot.light_land=checkpoint.level%2==1
-		slot.road=restart and i==5
+		slot.road=i==5
 		_slots.append(slot)
 	_player=Flight.State.new()
 	_player.speed=254
@@ -234,7 +242,7 @@ func step(steer: int, throttle: int, fire: bool) -> bool:
 	_life=transition.state
 	_frame+=1
 	if transition.reset_world:
-		_reset_world(_restart_checkpoint,true)
+		_reset_world(_restart_checkpoint)
 	if transition.debit_reserve:
 		_reserves-=1
 	if not transition.run_active:

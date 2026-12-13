@@ -44,7 +44,34 @@ func _initialize() -> void:
 	check(Raster.contacts(frame)==null,"incomplete row coverage rejected")
 	frame.windows[0].end_row=160
 	check(Raster.contacts(frame)!=null,"complete coverage accepted")
+	# Independent descending-line oracle: all offsets, all logical rows.
+	for offset in range(32):
+		var slot: int = 5
+		var line: int = offset-1
+		if line<0:
+			slot-=1
+			line=31
+		for y in range(160):
+			@warning_ignore("integer_division")
+			var sample: int = line/2
+			check(Raster.terrain_address(offset,y)==Vector2i(slot,sample),"terrain row address")
+			line-=1
+			if line<0:
+				slot-=1
+				line=31
+	var parts: Array[Vector3i] = [Vector3i(0,0,0),Vector3i(0,0,0),Vector3i(0,0,0),
+		Vector3i(0,0,0),Vector3i(2,2,1),Vector3i(12,12,0)]
+	var field := Raster.terrain_mask(parts,1)
+	check(field.size()==25600 and field[63]==1 and field[64]==0 and field[95]==0 and field[96]==1,"newest narrow row")
+	check(field[160+16]==0 and field[160+79]==1 and field[160+88]==0,"next island row")
+	check(field[159*160+16]==0,"oldest visible water")
 	var engine := ClassicEngine.new(project,1,127,1,true)
+	var initial := engine.snapshot()
+	check(initial.slots[5].road and not initial.slots[4].road,"initial road in newest slot")
+	var initial_terrain := initial.terrain_mask()
+	check(initial_terrain.size()==25600,"initial terrain extent")
+	for y in range(160):
+		check(initial_terrain[y*160+63]==1 and initial_terrain[y*160+64]==0 and initial_terrain[y*160+95]==0 and initial_terrain[y*160+96]==1,"initial constant width")
 	for i in range(79):
 		check(engine.step(0,0,true),"preparation tick")
 	var ready := engine.snapshot()
@@ -66,6 +93,7 @@ func _initialize() -> void:
 		check(engine.step(0,0,true),"death tick")
 	var restarted := engine.snapshot()
 	check(restarted.mode==127 and restarted.offset==0 and restarted.score==80 and restarted.fuel==65535,"reset checkpoint preserves score")
+	check(restarted.slots[5].road and restarted.terrain_mask()==initial_terrain,"restart shares initial terrain geometry")
 	for i in range(79):
 		check(engine.step(0,0,true),"restart preparation")
 	check(engine.snapshot().mode==48 and engine.snapshot().reserves==0,"debit once at ready")

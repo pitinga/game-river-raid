@@ -41,3 +41,5 @@ Classic collision: `godot --headless --path . --script res://tests/test_classic_
 Classic lifecycle: `godot --headless --path . --script res://tests/test_classic_lifecycle.gd`; 79-tick preparation, 96-tick loss, held input and indefinite waiting, one reserve debit, terminal stability. These are source/telemetry-derived synthetic cases, not integrated replay evidence.
 
 Classic composition: `godot --headless --path . --script res://tests/test_classic_frame_engine.gd`; synthetic occupancy projection, full window coverage, lifecycle and scoring/priority/reset composition. Does not establish actual original raster registration or replay parity.
+
+Classic frame composition also checks all 5,120 terrain row addresses against a descending-line oracle, initial constant banks, island occupancy and identical restart geometry. Native profile comparison is a separate private partial diagnostic.

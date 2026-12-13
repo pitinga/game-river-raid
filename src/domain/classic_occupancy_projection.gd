@@ -34,7 +34,35 @@ static func window(first: int, end: int, object_slot: int, terrain_slot: int) ->
 	result.terrain_slot = terrain_slot
 	return result
 
-## Explicit pattern sample, never an assumed screen-coordinate conversion.
+## Candidate terrain registration: native row 3 corresponds to logical y=0.
+## The uppermost slot has offset rows, then older slots follow in descending
+## order. Each pattern sample covers two scanlines. Object/latch boundaries
+## are distinct and are NOT inferred from this terrain-only mapping.
+static func terrain_address(offset: int, y: int) -> Vector2i:
+	assert(offset>=0 and offset<32 and y>=0 and y<HEIGHT)
+	var z: int = offset-1-y
+	var line: int = posmod(z,32)
+	@warning_ignore("integer_division")
+	var slot: int = 5+(z-line)/32
+	@warning_ignore("integer_division")
+	var sample: int = line/2
+	assert(slot>=0 and slot<6)
+	return Vector2i(slot,sample)
+
+## parts are indexed oldest to newest; x/y are previous/current pattern,
+## z is the island flag (0/1). Logical occupancy includes all 160 columns.
+static func terrain_mask(parts: Array[Vector3i], offset: int) -> PackedByteArray:
+	assert(parts.size()==6 and offset>=0 and offset<32)
+	for p in parts:
+		assert(p.x>=0 and p.x<=Geometry.MAX_PATTERN and p.y>=0 and p.y<=Geometry.MAX_PATTERN and p.z in [0,1])
+	var result := PackedByteArray()
+	for y in range(HEIGHT):
+		var addr := terrain_address(offset,y)
+		var p := parts[addr.x]
+		result.append_array(terrain_row(p.x,p.y,addr.y,p.z==1))
+	return result
+
+## Explicit pattern sample, independent of screen-coordinate conversion.
 static func terrain_row(previous: int, current: int, sample: int, island: bool) -> PackedByteArray:
 	var result := PackedByteArray()
 	result.resize(WIDTH)
