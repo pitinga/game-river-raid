@@ -20,3 +20,7 @@ CI candidata pendente. Nenhuma aprovação de posição padrão 148.5: permanece
 ## Copilot follow-up — 2026-12-13
 
 Independent review comment 7674378910 found center-only culling, missing trigger coverage, and incomplete graphical projection tests. Verified against 37c9d30d275c24a1d0aa16d57d3242b512220a9d. Candidate removes center heuristic and moves visual-bound intersection into each renderer; projectile uses its own stroke extents. No physical changes or complete raster clipping claim. PR events for relevant paths and stacked base replace workflow-file-only feature pushes; intentional deviation from recommendation for automatic standalone feature pushes to preserve GitFlow/CI budget. Real GL tests compare 56 edge cases, 7 translated masks, 2 terrain rows, run RED against immutable pre-fix and GREEN on candidate; preserve 2226-state and 18-image matched-anchor gate. Test-only fixtures, no new original media. Re-review required after CI; no M2-04 yet.
+
+## Encerramento do gate — 2026-12-13
+
+[Revisão final independente do Copilot](https://github.com/pitinga/game-river-raid/pull/2#issuecomment-7674732909) confirmou NO BLOCKING FINDINGS em 3176478, com os três achados resolvidos. CI 49124919161 e 49125760025 SUCCESS. A região interna da letra F (44×60) é exceção de teste, não equivalência integral de máscara: 48 pixels divergentes, zero fora da região, bordas iguais. Clipping integral e comparação original permanecem M2-04/05. M2-03 encerrada; V01 liberado, sem homologação visual presumida.
