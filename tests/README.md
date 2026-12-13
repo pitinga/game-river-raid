@@ -35,3 +35,5 @@ Classic movement: `godot --headless --path . --script res://tests/test_classic_e
 Classic flight: `godot --headless --path . --script res://tests/test_classic_player_flight.gd`; 256 speeds, steering transitions and 65,536 scroll accumulator cases. Original active-frame formula comparison is separately recorded; CI does not prove entire replay parity.
 
 Classic combat/fuel: `godot --headless --path . --script res://tests/test_classic_combat_fuel.gd`; exhaustive 65,536 fuel inputs with and without refuel, missile boundaries/latched hits, scoring/bonus/overflow. Does not validate physical collision detection.
+
+Classic collision: `godot --headless --path . --script res://tests/test_classic_collision.gd`; synthetic exact occupancy, edge pixels, five contact truth table, latch overwrite/reset and contact priority. Does not validate original mask or scanline registration.

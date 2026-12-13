@@ -19,3 +19,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_player_flight.gd` and `domain/classic_scroll.gd`: pure active digital flight state transition and independent fixed-point vertical accumulator. No mode/collision scheduling or provisional model integration.
 
 - `domain/classic_fuel.gd`, `domain/classic_missile.gd`, `domain/classic_score.gd`: pure active-tick transitions; external collision/contact latches, death scheduling and sound are not implemented here. No integration.
+
+- `domain/classic_collision_latches.gd` and `domain/classic_collision_rules.gd`: pure logical scanline contacts and contact priority/shape interpretation; inputs must be calibrated by a separate kernel-independent domain projection. No render/texture dependencies. Not integrated.
