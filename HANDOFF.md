@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-04 — R2 individual review: V11 rejected
+Owner explicitly rejected V11 terrain R2 and requested next component. Keep open: original and Godot scenarios not synchronized; visible island/bank geometry and color transition differences. Rejection reason not further specified. V09 remains rejected, V06 approved, V05 existing reflected evidence accepted. Next V12 HUD, then V13 terminal and pause. No source changes, merge or release.
+
 ## M2-04 — R2 individual review: V09 rejected
 Owner explicitly rejected V09 bridge R2 after viewing original and integrated Godot intact/open captures. Reason not specified; observed visible mismatch includes road/river bank alignment. Keep V09 open for correction; do not infer owner acceptance of any subcomponent. V06 remains approved. Continue individual review of V11, V12, V13 terminal and pause before next grouped correction. No gameplay/source changes, merge or release.
 
