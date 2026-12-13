@@ -12,11 +12,15 @@ class Tick:
 	var refilled: bool
 	var full: bool
 
+static func refill(current: int) -> int:
+	assert(current >= 0 and current <= CAPACITY)
+	return mini(CAPACITY,current + REFILL)
+
 static func step(current: int, refuel_contact: bool) -> Tick:
 	assert(current >= 0 and current <= CAPACITY)
 	var result := Tick.new()
 	result.refilled = refuel_contact
-	var available: int = mini(CAPACITY,current + REFILL) if refuel_contact else current
+	var available: int = refill(current) if refuel_contact else current
 	result.full = refuel_contact and available == CAPACITY
 	result.exhausted = available < CONSUMPTION
 	result.remaining = available if result.exhausted else available - CONSUMPTION

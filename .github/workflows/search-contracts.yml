@@ -1,7 +1,8 @@
 name: River Raid · synthetic search contracts
 on:
+  workflow_call:
   pull_request:
-    branches: [develop, main, feature/classic-prototype-migration]
+    branches: [develop, main]
     paths:
       - 'scripts/river_raid_search_policy.py'
       - 'tests/test_search_policy.py'

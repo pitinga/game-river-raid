@@ -23,3 +23,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_collision_latches.gd` and `domain/classic_collision_rules.gd`: pure logical scanline contacts and contact priority/shape interpretation; inputs must be calibrated by a separate kernel-independent domain projection. No render/texture dependencies. Not integrated.
 
 - `domain/classic_lifecycle.gd`: single-player preparation/wait/active/explosion/terminal state transition; reset, debit and start signals only, no ownership of reserve count, checkpoints, audio or renderer. Not integrated.
+
+- `domain/classic_occupancy_projection.gd`: complete logical masks and explicit row/window contract; geometry remains domain-owned. `domain/classic_frame_engine.gd`: candidate phase composition, requiring an occupancy provider and explicit initial seed/counter. No reference trace or renderer import. Not connected to the historical model; real calibrated provider required.

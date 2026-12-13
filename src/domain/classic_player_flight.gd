@@ -45,7 +45,7 @@ static func step(current: State, steer: int, throttle: int) -> State:
 	var saturated: bool = current.acceleration == MAX_ACCELERATION
 	result.acceleration = mini(current.acceleration + ACCELERATION_STEP,MAX_ACCELERATION)
 	if steer < 0:
-		var difference: int = 8 if saturated else current.fraction - result.acceleration
+		var difference: int = 0 if saturated else current.fraction - result.acceleration
 		if saturated or difference < 0:
 			result.x = (current.x - 1) & 255
 			# Preserve byte arithmetic at the underflow-to-zero boundary.

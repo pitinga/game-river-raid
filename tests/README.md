@@ -39,3 +39,5 @@ Classic combat/fuel: `godot --headless --path . --script res://tests/test_classi
 Classic collision: `godot --headless --path . --script res://tests/test_classic_collision.gd`; synthetic exact occupancy, edge pixels, five contact truth table, latch overwrite/reset and contact priority. Does not validate original mask or scanline registration.
 
 Classic lifecycle: `godot --headless --path . --script res://tests/test_classic_lifecycle.gd`; 79-tick preparation, 96-tick loss, held input and indefinite waiting, one reserve debit, terminal stability. These are source/telemetry-derived synthetic cases, not integrated replay evidence.
+
+Classic composition: `godot --headless --path . --script res://tests/test_classic_frame_engine.gd`; synthetic occupancy projection, full window coverage, lifecycle and scoring/priority/reset composition. Does not establish actual original raster registration or replay parity.
