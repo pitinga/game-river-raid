@@ -11,3 +11,5 @@ Visual culling: each element renderer owns conservative bounds in legacy coordin
 V01A straight player: independent geometric bands in logical units, shared Scale.LEGACY_PER_UNIT, no model imports; see docs/specifications/v01-player-straight.md. Other renderers remain provisional.
 
 V01B: Player renderer accepts explicit signed bank visual value (default 0); compositor supplies sign of world vx without modifying it. Shared geometry, mirrored bank art, fixed nose and unchanged model/hitbox. Timing fidelity pending M2-06.
+
+V02A player_loss_renderer owns static fragment geometry and explicit visual phase enum; composition selects phase, defaults to unchanged flight. No timer or event detection in renderer. Preview-only until life-cycle timing is resolved in M2-06. No hidden live player.

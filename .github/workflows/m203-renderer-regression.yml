@@ -150,13 +150,30 @@ jobs:
           set -euo pipefail
           command -v xvfb-run
           LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/g01-fixtures.log
-          grep -Fx 'M2 render fixtures: 16' /tmp/g01-fixtures.log
+          grep -Fx 'M2 render fixtures: 20' /tmp/g01-fixtures.log
           grep -Fx 'V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74' /tmp/g01-fixtures.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-fixtures.log; then exit 1; fi
-          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 16
+          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 20
           test -s "$RUNNER_TEMP/render-fixtures/report.json"
           grep -Fx 'V01B banked fixture PASS: player_left 45x84, 1998 pixels' /tmp/g01-fixtures.log
           grep -Fx 'V01B banked fixture PASS: player_right 45x84, 1998 pixels' /tmp/g01-fixtures.log
+          grep -Fx 'V02 fragments fixture PASS: 63x66, 648 pixels' /tmp/g01-fixtures.log
+          grep -Fx 'V02 absent fixture PASS: zero pixels' /tmp/g01-fixtures.log
+      - name: Verify V02 phase composition and negative control
+        run: |
+          set -euo pipefail
+          set +e
+          timeout 90s godot --headless --path . --script res://tests/test_player_loss_preview.gd -- "$RUNNER_TEMP/render-fixtures" negative-control > /tmp/v02-negative.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/v02-negative.log
+          test "$rc" -eq 1
+          grep -Fx 'V02 FAIL: integrated fragments mask' /tmp/v02-negative.log
+          grep -Fx 'V02 phase preview: 3 poses, 1 failures' /tmp/v02-negative.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v02-negative.log; then exit 1; fi
+          timeout 90s godot --headless --path . --script res://tests/test_player_loss_preview.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/v02-preview.log
+          grep -Fx 'V02 phase preview: 3 poses, 0 failures' /tmp/v02-preview.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v02-preview.log; then exit 1; fi
       - name: Verify steering poses before and after V01B
         run: |
           set -euo pipefail

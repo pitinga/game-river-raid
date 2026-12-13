@@ -53,3 +53,5 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 **M2-04 / V01A:** avião reto, [contrato de arte independente e validação](docs/specifications/v01-player-straight.md). Implementação candidata, CI e avaliação visual pendentes; inclinação V01B depois.
 
 **M2-04 / V01B:** V01A R3 tecnicamente validada, proprietário autorizou prosseguimento. Inclinação esquerda/direita candidata, [contrato](docs/specifications/v01-player-bank.md); CI, capturas reais e avaliação visual pendentes.
+
+**M2-04 / V01:** concluído e aprovado pelo proprietário (CI 49131098683). **V02A:** [efeito visual de fragmentação e ausência](docs/specifications/v02-player-loss.md), candidato de renderização isolada/composta; CI e aceite pendentes. V02B integração com ciclo de perda de vida e timing depende de M2-06, sem alteração de jogabilidade nesta etapa.

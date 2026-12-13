@@ -53,11 +53,11 @@ func _run() -> void:
 					bounds = bounds.merge(rect) if found else rect
 					found = true
 					count += 1
-					if name in ["player","player_left","player_right"]:
+					if name in ["player","player_left","player_right","player_fragments"]:
 						var color := image.get_pixel(x,y)
 						if color.r8 != 232 or color.g8 != 232 or color.b8 != 74:
 							wrong_player_color += 1
-		if not found or (name != "composite" and count == image.get_width()*image.get_height()):
+		if (not found and name != "player_absent") or (not name.begins_with("composite") and count == image.get_width()*image.get_height()):
 			push_error("Fixture missing foreground or background: " + name)
 			quit(1)
 			return
@@ -108,6 +108,19 @@ func _run() -> void:
 				quit(1)
 				return
 			print("V01B banked fixture PASS: %s 45x84, 1998 pixels" % name)
+		if name == "player_fragments":
+			var center_x := float(bounds.position.x)+float(bounds.size.x)*0.5
+			if bounds.size != Vector2i(63,66) or absf(center_x-720.0)>0.5 or bounds.position.y!=453 or count!=648 or wrong_player_color!=0:
+				push_error("V02 fragments fixture FAIL: bounds=%s pixels=%d wrong_color=%d" % [str(bounds),count,wrong_player_color])
+				quit(1)
+				return
+			print("V02 fragments fixture PASS: 63x66, 648 pixels")
+		if name == "player_absent":
+			if found or count!=0:
+				push_error("V02 absent fixture FAIL: visible pixels")
+				quit(1)
+				return
+			print("V02 absent fixture PASS: zero pixels")
 		if image.save_png(out.path_join(name+".png")) != OK:
 			push_error("Cannot save fixture: " + name)
 			quit(1)

@@ -75,3 +75,5 @@ V01A revisão 3: cauda com três pontas separadas, mantendo medidas e área. Nov
 V01A R3: CI 49129816494 SUCCESS; fixture e captura integrada verificadas, ambas máscara alinhada idêntica à amostra reta (2430 pixels de interseção/união, XOR0), cor e dimensão exatas. Aprovação do formato de comparação com fundo comum registrada em AGENTS; aceite visual do componente ainda pendente. Escopo: uma pose reta, não fidelidade global.
 
 V01B: recorte player-right frame30880 reclassificado como reto. Referência direita válida frame5500, 5×14/37 células, espelho da esquerda; [contrato V01B](v01-player-bank.md). Candidato procedural com sinal de vx, sem física; CI/capturas e aceite pendentes. V01A R3 permanece validada e proprietário autorizou prosseguir.
+
+V01B CI 49131098683 SUCCESS, capturas comparadas e proprietário aprovou ('Ok. Prosseguir'). V01 concluído quanto às três poses. V02A candidato: [perda de vida](v02-player-loss.md), referência 96+80 frames e máscara 7×11/12 células. Arte e fases explícitas em preview; gatilho e duração real exigem revisão dinâmica M2-06; CI/avaliação visual pendentes.

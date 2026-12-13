@@ -11,11 +11,12 @@ const EnemyJet = preload("res://src/rendering/enemy_jet_renderer.gd")
 const Fuel = preload("res://src/rendering/fuel_renderer.gd")
 const House = preload("res://src/rendering/house_renderer.gd")
 const Player = preload("res://src/rendering/player_renderer.gd")
+const Loss = preload("res://src/rendering/player_loss_renderer.gd")
 const Projectile = preload("res://src/rendering/projectile_renderer.gd")
 const Hud = preload("res://src/rendering/hud_renderer.gd")
 const Overlay = preload("res://src/rendering/overlay_renderer.gd")
 
-static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.PLAYER_SCREEN_Y) -> void:
+static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.PLAYER_SCREEN_Y, player_phase: Loss.Phase = Loss.Phase.FLIGHT) -> void:
 	Terrain.draw(canvas, m, anchor)
 	for key in m.blocks.keys():
 		var o: Dictionary = m.blocks[key]
@@ -32,7 +33,14 @@ static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.
 			"jet": EnemyJet.draw(canvas, p)
 			"fuel": Fuel.draw(canvas, p, font)
 			"house": House.draw(canvas, p)
-	Player.draw(canvas, Scale.world(m.distance, m.x, m.distance, anchor), m.immune <= 0.0 or m.tick % 8 < 4, int(signf(m.vx)))
+	var player := Scale.world(m.distance, m.x, m.distance, anchor)
+	match player_phase:
+		Loss.Phase.FLIGHT:
+			Player.draw(canvas, player, m.immune <= 0.0 or m.tick % 8 < 4, int(signf(m.vx)))
+		Loss.Phase.FRAGMENTS:
+			Loss.draw_fragments(canvas,player)
+		Loss.Phase.ABSENT:
+			pass
 	if m.shot_live:
 		Projectile.draw(canvas, Scale.world(m.distance, m.shot.x, m.shot.y, anchor))
 	Hud.draw(canvas, m.score, m.lives, m.fuel, m.sector, font)
