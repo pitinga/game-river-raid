@@ -1,7 +1,7 @@
 extends RefCounted
 ## Candidate classic block selection, derived from documented behavior.
 ## One call per 32-line streaming event, not one call per rendered frame.
-## Raster geometry, object X and runtime movement are separate, pending modules.
+## Geometry and nominal placement are separate domain modules; runtime motion is pending.
 const Sequence = preload("res://src/terrain_sequence.gd")
 const LINES_PER_PART: int = 32
 const PARTS_PER_BLOCK: int = 2
@@ -124,8 +124,7 @@ static func choose_pattern(state: int, blocks_left: int, difficulty: int, low: i
 	var ceiling: int = 8 if early_width_limit else (13 if state >= IslandState.ISLAND_ONLY else 14)
 	return Vector2i(state, mini(candidate, ceiling))
 
-## Select the initial object family. X-position and narrow-channel substitution
-## are not implemented here; this value is explicitly the pre-placement family.
+## Select the initial object family, before narrow-channel substitution and placement.
 static func choose_family(road: bool, blocks_left: int, block_part: int, difficulty: int, random_word: int) -> String:
 	if road:
 		return "bridge"

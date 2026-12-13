@@ -27,3 +27,5 @@ M204 batch: new dimensions, 14 isolated/composed sprite comparisons, mirrors, HU
 Classic candidate: `godot --headless --path . --script res://tests/test_classic_world_stream.gd` checks synthetic selection, full section restart, checkpoint decisions and detached typed snapshots. `python3 -B -m unittest discover -s tests -p 'test_compare_replay.py' -v` checks exact streaming comparison and negative cases. Neither establishes original replay parity.
 
 Classic terrain geometry: `godot --headless --path . --script res://tests/test_classic_terrain_geometry.gd`. Exhaustive 3,600 pattern samples; 7,200 bank/island cases, 1,152,000 cell checks and independently derived reference fingerprint. This is the pattern/occupancy gate only, not the physical scanline or replay raster gate.
+
+Classic nominal placement: `godot --headless --path . --script res://tests/test_classic_object_placement.gd`; boundary cases and 398-event nominal formula fingerprint. `classic_spawn_telemetry.gd` encodes positions for comparison with private archived telemetry; export includes pre-movement spawn values. No full replay parity claimed.

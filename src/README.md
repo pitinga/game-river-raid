@@ -11,3 +11,5 @@ Controls geometry and painting are separate under `controls/`; model.step() coor
 Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` (part selection and checkpoint choice, detached typed snapshots). Not yet integrated with `model.gd`. Domain modules must not import presentation or controls; see architecture guard.
 
 - `domain/classic_terrain_geometry.gd`: pure integer playfield occupancy, four-pixel bank/island cells, 16 samples per part; no rendering dependency. Not integrated into the provisional production model; physical scanline registration still requires original replay validation.
+
+- `domain/classic_object_placement.gd`: pure nominal spawn X, facing and width scale, separate from movement and presentation. QA encoder in tests only. Not integrated into provisional model.
