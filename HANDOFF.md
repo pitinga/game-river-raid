@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-04 — R2 individual approval: V06
+Owner explicitly approved V06 FUEL after viewing actual original/R1/R2/integrated captures. R2 CI 49139435214 SUCCESS; aligned FUEL foreground comparison 378 differing RGB pixels in R1, zero in R2. V06 accepted; V05 existing reflected evidence already accepted. Next present V09 individually, then V11, V12, V13 terminal and pause. No gameplay/source changes, merge or release.
+
 ## M2-04 — R2 CI PASS / owner visual review pending
 Exact source 1585920457ed3a7838dc82198a675792425b67e1: CI 49139435214 renderer and 49139435203 synthetic both SUCCESS. Downloaded artifact 16686622621; ZIP SHA256 6728f74669ca52134a4413893fbab234e33df2f9af10de47b2e0a05e504f5476 verified. Presented real captured V06/V09/V11/V12/V13 comparisons inline. Fuel aligned original RGB vs actual isolated fixture: R1 378 differing pixels, R2 zero; integrated shown. Bridge deck/support changes visible, surrounding terrain geometry still differs. Terrain scanlines visible; exact sector transition not demonstrated in matched scene, original island/course geometry and flash timing not homologated. HUD centers moved; terminal modal and player absent, sample zero lives, pause label can overlap fuel near top. These limitations reported; owner approval pending. V05 accepted using existing reflected fixture, no runtime direction change. No source change, new training, merge or release in this review. Do not start M2-05 before visual approval.
 
