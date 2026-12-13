@@ -59,3 +59,5 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 **V02A:** CI 49132521725 SUCCESS, PNGs reais verificados (648 pixels, XOR0 contra amostra original; ausência zero). Aceite visual pendente. V02B continua M2-06. Próximo V03 navio após aceite.
 
 **M2-04 / V03–V15:** [lote visual candidato](docs/specifications/m204-visual-batch.md), uma revisão e CI gráfica; aprovação visual pendente. V02B, V10/V11 ativação e demais mudanças temporais permanecem M2-06, adaptação M3.
+
+**M2-04 / V11 — decisão posterior do proprietário:** reconstruir o gerador determinístico clássico (antecipar a parte necessária de M2-06) e validar contra os replays originais existentes, com zero pixels lógicos divergentes em estados equivalentes. [Plano de reconstrução do terreno](docs/specifications/classic-terrain-reconstruction.md). O núcleo do PRNG é a primeira etapa; a geração atual permanece provisória até validar a substituição. M2-04 não encerrada.
