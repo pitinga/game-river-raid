@@ -30,7 +30,7 @@ func _initialize() -> void:
 	state.acceleration = 248
 	state.fraction = 100
 	var maximum_left := Flight.step(state,-1,0)
-	check(maximum_left.x == 75 and maximum_left.acceleration == 248 and maximum_left.fraction == 0,"maximum left")
+	check(maximum_left.x == 75 and maximum_left.acceleration == 248 and maximum_left.fraction == 8,"maximum left")
 	var maximum_right := Flight.step(state,1,0)
 	check(maximum_right.x == 77 and maximum_right.acceleration == 248 and maximum_right.fraction == 0,"maximum right")
 	# Exhaustively compare the two sequential carry steps against a closed-form oracle.

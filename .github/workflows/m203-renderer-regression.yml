@@ -40,49 +40,36 @@ jobs:
         id: prototype_contract
         run: |
           set -euo pipefail
-          timeout 90s godot --headless --path . --editor --import --quit 2>&1 | tee /tmp/g01-import.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-import.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_terrain_sequence.gd 2>&1 | tee /tmp/g01-terrain-sequence.log
-          grep -Fx 'M2 terrain PRNG failures: 0' /tmp/g01-terrain-sequence.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-terrain-sequence.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_terrain_geometry.gd 2>&1 | tee /tmp/g01-classic-geometry.log
-          grep -Fx 'M2 terrain geometry failures: 0' /tmp/g01-classic-geometry.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-geometry.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_frame_engine.gd 2>&1 | tee /tmp/g01-classic-composition.log
-          grep -Fx 'M2 classic frame composition failures: 0' /tmp/g01-classic-composition.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-composition.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_lifecycle.gd 2>&1 | tee /tmp/g01-classic-lifecycle.log
-          grep -Fx 'M2 classic lifecycle failures: 0' /tmp/g01-classic-lifecycle.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-lifecycle.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_collision.gd 2>&1 | tee /tmp/g01-classic-collision.log
-          grep -Fx 'M2 classic collision failures: 0' /tmp/g01-classic-collision.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-collision.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_combat_fuel.gd 2>&1 | tee /tmp/g01-classic-combat-fuel.log
-          grep -Fx 'M2 classic combat/fuel failures: 0' /tmp/g01-classic-combat-fuel.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-combat-fuel.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_player_flight.gd 2>&1 | tee /tmp/g01-classic-flight.log
-          grep -Fx 'M2 classic flight failures: 0' /tmp/g01-classic-flight.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-flight.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_enemy_motion.gd 2>&1 | tee /tmp/g01-classic-motion.log
-          grep -Fx 'M2 classic movement failures: 0' /tmp/g01-classic-motion.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-motion.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_object_placement.gd 2>&1 | tee /tmp/g01-classic-placement.log
-          grep -Fx 'M2 classic placement failures: 0' /tmp/g01-classic-placement.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-placement.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_classic_world_stream.gd 2>&1 | tee /tmp/g01-classic-stream.log
-          grep -Fx 'M2 classic stream failures: 0' /tmp/g01-classic-stream.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-stream.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_model.gd 2>&1 | tee /tmp/g01-test.log
-          grep -Fx 'G01 PORT failures: 0' /tmp/g01-test.log
-          if grep -E 'SCRIPT ERROR|Parse Error' /tmp/g01-test.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_controls.gd 2>&1 | tee /tmp/g01-controls.log
-          grep -Fx 'M1 controls failures: 0' /tmp/g01-controls.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-controls.log; then exit 1; fi
-          timeout 90s godot --headless --path . --script res://tests/test_render_scale.gd 2>&1 | tee /tmp/g01-render-scale.log
-          grep -Fx 'M2 render scale failures: 0' /tmp/g01-render-scale.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-render-scale.log; then exit 1; fi
-          timeout 30s godot --headless --path . --quit-after 120 2>&1 | tee /tmp/g01-smoke.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-smoke.log; then exit 1; fi
+          failures=0
+          run_check() {
+            local log="$1" marker="$2"
+            shift 2
+            local failed=0
+            if ! "$@" 2>&1 | tee "$log"; then failed=1; fi
+            if [[ -n "$marker" ]] && ! grep -Fx "$marker" "$log"; then failed=1; fi
+            if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' "$log"; then failed=1; fi
+            if (( failed != 0 )); then
+              echo "::error::Failed check: $log"
+              failures=$((failures+1))
+            fi
+          }
+          run_check /tmp/g01-import.log '' timeout 90s godot --headless --path . --editor --import --quit
+          run_check /tmp/g01-terrain-sequence.log 'M2 terrain PRNG failures: 0' timeout 90s godot --headless --path . --script res://tests/test_terrain_sequence.gd
+          run_check /tmp/g01-classic-geometry.log 'M2 terrain geometry failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_terrain_geometry.gd
+          run_check /tmp/g01-classic-composition.log 'M2 classic frame composition failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_frame_engine.gd
+          run_check /tmp/g01-classic-lifecycle.log 'M2 classic lifecycle failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_lifecycle.gd
+          run_check /tmp/g01-classic-collision.log 'M2 classic collision failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_collision.gd
+          run_check /tmp/g01-classic-combat-fuel.log 'M2 classic combat/fuel failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_combat_fuel.gd
+          run_check /tmp/g01-classic-flight.log 'M2 classic flight failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_player_flight.gd
+          run_check /tmp/g01-classic-motion.log 'M2 classic movement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_enemy_motion.gd
+          run_check /tmp/g01-classic-placement.log 'M2 classic placement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_object_placement.gd
+          run_check /tmp/g01-classic-stream.log 'M2 classic stream failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_world_stream.gd
+          run_check /tmp/g01-test.log 'G01 PORT failures: 0' timeout 90s godot --headless --path . --script res://tests/test_model.gd
+          run_check /tmp/g01-controls.log 'M1 controls failures: 0' timeout 90s godot --headless --path . --script res://tests/test_controls.gd
+          run_check /tmp/g01-render-scale.log 'M2 render scale failures: 0' timeout 90s godot --headless --path . --script res://tests/test_render_scale.gd
+          run_check /tmp/g01-smoke.log '' timeout 30s godot --headless --path . --quit-after 120
+          echo "Isolated check failures: $failures"
+          test "$failures" -eq 0
       - name: Validate archived ALE input adapter
         run: python3 -B -m unittest discover -s tests -p 'test_ale_trace_adapter.py' -v
       - name: Validate exact replay comparison negative controls

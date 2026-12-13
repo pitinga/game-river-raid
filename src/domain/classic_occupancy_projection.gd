@@ -7,7 +7,7 @@ const WIDTH: int = 160
 const HEIGHT: int = 160
 const CELLS: int = WIDTH * HEIGHT
 
-class Window:
+class LatchWindow:
 	var first_row: int
 	var end_row: int
 	var object_slot: int
@@ -18,7 +18,7 @@ class Frame:
 	var missile: PackedByteArray
 	var object: PackedByteArray
 	var terrain: PackedByteArray
-	var windows: Array[Window] = []
+	var windows: Array[LatchWindow] = []
 
 	func _init() -> void:
 		player.resize(CELLS)
@@ -26,8 +26,8 @@ class Frame:
 		object.resize(CELLS)
 		terrain.resize(CELLS)
 
-static func window(first: int, end: int, object_slot: int, terrain_slot: int) -> Window:
-	var result := Window.new()
+static func window(first: int, end: int, object_slot: int, terrain_slot: int) -> LatchWindow:
+	var result := LatchWindow.new()
 	result.first_row = first
 	result.end_row = end
 	result.object_slot = object_slot

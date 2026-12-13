@@ -1,5 +1,5 @@
 extends SceneTree
-const Engine = preload("res://src/domain/classic_frame_engine.gd")
+const ClassicEngine = preload("res://src/domain/classic_frame_engine.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 const Life = preload("res://src/domain/classic_lifecycle.gd")
 const Motion = preload("res://src/domain/classic_enemy_motion.gd")
@@ -14,7 +14,7 @@ func check(ok: bool, label: String) -> void:
 		push_error(label)
 
 ## Synthetic occupancy only. Never a substitute for original frame projection.
-func project(s: Engine.Snapshot) -> Raster.Frame:
+func project(s: ClassicEngine.Snapshot) -> Raster.Frame:
 	projection_calls+=1
 	var f := Raster.Frame.new()
 	if invalid_projection:
@@ -44,7 +44,7 @@ func _initialize() -> void:
 	check(Raster.contacts(frame)==null,"incomplete row coverage rejected")
 	frame.windows[0].end_row=160
 	check(Raster.contacts(frame)!=null,"complete coverage accepted")
-	var engine := Engine.new(project,1,127,1,true)
+	var engine := ClassicEngine.new(project,1,127,1,true)
 	for i in range(79):
 		check(engine.step(0,0,true),"preparation tick")
 	var ready := engine.snapshot()
@@ -79,7 +79,7 @@ func _initialize() -> void:
 	check(terminal.mode==255 and terminal.reserves==0,"terminal")
 	var before: int = projection_calls
 	check(engine.step(0,0,true) and engine.snapshot().frame==terminal.frame and projection_calls==before,"stable terminal")
-	var broken := Engine.new(project,1,127,0,true)
+	var broken := ClassicEngine.new(project,1,127,0,true)
 	invalid_projection=true
 	check(not broken.step(0,0,true) and broken.snapshot().faulted and broken.snapshot().frame==0,"invalid projection fails closed")
 	invalid_projection=false
