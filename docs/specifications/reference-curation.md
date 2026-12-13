@@ -1,6 +1,6 @@
 # M2-02 / M2-03 — Curadoria e matriz de fidelidade
 
-Data: 2026-12-12. A busca por novas trajetórias está encerrada na V6.0.5 por decisão do proprietário. Não iniciar V6.0.6, novo treinamento ou otimização do piloto. A coleta bruta é suficiente; M2-02 ainda exige curadoria e replay final, não está integralmente homologada.
+Data: 2026-12-12. A busca por novas trajetórias está encerrada na V6.0.5 por decisão do proprietário. Não iniciar V6.0.6, novo treinamento ou otimização do piloto. A coleta e a curadoria M2-02 estão consolidadas no escopo aprovado. A homologação audiovisual do produto permanece nas etapas M2-04/05/07.
 
 ## Fontes e precedência
 
@@ -53,7 +53,7 @@ Capturar PCM/WAV sem normalização, preservando master lossless. O replay V5.4 
 
 Inventário privado inicial: 7.649 PNG, 1.937 blobs distintos e 5.712 ocorrências redundantes. Identidade binária não é similaridade visual. Cinco contextos revisados e matriz inicial armazenados em acervo restrito, sem mídia original no Git público. Cada amostra deve ter ID, origem imutável, SHA-256, região, configuração, frame/intervalo, estado e justificativa; conservar PNG nativo e recorte sem perdas, representação corrigida de aspecto separada. Deduplicar por hash e por estado/formato visual após análise, sem apagar originais. Evidência overlay não é referência primária de sprite.
 
-Replay final N+1: priorizar maior distância validada (V6.0.2, posição39252,34733 frames,35400 pontos), sem novos comandos de busca; vídeo integral original sincronizado, trace e hashes privados. Não é alegação de ótimo global. V6.0.5 teve pontuação observada35410 mas não nova solução homologada. Replay integral, extração e validação técnica concluídos na execução 49039460783; revisão inicial concluída, lacunas complementares e homologação ainda pendentes.
+Replay final N+1: priorizar maior distância validada (V6.0.2, posição39252,34733 frames,35400 pontos), sem novos comandos de busca; vídeo integral original sincronizado, trace e hashes privados. Não é alegação de ótimo global. V6.0.5 teve pontuação observada35410 mas não nova solução homologada. Replay integral, extração e validação técnica concluídos na execução 49039460783; complementação e revisão consolidadas nas execuções 49055257974 e 49060134911.
 
 M2-03 produzirá especificação independente com regra, estado, fonte, evidência visual/sonora, medida, tolerância aprovada, divergência intencional e teste. Não considerar fidelidade aprovada só por cobertura de código. Não publicar ROM, desassemblagem, mídia original ou branding; licença de distribuição não confirmada. Revogar transporte temporário ao fim das operações privadas.
 
@@ -65,4 +65,18 @@ Replay fixo final verificado (34.733 frames, 60 Hz nominais, 35.400 pontos); tr�
 - Evidência sonora: análise dos intervalos centrais dos WAV, PCM mono unsigned 8-bit a 30720 Hz, 512 amostras/frame. FFT de 2048 amostras com Hann e salto de 1024 (resolução 15 Hz). Picos tonais de abastecimento e tanque cheio em aproximadamente 480 e 960 Hz; trecho silencioso de 142 frames com todas as amostras no centro PCM. Motor lento/cruzeiro/aceleração/frenagem e alerta têm mistura de eventos; não confundir com canais isolados. Revisão auditiva ainda pendente.
 - Próximo ciclo: selecionar evidências complementares do acervo já existente; replay fixo apenas se necessário para recuperar imagens nativas sem perdas. Nenhuma nova busca, treinamento, alteração de RAM ou trajetória. Não ampliar escopo para multiplayer ou modo A/B sem autorização. As exceções FUEL/HUD/P02 continuam vigentes.
 
-A matriz de revisão individual e medições detalhadas foi arquivada em ambiente privado. M2-02 permanece aberta até tratar lacunas alcançáveis e registrar as restantes como estáticas/não observadas, realizar revisão auditiva e encerrar o transporte temporário; M2-03 não foi iniciada.
+A matriz de revisão individual e as medições detalhadas foram arquivadas em ambiente privado. O registro acima descreve o estado da primeira revisão e foi sucedido pelo fechamento abaixo.
+
+
+## Consolidação M2-02 — 2026-12-13
+
+**Status: coleta e curadoria concluídas; M2-03 liberada.** O proprietário solicitou consolidar o acervo sem exigir escuta humana nesta fase. A comparação auditiva com a implementação própria fica na M2-05, sem dispensar a aprovação sonora final.
+
+- Evidência: 72.208 frames verificados nas três trajetórias fixas; 37 PNG iniciais (39 rótulos), 519 PNG únicos dentro do lote complementar (66 sequências), 15 WAV iniciais e 14 suplementares, três mestres FLAC, vídeo integral e 29 recortes PNG sem perdas. Contagens por lote, não total de mídias únicas globais.
+- Todos os 29 recortes foram inspecionados. São referências com contexto, não sprites transparentes de produção; recortes com partículas adjacentes ou fases de helicóptero não isoladas foram marcados como parciais.
+- Nove perfis de terreno, 1.449 linhas, consistência de intervalos, contagens, larguras externas e estatísticas verificada sem divergências. Largura de água visível não equivale à largura navegável ou de colisão.
+- Som: priorizar os 14 intervalos sem eventos concorrentes registrados; conservar amostras iniciais e sobreposição. Disparo sonoro 14 frames; explosões de objeto e ponte 22 frames cada; silêncio de 240 frames; picos tonais de abastecimento/cheio aproximadamente 480/960 Hz. Não declarar canais isolados. O projétil permanece visível após o fim de seu contador sonoro.
+- Limites: reservas 0–4 e combustível lógico 31–65535 observados. Reservas 5–9, pontuação máxima especial e modos alternativos são referências estáticas; atlas completo de dígitos/fases, expiração exata do projétil e geometria navegável não estão homologados. Não fabricar evidência nem iniciar novas buscas para preencher lacunas.
+- Catálogo detalhado, índices e hashes preservados no acervo restrito; nenhum asset original no produto. Licença de distribuição não verificada. Desativação do transporte temporário e reparo histórico do acervo permanecem pendências administrativas, sem alteração de credenciais nesta iteração.
+
+M2-03 deve confrontar o protótipo com essas referências, registrar medidas, critérios/tolerâncias, divergências e testes por dimensão, distinguindo observação, análise estática e hipótese. FUEL indestrutível, HUD modificado e controles P02/M1 permanecem decisões vigentes. Nenhuma implementação M2-04/05/06 foi iniciada por esta consolidação.
