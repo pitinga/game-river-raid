@@ -55,3 +55,5 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 **M2-04 / V01B:** V01A R3 tecnicamente validada, proprietário autorizou prosseguimento. Inclinação esquerda/direita candidata, [contrato](docs/specifications/v01-player-bank.md); CI, capturas reais e avaliação visual pendentes.
 
 **M2-04 / V01:** concluído e aprovado pelo proprietário (CI 49131098683). **V02A:** [efeito visual de fragmentação e ausência](docs/specifications/v02-player-loss.md), candidato de renderização isolada/composta; CI e aceite pendentes. V02B integração com ciclo de perda de vida e timing depende de M2-06, sem alteração de jogabilidade nesta etapa.
+
+**V02A:** CI 49132521725 SUCCESS, PNGs reais verificados (648 pixels, XOR0 contra amostra original; ausência zero). Aceite visual pendente. V02B continua M2-06. Próximo V03 navio após aceite.

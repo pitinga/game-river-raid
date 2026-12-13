@@ -77,3 +77,5 @@ V01A R3: CI 49129816494 SUCCESS; fixture e captura integrada verificadas, ambas 
 V01B: recorte player-right frame30880 reclassificado como reto. Referência direita válida frame5500, 5×14/37 células, espelho da esquerda; [contrato V01B](v01-player-bank.md). Candidato procedural com sinal de vx, sem física; CI/capturas e aceite pendentes. V01A R3 permanece validada e proprietário autorizou prosseguir.
 
 V01B CI 49131098683 SUCCESS, capturas comparadas e proprietário aprovou ('Ok. Prosseguir'). V01 concluído quanto às três poses. V02A candidato: [perda de vida](v02-player-loss.md), referência 96+80 frames e máscara 7×11/12 células. Arte e fases explícitas em preview; gatilho e duração real exigem revisão dinâmica M2-06; CI/avaliação visual pendentes.
+
+V02A: CI 49132521725 SUCCESS, fixture e composição real comparadas com recorte restrito frame5516; 63×66, 648 pixels RGB232/232/74, XOR0; ausência zero. Validação da arte, não da ativação em gameplay. Aceite visual pendente, V02B em M2-06.
