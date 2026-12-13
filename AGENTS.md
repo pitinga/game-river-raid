@@ -32,3 +32,8 @@ Modelo completo template-ai-ready v1.0.0; adaptar apenas informações específi
 
 ## CI public-first
 Use standard GitHub-hosted runners in the public product repository for non-restricted code validation, tests, simulation and builds. Keep restricted binaries, original reference material and confidential evidence out of all public source, logs, artifacts, caches and releases. Never use untrusted PR code with secrets. Preserve test gates, branch policy and approved budget; avoid redundant runs. Restricted input processing requires separate verified rights, security review and least-privilege authenticated transport, tested with synthetic data first. If unavailable, keep such processing in an authorized private environment. No paid resources or credential changes without explicit approval.
+
+## Clean Code e arquitetura (M2-03)
+- Um responsável por módulo; composição em vez de hierarquias desnecessárias. Simulação determinística independente de Godot Node/render/input; screen coordena eventos, controles e composição, sem desenho de entidades. Não duplicar modelo entre estilos.
+- GDScript tipado, nomes descritivos, funções pequenas e coesas, constantes de domínio/escala em seu proprietário; renderizadores sem efeitos colaterais, recebem apenas dados necessários. Prefira solução simples a factories, event buses ou ECS prematuros.
+- Antes de alterar arquitetura, criar testes de caracterização; comparar estado e imagens com baseline imutável no mesmo ambiente, preservando a ordem de efeitos e as exceções aprovadas. Não tratar CI verde de smoke como equivalência visual. Registrar limitações. Revisão com GodotPrompter, Superpowers e Trail of Bits conforme disciplina.

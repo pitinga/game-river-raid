@@ -32,6 +32,6 @@ func _draw() -> void:
 		"bridge_open": Render.Bridge.draw(self,p,true)
 		"projectile": Render.Projectile.draw(self,p)
 		"terrain": Render.Terrain.draw(self,m)
-		"hud": Render.Hud.draw(self,m,font)
-		"overlay_pause", "overlay_end": Render.Overlay.draw(self,m,font)
+		"hud": Render.Hud.draw(self,m.score,m.lives,m.fuel,m.sector,font)
+		"overlay_pause", "overlay_end": Render.Overlay.draw(self,m.paused,m.ended,font)
 		"composite": Render.draw(self,m,font)

@@ -36,5 +36,5 @@ static func draw(canvas: CanvasItem, m: Model, font: Font) -> void:
 	Player.draw(canvas, Scale.world(m, m.x, m.distance), m.immune <= 0.0 or m.tick % 8 < 4)
 	if m.shot_live:
 		Projectile.draw(canvas, Scale.world(m, m.shot.x, m.shot.y))
-	Hud.draw(canvas, m, font)
-	Overlay.draw(canvas, m, font)
+	Hud.draw(canvas, m.score, m.lives, m.fuel, m.sector, font)
+	Overlay.draw(canvas, m.paused, m.ended, font)
