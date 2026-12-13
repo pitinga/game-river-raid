@@ -31,6 +31,7 @@ jobs:
       - name: Validate engine
         run: bash scripts/verify-godot.sh
       - name: Validate isolated prototype and reference dimensional contract
+        id: prototype_contract
         run: |
           set -euo pipefail
           timeout 90s godot --headless --path . --editor --import --quit 2>&1 | tee /tmp/g01-import.log
@@ -116,7 +117,11 @@ jobs:
           baseline=37c9d30d275c24a1d0aa16d57d3242b512220a9d
           git fetch --no-tags origin "$baseline"
           git worktree add --detach "$old" "$baseline"
-          git show 5608fe57850734f889df18e3b963f41c5458f21b:tests/test_field_visibility.gd > "$old/tests/test_field_visibility.gd"
+          historical_tests=5608fe57850734f889df18e3b963f41c5458f21b
+          git fetch --no-tags origin "$historical_tests"
+          git cat-file -e "$historical_tests:tests/test_field_visibility.gd"
+          git cat-file -e "$historical_tests:tests/capture_render_fixture.gd"
+          git show "$historical_tests:tests/test_field_visibility.gd" > "$old/tests/test_field_visibility.gd"
           timeout 90s godot --headless --path "$old" --editor --import --quit 2>&1 | tee /tmp/m203-visibility-old-import.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-old-import.log; then exit 1; fi
           set +e
@@ -132,7 +137,7 @@ jobs:
             done
           done
           # Same provisional player at pre-visibility baseline: require a real art-contract RED.
-          git show 5608fe57850734f889df18e3b963f41c5458f21b:tests/capture_render_fixture.gd > "$old/tests/capture_render_fixture.gd"
+          git show "$historical_tests:tests/capture_render_fixture.gd" > "$old/tests/capture_render_fixture.gd"
           set +e
           LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path "$old" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/v01-red" player > /tmp/v01-red.log 2>&1
           player_rc=$?
@@ -146,6 +151,8 @@ jobs:
           grep -Fx 'M2 field visibility: 56 edge cases, 7 entity pairs, 2 terrain rows, 0 failures' /tmp/m203-visibility-green.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-green.log; then exit 1; fi
       - name: Capture product render fixtures with software GL
+        id: visual_fixtures
+        if: ${{ !cancelled() && steps.prototype_contract.outcome == 'success' }}
         run: |
           set -euo pipefail
           command -v xvfb-run
@@ -160,6 +167,7 @@ jobs:
           grep -Fx 'V02 fragments fixture PASS: 63x66, 648 pixels' /tmp/g01-fixtures.log
           grep -Fx 'V02 absent fixture PASS: zero pixels' /tmp/g01-fixtures.log
       - name: Validate remaining classic components
+        if: ${{ !cancelled() && steps.visual_fixtures.outcome == 'success' }}
         run: |
           set -euo pipefail
           timeout 120s godot --headless --path . --script res://tests/test_retro_batch.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/m204-batch.log

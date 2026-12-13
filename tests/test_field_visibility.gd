@@ -8,13 +8,14 @@ const LOWER := 148.5
 const X := 1008
 const FIELD := Rect2i(288,0,1440,960)
 # Legacy center positions deliberately cross the field boundary while the art remains visible.
+# Include every ink color: a clipped nose, tail or bridge center can contain no body color.
 const CASES := [
-	{"kind":"boat","top":-4.0,"bottom":484.0,"colors":["#a33915"]},
-	{"kind":"heli","top":-1.0,"bottom":481.0,"colors":["#000094"]},
-	{"kind":"jet","top":-1.0,"bottom":481.0,"colors":["#75b5ef"]},
-	{"kind":"fuel","top":-20.0,"bottom":500.0,"colors":["#d65c5c"]},
-	{"kind":"house","top":-5.0,"bottom":500.0,"colors":["#d6d6d6","#9ed065"]},
-	{"kind":"bridge","top":-6.0,"bottom":486.0,"colors":["#aaaaaa"]},
+	{"kind":"boat","top":-4.0,"bottom":484.0,"colors":["#000000","#a33915","#54a0c5"]},
+	{"kind":"heli","top":-1.0,"bottom":481.0,"colors":["#d2a44a","#004030","#000094"]},
+	{"kind":"jet","top":-1.0,"bottom":481.0,"colors":["#7580f0","#75b5ef","#75cceb"]},
+	{"kind":"fuel","top":-20.0,"bottom":500.0,"colors":["#d65c5c","#d6d6d6"]},
+	{"kind":"house","top":-5.0,"bottom":500.0,"colors":["#000000","#d6d6d6","#9ed065","#484800"]},
+	{"kind":"bridge","top":-6.0,"bottom":486.0,"colors":["#aaaaaa","#6f6f6f","#86861d","#69690f","#bbbb35","#7c2c00","#e8e84a"]},
 	{"kind":"projectile","top":-4.0,"bottom":484.0,"colors":["#e8e84a"]}
 ]
 var failures := 0
@@ -115,7 +116,7 @@ func _run() -> void:
 	var narrow_b := color_mask(terrain_b,Rect2i(FIELD.position.x,735,FIELD.size.x,1),["#2d32b8"]).count(1)
 	var wide_a := color_mask(terrain_a,Rect2i(FIELD.position.x,402,FIELD.size.x,1),["#2d32b8"]).count(1)
 	var wide_b := color_mask(terrain_b,Rect2i(FIELD.position.x,447,FIELD.size.x,1),["#2d32b8"]).count(1)
-	# Shore stroke reduces solid water width; terrain is sampled every two logical rows.
+	# Terrain is sampled every two logical rows; preserve the historical projection tolerance.
 	check(absi(narrow_a-288)<=12 and absi(narrow_b-288)<=12 and absi(narrow_a-narrow_b)<=4,"terrain narrow corridor")
 	var expected_wide := roundi(model.lane_width(544.0)*9.0)
 	check(absi(wide_a-expected_wide)<=18 and absi(wide_b-expected_wide)<=18 and wide_a>narrow_a and wide_b>narrow_b,"terrain wider corridor")
