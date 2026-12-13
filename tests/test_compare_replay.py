@@ -4,7 +4,7 @@ import sys
 import unittest
 from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts" / "simulation"))
-from compare_replay import compare_states, compare_pixels, FIELDS, FRAME_BYTES
+from compare_replay import compare_states, compare_pixels, read_hmove_header, FIELDS, FRAME_BYTES
 
 
 def row(frame):
@@ -63,6 +63,53 @@ class ReplayComparison(unittest.TestCase):
         a = bytes(FRAME_BYTES)
         b = bytes([1,1,1])+a[3:]
         self.assertEqual(compare_pixels(io.BytesIO(a),io.BytesIO(b),1)["differing_pixels"],1)
+
+    def test_hmove_only_evidenced_left_columns(self):
+        a = bytes(FRAME_BYTES)
+        b = bytearray(a)
+        b[7*3] = 100
+        evidence = [{"frame":1,"rows":[0]}]
+        result = compare_pixels(io.BytesIO(a),io.BytesIO(b),1,lines(evidence))
+        self.assertEqual(result["status"],"PASS_PIXELS_HMOVE")
+        self.assertEqual(result["excluded_pixels"],8)
+        self.assertEqual(result["compared_pixels"],25592)
+        self.assertEqual(result["hmove_affected_frames"],1)
+        self.assertEqual(result["differing_frames"],0)
+        b[8*3] = 100
+        result = compare_pixels(io.BytesIO(a),io.BytesIO(b),1,lines(evidence))
+        self.assertEqual(result["status"],"FAIL")
+        self.assertEqual(result["first_difference"]["x"],8)
+        self.assertEqual(result["differing_pixels"],1)
+
+    def test_hmove_not_inferred_from_black_or_other_rows(self):
+        a = bytes(FRAME_BYTES)
+        b = bytearray(a)
+        b[160*3] = 1
+        for evidence in (None,lines([{"frame":1,"rows":[0]}])):
+            result=compare_pixels(io.BytesIO(a),io.BytesIO(b),1,evidence)
+            self.assertEqual(result["status"],"FAIL")
+            self.assertEqual(result["first_difference"]["y"],1)
+
+    def test_hmove_evidence_strict_rows_and_count(self):
+        a = bytes(FRAME_BYTES)
+        for bad in ([],[{"frame":2,"rows":[0]}],[{"frame":1,"rows":[160]}],
+                    [{"frame":1,"rows":[0,0]}],[{"frame":1,"rows":[1,0]}],
+                    [{"frame":1,"rows":[True]}],[{"frame":1,"rows":[0],"x":9}],
+                    [{"frame":1,"rows":[]},{"frame":2,"rows":[]}]):
+            with self.subTest(bad=bad):
+                self.assertEqual(compare_pixels(io.BytesIO(a),io.BytesIO(a),1,lines(bad))["status"],"NOT_VERIFIED")
+
+    def test_hmove_nonblack_reference_rejected_even_if_identical(self):
+        a=bytes([1])+bytes(FRAME_BYTES-1)
+        result=compare_pixels(io.BytesIO(a),io.BytesIO(a),1,lines([{"frame":1,"rows":[0]}]))
+        self.assertEqual(result["status"],"NOT_VERIFIED")
+
+    def test_hmove_header_binds_reference_and_count(self):
+        h={"version":1,"reference_sha256":"a"*64,"frames":2,"provenance":"synthetic hardware event fixture"}
+        self.assertEqual(read_hmove_header(lines([h]),"a"*64,2),h)
+        for bad in (dict(h,reference_sha256="b"*64),dict(h,frames=1),dict(h,provenance=""),dict(h,version=True)):
+            with self.assertRaises(ValueError):
+                read_hmove_header(lines([bad]),"a"*64,2)
 
     def test_empty_and_invalid_count_never_pass(self):
         for count in (0,-1,True):
