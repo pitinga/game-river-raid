@@ -43,3 +43,5 @@ Classic lifecycle: `godot --headless --path . --script res://tests/test_classic_
 Classic composition: `godot --headless --path . --script res://tests/test_classic_frame_engine.gd`; synthetic occupancy projection, full window coverage, lifecycle and scoring/priority/reset composition. Does not establish actual original raster registration or replay parity.
 
 Classic frame composition also checks all 5,120 terrain row addresses against a descending-line oracle, initial constant banks, island occupancy and identical restart geometry. Native profile comparison is a separate private partial diagnostic.
+
+Concrete projection: `godot --headless --path . --script res://tests/test_classic_object_projection.gd`; generated mask contacts, shape coverage, transparent holes, window partition, deterministic 120 composed ticks. Does not substitute for independently calibrated native raster comparison.

@@ -56,6 +56,7 @@ jobs:
           run_check /tmp/g01-import.log '' timeout 90s godot --headless --path . --editor --import --quit
           run_check /tmp/g01-terrain-sequence.log 'M2 terrain PRNG failures: 0' timeout 90s godot --headless --path . --script res://tests/test_terrain_sequence.gd
           run_check /tmp/g01-classic-geometry.log 'M2 terrain geometry failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_terrain_geometry.gd
+          run_check /tmp/g01-classic-object-projection.log 'M2 classic object projection failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_object_projection.gd
           run_check /tmp/g01-classic-composition.log 'M2 classic frame composition failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_frame_engine.gd
           run_check /tmp/g01-classic-lifecycle.log 'M2 classic lifecycle failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_lifecycle.gd
           run_check /tmp/g01-classic-collision.log 'M2 classic collision failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_collision.gd

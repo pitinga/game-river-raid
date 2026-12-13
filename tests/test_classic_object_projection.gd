@@ -1,0 +1,80 @@
+extends SceneTree
+const Core = preload("res://src/domain/classic_frame_engine.gd")
+const Provider = preload("res://src/domain/classic_object_projection.gd")
+const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
+const Shapes = preload("res://src/domain/classic_sprite_geometry.gd")
+const Life = preload("res://src/domain/classic_lifecycle.gd")
+const Motion = preload("res://src/domain/classic_enemy_motion.gd")
+var failures: int
+
+func check(ok: bool, label: String) -> void:
+	if not ok:
+		failures+=1
+		push_error(label)
+
+func project(s: Core.Snapshot) -> Raster.Frame:
+	return Provider.project(s)
+
+func _initialize() -> void:
+	# Independently check full window coverage and bottom slot threshold.
+	for offset in range(32):
+		var cursor: int = 0
+		for w in Provider.windows(offset):
+			check(w.first_row==cursor and w.end_row>cursor,"ordered nonempty window")
+			cursor=w.end_row
+		check(cursor==160,"full coverage")
+		check(Provider.contact_slots(offset,159).x==int(offset>=26),"original final slot threshold")
+	var blank := PackedByteArray()
+	blank.resize(25600)
+	var gaps := Provider.stamp(blank,Vector2i(10,10),[Rect2(0,0,1,1),Rect2(2,0,1,1)],3)
+	check(gaps[1610]==1 and gaps[1611]==0 and gaps[1612]==1,"transparent gap")
+	var edge := Provider.stamp(blank,Vector2i(159,0),[Rect2(0,0,2,1)],2,false,true)
+	check(edge[159]==1 and edge[0]==1,"object wrap")
+	var core := Core.new(project,1,127,3,true)
+	var state := core.snapshot()
+	check(Provider.player_mask(state).count(1)==0,"preparation absent")
+	state.phase=Life.Phase.ACTIVE
+	state.player.x=76
+	state.offset=0
+	# Synthetic scene in detached snapshot, not contact flags or replay state
+	# passed to the running engine. Actual geometry computes every contact.
+	for slot in state.slots:
+		slot.shape=Motion.Shape.EMPTY
+		slot.previous_pattern=0
+		slot.pattern=0
+		slot.island=false
+	var target := state.slots[2]
+	target.shape=Motion.Shape.FUEL
+	target.x=80
+	target.scale=1
+	state.missile_x=81
+	state.missile_y=79
+	var projected := Provider.project(state)
+	check(projected.player.count(1)>0 and projected.missile.count(1)==8 and projected.object.count(1)>0,"all sprite masks produced")
+	var hit := Raster.contacts(projected)
+	check(hit!=null and hit.missile_slot==2 and not hit.missile_terrain,"physical projectile/fuel contact")
+	state.missile_x=16
+	check(Raster.contacts(Provider.project(state)).missile_terrain,"physical projectile/bank contact")
+	state.missile_x=121
+	check(Raster.contacts(Provider.project(state)).missile_slot==-1,"missile misses fuel")
+	state.player.x=2
+	check(Raster.contacts(Provider.project(state)).player_terrain,"physical player/bank contact")
+	state.player.x=76
+	check(not Raster.contacts(Provider.project(state)).player_terrain,"player in channel")
+	target.shape=Motion.Shape.EMPTY
+	check(Provider.object_mask(state).count(1)==0,"destroyed/empty object absent")
+	for shape in range(Motion.Shape.EXPLOSION_1,Motion.Shape.FUEL+1):
+		target.shape=shape
+		target.scale=2 if shape in [Motion.Shape.BOAT,Motion.Shape.HOUSE] else (4 if shape==Motion.Shape.BRIDGE else 1)
+		check(Provider.object_mask(state).count(1)>0,"shape coverage %d" % shape)
+	# Run actual composition using geometry, not supplied collision outcomes.
+	var a := Core.new(project,1,127,3,true)
+	var b := Core.new(project,1,127,3,true)
+	for i in range(120):
+		check(a.step(0,0,true) and b.step(0,0,true),"concrete provider tick")
+		var sa := a.snapshot()
+		var sb := b.snapshot()
+		check(sa.mode==sb.mode and sa.fuel==sb.fuel and sa.score==sb.score and sa.player.x==sb.player.x and sa.offset==sb.offset and sa.missile_y==sb.missile_y,"repeatability")
+	check(a.snapshot().frame==120 and not a.snapshot().faulted,"full concrete-provider run")
+	print("M2 classic object projection failures: %d" % failures)
+	quit(0 if failures==0 else 1)
