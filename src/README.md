@@ -9,3 +9,5 @@ Controls geometry and painting are separate under `controls/`; model.step() coor
 `p02_layout.gd` is the shared reference geometry for controls and panel. `render_scale.gd` accepts scalar world coordinates, not Model. The offline capture adapter binds its model through `Screen.attach_external_model()` after ready, disabling autonomous input and ticks.
 
 Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` (part selection and checkpoint choice, detached typed snapshots). Not yet integrated with `model.gd`. Domain modules must not import presentation or controls; see architecture guard.
+
+- `domain/classic_terrain_geometry.gd`: pure integer playfield occupancy, four-pixel bank/island cells, 16 samples per part; no rendering dependency. Not integrated into the provisional production model; physical scanline registration still requires original replay validation.

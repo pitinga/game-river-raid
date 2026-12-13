@@ -39,6 +39,9 @@ jobs:
           timeout 90s godot --headless --path . --script res://tests/test_terrain_sequence.gd 2>&1 | tee /tmp/g01-terrain-sequence.log
           grep -Fx 'M2 terrain PRNG failures: 0' /tmp/g01-terrain-sequence.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-terrain-sequence.log; then exit 1; fi
+          timeout 90s godot --headless --path . --script res://tests/test_classic_terrain_geometry.gd 2>&1 | tee /tmp/g01-classic-geometry.log
+          grep -Fx 'M2 terrain geometry failures: 0' /tmp/g01-classic-geometry.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-geometry.log; then exit 1; fi
           timeout 90s godot --headless --path . --script res://tests/test_classic_world_stream.gd 2>&1 | tee /tmp/g01-classic-stream.log
           grep -Fx 'M2 classic stream failures: 0' /tmp/g01-classic-stream.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-classic-stream.log; then exit 1; fi

@@ -25,3 +25,5 @@ V02A: `test_player_loss_preview.gd -- FIXTURE_DIRECTORY` validates three GL-capt
 M204 batch: new dimensions, 14 isolated/composed sprite comparisons, mirrors, HUD and palette, revised visibility masks without font exceptions. Historical RED test pinned to pre-batch commit; screen comparison m204-panel protects exact controls while permitting intended game panel changes. Full original comparisons private; no original masks in CI.
 
 Classic candidate: `godot --headless --path . --script res://tests/test_classic_world_stream.gd` checks synthetic selection, full section restart, checkpoint decisions and detached typed snapshots. `python3 -B -m unittest discover -s tests -p 'test_compare_replay.py' -v` checks exact streaming comparison and negative cases. Neither establishes original replay parity.
+
+Classic terrain geometry: `godot --headless --path . --script res://tests/test_classic_terrain_geometry.gd`. Exhaustive 3,600 pattern samples; 7,200 bank/island cases, 1,152,000 cell checks and independently derived reference fingerprint. This is the pattern/occupancy gate only, not the physical scanline or replay raster gate.
