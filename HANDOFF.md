@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-04 — R2 individual review: V13 terminal approved
+Owner explicitly approved V13 end-of-game presentation after viewing original and integrated R2 terminal captures. Accepted removal of modal and player, retention of world and final score; terrain/HUD remain separate rejected items. V06 approved; V05 reflected evidence accepted; V09, V11, V12 rejected. Next present V13 pause individually. No source changes, merge or release.
+
 ## M2-04 — R2 individual review: V12 rejected
 Owner explicitly rejected V12 HUD R2 and requested next component. Numerals were moved toward the gauge but placement is not approved; specific further adjustment not stated. V09 and V11 remain rejected; V06 approved, V05 existing reflected evidence accepted. Next V13 terminal, then pause. No source changes, merge or release.
 
