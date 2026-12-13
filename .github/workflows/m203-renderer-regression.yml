@@ -57,6 +57,22 @@ jobs:
         run: python3 -B -m unittest discover -s tests -p 'test_ale_trace_adapter.py' -v
       - name: Validate exact replay comparison negative controls
         run: python3 -B -m unittest discover -s tests -p 'test_compare_replay.py' -v
+      - name: Validate private stream audit with synthetic data
+        run: python3 -B -m unittest discover -s tests -p 'test_audit_classic_stream.py' -v
+      - name: Export product-only classic stream
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path . --script res://tests/export_classic_stream.gd -- "$RUNNER_TEMP/classic-stream.jsonl" 398 2>&1 | tee /tmp/classic-stream-export.log
+          grep -Fx 'Classic stream exported: 398 events' /tmp/classic-stream-export.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/classic-stream-export.log; then exit 1; fi
+          test "$(wc -l < "$RUNNER_TEMP/classic-stream.jsonl")" -eq 398
+      - name: Archive product-only classic stream
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: classic-stream-candidate
+          path: ${{ runner.temp }}/classic-stream.jsonl
+          if-no-files-found: error
+          retention-days: 7
       - name: Validate simulation session
         run: |
           set -euo pipefail

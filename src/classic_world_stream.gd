@@ -32,6 +32,7 @@ class PartState:
 	var previous_checkpoint_seed: int
 	var early_width_limit: bool
 	var initial_family: String
+	var placed_family: String
 
 var _random_state: int
 var _level: int
@@ -141,6 +142,15 @@ static func choose_family(road: bool, blocks_left: int, block_part: int, difficu
 		return "heli"
 	return "fuel" if (low & 64) == 0 else "house"
 
+## The classic game substitutes a helicopter when a double-width boat
+## cannot fit the channel. Equal-pattern straight sections bypass this rule.
+static func resolve_family(family: String, difficulty: int, previous_pattern: int,
+		current_pattern: int, flags: int) -> String:
+	if family != "boat" or (difficulty % 2 == 1 and previous_pattern == current_pattern):
+		return family
+	var maximum: int = 10 if flags >= IslandState.ISLAND_ONLY else 13
+	return "heli" if maxi(previous_pattern, current_pattern) > maximum else family
+
 func advance() -> PartState:
 	var early: bool = _level < 5
 	var previous_pattern: int = _pattern
@@ -177,4 +187,5 @@ func advance() -> PartState:
 	result.previous_checkpoint_seed = _previous_saved_seed
 	result.early_width_limit = early
 	result.initial_family = choose_family(road, _remaining, _part, _level, _random_state)
+	result.placed_family = resolve_family(result.initial_family, _level, previous_pattern, _pattern, _island_state)
 	return result

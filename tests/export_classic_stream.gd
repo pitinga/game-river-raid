@@ -1,0 +1,30 @@
+extends SceneTree
+## Product-only stream observations. Never reads the original replay.
+const Stream = preload("res://src/classic_world_stream.gd")
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size() != 2 or not args[1].is_valid_int() or FileAccess.file_exists(args[0]):
+		push_error("usage: -- NEW_OUTPUT_FILE EVENT_COUNT")
+		quit(1)
+		return
+	var count: int = args[1].to_int()
+	if count < 1 or count > 100000:
+		push_error("invalid event count")
+		quit(1)
+		return
+	var output := FileAccess.open(args[0], FileAccess.WRITE)
+	if output == null:
+		push_error("cannot write stream output")
+		quit(1)
+		return
+	var stream := Stream.new()
+	for i in range(1, count + 1):
+		var event := stream.advance()
+		output.store_line(JSON.stringify({"event":i,"level":event.level,"road":event.road,
+			"light_land":event.light_land,"initial_family":event.initial_family,
+			"placed_family":event.placed_family,"rng":event.rng,"pattern":event.pattern,
+			"previous_pattern":event.previous_pattern,"island_state":event.island_state}))
+	output.close()
+	print("Classic stream exported: %d events" % count)
+	quit(0)

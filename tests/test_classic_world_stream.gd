@@ -112,5 +112,20 @@ func _initialize() -> void:
 	check(family_errors == 0,"object family selection")
 	check(Stream.choose_family(false,16,2,48,65535)=="house","first part house")
 	check(Stream.choose_family(true,1,1,48,65535)=="bridge","road priority")
+	# Synthetic boundary tests of the channel-width substitution.
+	check(Stream.resolve_family("boat",6,13,13,3)=="heli","island narrow")
+	check(Stream.resolve_family("boat",6,10,10,3)=="boat","island exact threshold")
+	check(Stream.resolve_family("boat",10,14,12,0)=="heli","bank narrow")
+	check(Stream.resolve_family("boat",10,13,13,0)=="boat","bank exact threshold")
+	check(Stream.resolve_family("boat",9,14,14,0)=="boat","straight equal pattern bypass")
+	check(Stream.resolve_family("boat",9,14,7,0)=="heli","straight changing pattern")
+	check(Stream.resolve_family("fuel",10,14,14,0)=="fuel","non-boat unchanged")
+	var emitted := Stream.new()
+	var swaps: int = 0
+	for i in range(398):
+		var event := emitted.advance()
+		if event.initial_family != event.placed_family:
+			swaps += 1
+	check(swaps == 9,"first 398 parts substitute nine boats")
 	print("M2 classic stream failures: %d" % failures)
 	quit(0 if failures == 0 else 1)
