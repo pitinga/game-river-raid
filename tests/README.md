@@ -31,3 +31,5 @@ Classic terrain geometry: `godot --headless --path . --script res://tests/test_c
 Classic nominal placement: `godot --headless --path . --script res://tests/test_classic_object_placement.gd`; boundary cases and 398-event nominal formula fingerprint. `classic_spawn_telemetry.gd` encodes positions for comparison with private archived telemetry; export includes pre-movement spawn values. No full replay parity claimed.
 
 Classic movement: `godot --headless --path . --script res://tests/test_classic_enemy_motion.gd`; all 256 PRNG states, activation cadence, wrap, movement/animation and patrol rules. Private stream audit optionally uses `--spawn-positions` to compare actual slot5 registers after the deterministic jet displacement. Not a full frame replay.
+
+Classic flight: `godot --headless --path . --script res://tests/test_classic_player_flight.gd`; 256 speeds, steering transitions and 65,536 scroll accumulator cases. Original active-frame formula comparison is separately recorded; CI does not prove entire replay parity.

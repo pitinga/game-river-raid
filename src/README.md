@@ -15,3 +15,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_object_placement.gd`: pure nominal spawn X, facing and width scale, separate from movement and presentation. QA encoder in tests only. Not integrated into provisional model.
 
 - `domain/classic_motion_sequence.gd` and `domain/classic_enemy_motion.gd`: independent pure movement PRNG and per-slot enemy update. Caller owns frame phase, seed, activation and collision latch; no dependency on terrain stream, controls or presentation. Not integrated.
+
+- `domain/classic_player_flight.gd` and `domain/classic_scroll.gd`: pure active digital flight state transition and independent fixed-point vertical accumulator. No mode/collision scheduling or provisional model integration.
