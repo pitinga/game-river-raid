@@ -13,3 +13,5 @@ V01A straight player: independent geometric bands in logical units, shared Scale
 V01B: Player renderer accepts explicit signed bank visual value (default 0); compositor supplies sign of world vx without modifying it. Shared geometry, mirrored bank art, fixed nose and unchanged model/hitbox. Timing fidelity pending M2-06.
 
 V02A player_loss_renderer owns static fragment geometry and explicit visual phase enum; composition selects phase, defaults to unchanged flight. No timer or event detection in renderer. Preview-only until life-cycle timing is resolved in M2-06. No hidden live player.
+
+M204: retro_geometry.gd maps local logical rects to shared scale and clips to field. Individual modules own shape/palette. Compositor sends explicit side/rotor pose, flash/blast preview; no timers or writes to model. Dynamic timing remains M2-06.

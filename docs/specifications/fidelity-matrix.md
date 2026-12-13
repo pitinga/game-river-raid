@@ -79,3 +79,5 @@ V01B: recorte player-right frame30880 reclassificado como reto. Referência dire
 V01B CI 49131098683 SUCCESS, capturas comparadas e proprietário aprovou ('Ok. Prosseguir'). V01 concluído quanto às três poses. V02A candidato: [perda de vida](v02-player-loss.md), referência 96+80 frames e máscara 7×11/12 células. Arte e fases explícitas em preview; gatilho e duração real exigem revisão dinâmica M2-06; CI/avaliação visual pendentes.
 
 V02A: CI 49132521725 SUCCESS, fixture e composição real comparadas com recorte restrito frame5516; 63×66, 648 pixels RGB232/232/74, XOR0; ausência zero. Validação da arte, não da ativação em gameplay. Aceite visual pendente, V02B em M2-06.
+
+V03–V15: [lote visual candidato](m204-visual-batch.md) consolidado a pedido do proprietário. V01 aprovado e V02A verificado; uma CI gráfica para todo o lote. Não confundir previews de efeitos com dinâmica em jogo. Comparações reais pendentes.

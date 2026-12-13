@@ -4,7 +4,7 @@ After import, run `godot --headless --path . --script res://tests/test_model.gd`
 
 M2 scale regression: `godot --headless --path . --script res://tests/test_render_scale.gd`. Verifies mapping, round trip, anchor and mirrored layout; not visual fidelity approval.
 
-M2 independent rendering fixture: `godot --path . --rendering-method gl_compatibility --script res://tests/capture_render_fixture.gd -- /tmp/river-fixtures player`. Omit the final case name to capture all 20. Requires a real GL backend (use Xvfb on Linux CI); PNGs and report.json contain only provisional product art, not original media. Metrics refer to foreground regions, not automatic original-fidelity approval.
+M2 independent rendering fixture: `godot --path . --rendering-method gl_compatibility --script res://tests/capture_render_fixture.gd -- /tmp/river-fixtures player`. Omit the final case name to capture all 54. Requires a real GL backend (use Xvfb on Linux CI); PNGs and report.json contain only provisional product art, not original media. Metrics refer to foreground regions, not automatic original-fidelity approval.
 
 Structural characterization: `characterize_model.gd` serializes every selected tick/state; `characterize_screen.gd` captures six full-screen scenarios at three sizes with real GL. Run the same scripts at the immutable checkpoint and candidate, compare state JSON and decoded/captured image files. This is bounded regression evidence, not exhaustive proof of fidelity.
 
@@ -21,3 +21,5 @@ V01A: fixture player contract 63×78/2430 foreground pixels/RGB232,232,74 and ce
 V01B: `test_player_bank.gd -- FIXTURE_DIRECTORY OUTPUT_DIRECTORY` uses real GL and five integrated steering states, exact fixture masks, shared anchor and world state parity; CI RED on pre-bank revision then GREEN. Fixtures player_left/player_right 45×84/1998 pixels. Original frames stay private.
 
 V02A: `test_player_loss_preview.gd -- FIXTURE_DIRECTORY` validates three GL-captured phase masks at matched anchor, exact rest of scene, and absence; `negative-control` substitutes flight for fragments and must fail. Four new fixtures are explicit previews, not life-loss simulation. Normal flight gameplay stays unchanged.
+
+M204 batch: new dimensions, 14 isolated/composed sprite comparisons, mirrors, HUD and palette, revised visibility masks without font exceptions. Historical RED test pinned to pre-batch commit; screen comparison m204-panel protects exact controls while permitting intended game panel changes. Full original comparisons private; no original masks in CI.

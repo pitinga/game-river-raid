@@ -17,7 +17,7 @@ permissions:
 jobs:
   prototype:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -76,10 +76,10 @@ jobs:
           cmp "$RUNNER_TEMP/old-state.json" "$RUNNER_TEMP/new-state.json"
           test "$(find "$RUNNER_TEMP/old-screen" -name '*.png' | wc -l)" -eq 18
           test "$(find "$RUNNER_TEMP/new-screen" -name '*.png' | wc -l)" -eq 18
-          timeout 120s godot --headless --path . --script res://tests/compare_screen_captures.gd -- "$RUNNER_TEMP/old-screen" "$RUNNER_TEMP/new-screen" v01-player 2>&1 | tee /tmp/m203-pixel-compare.log
-          grep -E '^M2 V01 screen comparison: 18/18 accepted, [1-9][0-9]* changed, only player allowed$' /tmp/m203-pixel-compare.log
+          timeout 120s godot --headless --path . --script res://tests/compare_screen_captures.gd -- "$RUNNER_TEMP/old-screen" "$RUNNER_TEMP/new-screen" m204-panel 2>&1 | tee /tmp/m203-pixel-compare.log
+          grep -E '^M204 screen comparison: 18/18 accepted, [1-9][0-9]* changed, only game panel allowed$' /tmp/m203-pixel-compare.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-pixel-compare.log; then exit 1; fi
-          echo "M2 exact model and V01 localized screen comparison PASS"
+          echo "M2 exact model and M204 scoped panel comparison PASS"
           git worktree remove --force "$old"
       - name: Preserve product-only differential diagnostics on failure
         if: failure()
@@ -116,7 +116,7 @@ jobs:
           baseline=37c9d30d275c24a1d0aa16d57d3242b512220a9d
           git fetch --no-tags origin "$baseline"
           git worktree add --detach "$old" "$baseline"
-          cp tests/test_field_visibility.gd "$old/tests/"
+          git show 5608fe57850734f889df18e3b963f41c5458f21b:tests/test_field_visibility.gd > "$old/tests/test_field_visibility.gd"
           timeout 90s godot --headless --path "$old" --editor --import --quit 2>&1 | tee /tmp/m203-visibility-old-import.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-old-import.log; then exit 1; fi
           set +e
@@ -132,7 +132,7 @@ jobs:
             done
           done
           # Same provisional player at pre-visibility baseline: require a real art-contract RED.
-          cp tests/capture_render_fixture.gd "$old/tests/"
+          git show 5608fe57850734f889df18e3b963f41c5458f21b:tests/capture_render_fixture.gd > "$old/tests/capture_render_fixture.gd"
           set +e
           LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path "$old" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/v01-red" player > /tmp/v01-red.log 2>&1
           player_rc=$?
@@ -149,16 +149,33 @@ jobs:
         run: |
           set -euo pipefail
           command -v xvfb-run
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/g01-fixtures.log
-          grep -Fx 'M2 render fixtures: 20' /tmp/g01-fixtures.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/g01-fixtures.log
+          grep -Fx 'M2 render fixtures: 54' /tmp/g01-fixtures.log
           grep -Fx 'V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74' /tmp/g01-fixtures.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-fixtures.log; then exit 1; fi
-          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 20
+          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 54
           test -s "$RUNNER_TEMP/render-fixtures/report.json"
           grep -Fx 'V01B banked fixture PASS: player_left 45x84, 1998 pixels' /tmp/g01-fixtures.log
           grep -Fx 'V01B banked fixture PASS: player_right 45x84, 1998 pixels' /tmp/g01-fixtures.log
           grep -Fx 'V02 fragments fixture PASS: 63x66, 648 pixels' /tmp/g01-fixtures.log
           grep -Fx 'V02 absent fixture PASS: zero pixels' /tmp/g01-fixtures.log
+      - name: Validate remaining classic components
+        run: |
+          set -euo pipefail
+          timeout 120s godot --headless --path . --script res://tests/test_retro_batch.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/m204-batch.log
+          grep -Fx 'M204 batch: 14 entity comparisons, 0 failures' /tmp/m204-batch.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m204-batch.log; then exit 1; fi
+      - name: Archive batch captures even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m204-visual-batch
+          path: |
+            ${{ runner.temp }}/render-fixtures/
+            /tmp/m204-batch.log
+            /tmp/g01-fixtures.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify V02 phase composition and negative control
         run: |
           set -euo pipefail

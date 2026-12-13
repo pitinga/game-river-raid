@@ -57,3 +57,5 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 **M2-04 / V01:** concluído e aprovado pelo proprietário (CI 49131098683). **V02A:** [efeito visual de fragmentação e ausência](docs/specifications/v02-player-loss.md), candidato de renderização isolada/composta; CI e aceite pendentes. V02B integração com ciclo de perda de vida e timing depende de M2-06, sem alteração de jogabilidade nesta etapa.
 
 **V02A:** CI 49132521725 SUCCESS, PNGs reais verificados (648 pixels, XOR0 contra amostra original; ausência zero). Aceite visual pendente. V02B continua M2-06. Próximo V03 navio após aceite.
+
+**M2-04 / V03–V15:** [lote visual candidato](docs/specifications/m204-visual-batch.md), uma revisão e CI gráfica; aprovação visual pendente. V02B, V10/V11 ativação e demais mudanças temporais permanecem M2-06, adaptação M3.

@@ -17,10 +17,11 @@ func rgb_at(bytes: PackedByteArray, i: int, r: int, g: int, b: int) -> bool:
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size()!=2 and not (args.size()==3 and args[2]=="v01-player"):
+	if args.size()!=2 and not (args.size()==3 and args[2] in ["v01-player","m204-panel"]):
 		quit(1)
 		return
-	var allow_player := args.size()==3
+	var allow_player := args.size()==3 and args[2]=="v01-player"
+	var allow_panel := args.size()==3 and args[2]=="m204-panel"
 	var names := DirAccess.get_files_at(args[0])
 	var other := DirAccess.get_files_at(args[1])
 	if names != other or names.size()!=18:
@@ -52,6 +53,13 @@ func _initialize() -> void:
 		var unexpected := 0
 		var bounds := Rect2i()
 		var region := player_region(before.get_size(),name)
+		if allow_panel:
+			var size := before.get_size()
+			var factor := minf(float(size.x)/1920.0,float(size.y)/1080.0)
+			var offset := (Vector2(size)-Vector2(1920,1080)*factor)*0.5
+			var panel_x := 192.0 if name.ends_with("-swapped_pressed.png") else 288.0
+			var origin := offset+Vector2(panel_x*factor,0)
+			region=Rect2i(Vector2i(roundi(origin.x),roundi(origin.y)),Vector2i(roundi(1440*factor),roundi(1080*factor)))
 		for y in range(before.get_height()):
 			for x in range(before.get_width()):
 				var i := (y*before.get_width()+x)*4
@@ -61,13 +69,15 @@ func _initialize() -> void:
 				var rect := Rect2i(pixel,Vector2i.ONE)
 				bounds = rect if count==0 else bounds.merge(rect)
 				count += 1
-				if not (allow_player and region.has_point(pixel) and (rgb_at(a,i,255,225,91) or rgb_at(b,i,232,232,74))):
+				if not ((allow_panel and region.has_point(pixel)) or (allow_player and region.has_point(pixel) and (rgb_at(a,i,255,225,91) or rgb_at(b,i,232,232,74)))):
 					unexpected += 1
 		if unexpected==0:
 			accepted += 1
 		print("PIXELS %s: %s count=%d unexpected=%d bounds=%s" % ["PASS" if unexpected==0 else "FAIL",name,count,unexpected,str(bounds)])
-	if allow_player:
+	if allow_panel:
+		print("M204 screen comparison: %d/18 accepted, %d changed, only game panel allowed" % [accepted,changed])
+	elif allow_player:
 		print("M2 V01 screen comparison: %d/18 accepted, %d changed, only player allowed" % [accepted,changed])
 	else:
 		print("M2 pixel comparison: %d/18 identical" % accepted)
-	quit(0 if accepted==18 and (not allow_player or changed>0) else 1)
+	quit(0 if accepted==18 and (not (allow_player or allow_panel) or changed>0) else 1)

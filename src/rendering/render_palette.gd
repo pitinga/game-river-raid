@@ -1,6 +1,6 @@
 extends RefCounted
-## Baseline provisional colors: retro fidelity is a later stage.
-const COLORS := {"water":Color("#245d98"), "land":Color("#527842"), "shore":Color("#b3a75b"), "hud":Color("#142432"), "ink":Color("#f1e1b5")}
+## Measured classic palette; flash is an explicit presentation preview.
+const COLORS := {"water":Color("#2d32b8"), "land":Color("#6e9c42"), "island":Color("#355f18"), "flash":Color("#a71a1a"), "hud":Color("#8e8e8e"), "ink":Color("#e8e84a")}
 
 static func label_at(canvas: CanvasItem, font: Font, text: String, p: Vector2, size: int, color: Color = Color.WHITE) -> void:
 	canvas.draw_string(font, p, text, HORIZONTAL_ALIGNMENT_LEFT, -1.0, size, color)

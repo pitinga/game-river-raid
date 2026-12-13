@@ -121,6 +121,11 @@ func _run() -> void:
 				quit(1)
 				return
 			print("V02 absent fixture PASS: zero pixels")
+		var dimensions := {"boat":Vector2i(144,48),"boat_reflected":Vector2i(144,48),"helicopter":Vector2i(72,60),"helicopter_reflected":Vector2i(72,60),"helicopter_phase1":Vector2i(72,60),"helicopter_phase1_reflected":Vector2i(72,60),"enemy_jet":Vector2i(72,36),"enemy_jet_reflected":Vector2i(72,36),"fuel":Vector2i(63,144),"house":Vector2i(144,114),"projectile":Vector2i(9,48),"bridge_intact":Vector2i(1440,156),"bridge_open":Vector2i(1440,156),"blast_early":Vector2i(144,72),"blast_late":Vector2i(108,48)}
+		if dimensions.has(name) and bounds.size!=dimensions[name]:
+			push_error("M204 dimension FAIL: %s %s expected %s" % [name,str(bounds.size),str(dimensions[name])])
+			quit(1)
+			return
 		if image.save_png(out.path_join(name+".png")) != OK:
 			push_error("Cannot save fixture: " + name)
 			quit(1)

@@ -1,0 +1,63 @@
+extends SceneTree
+const PANEL := Vector2i(1440,1080)
+const BG := Color("#101820")
+const CASES := {"boat":"composite_boat","boat_reflected":"composite_boat_reflected","helicopter":"composite_heli","helicopter_reflected":"composite_heli_reflected","helicopter_phase1":"composite_heli_phase1","helicopter_phase1_reflected":"composite_heli_phase1_reflected","enemy_jet":"composite_jet","fuel":"composite_fuel","house":"composite_house","bridge_intact":"composite_bridge","bridge_open":"composite_bridge_open","projectile":"composite_projectile","blast_early":"composite_blast_early","blast_late":"composite_blast_late"}
+var failures := 0
+
+func check(ok: bool, label: String) -> void:
+	if not ok:
+		failures+=1
+		print("M204 FAIL: "+label)
+
+func load_image(folder: String, name: String) -> Image:
+	var result := Image.load_from_file(folder.path_join(name+".png"))
+	assert(result!=null and not result.is_empty() and result.get_size()==PANEL)
+	result.convert(Image.FORMAT_RGBA8)
+	return result
+
+func _initialize() -> void:
+	var args := OS.get_cmdline_user_args()
+	if args.size()!=1:
+		quit(1)
+		return
+	var folder := args[0]
+	var empty := load_image(folder,"composite_empty")
+	for name in CASES:
+		var isolated := load_image(folder,name)
+		var integrated := load_image(folder,CASES[name])
+		var mismatched := 0
+		var ink := 0
+		# All fixtures share logical center (80,80). Only the entity region is
+		# expected to change; outside it the same synthetic scene is rendered.
+		var region := Rect2i(0,384,1440,192)
+		for y in range(region.position.y,region.end.y):
+			for x in range(region.position.x,region.end.x):
+				var c := isolated.get_pixel(x,y)
+				if c!=BG:
+					ink+=1
+					if c!=integrated.get_pixel(x,y):
+						mismatched+=1
+				elif integrated.get_pixel(x,y)!=empty.get_pixel(x,y):
+					mismatched+=1
+		check(ink>0 and mismatched==0,str(name)+" isolated/composed pixels")
+		print("M204 entity %s ink=%d mismatched=%d" % [name,ink,mismatched])
+	for pair in [["boat","boat_reflected"],["helicopter","helicopter_reflected"],["helicopter_phase1","helicopter_phase1_reflected"],["enemy_jet","enemy_jet_reflected"]]:
+		var left := load_image(folder,pair[0])
+		var right := load_image(folder,pair[1])
+		left.flip_x()
+		check(left.get_data()==right.get_data() and load_image(folder,pair[0]).get_data()!=right.get_data(),"mirror "+str(pair[0]))
+	var hud := load_image(folder,"hud_full")
+	var low := load_image(folder,"hud_low")
+	var empty_hud := load_image(folder,"hud_empty")
+	check(hud.get_pixel(5,970).is_equal_approx(Color("#8e8e8e")),"HUD gray")
+	check(hud.get_data()!=low.get_data() and low.get_data()!=empty_hud.get_data(),"HUD varies")
+	for name in ["hud_full","hud_low","hud_empty"]:
+		var a := load_image(folder,name)
+		var b := load_image(folder,"composite_"+name)
+		check(a.get_region(Rect2i(0,960,1440,120)).get_data()==b.get_region(Rect2i(0,960,1440,120)).get_data(),"HUD composed "+name)
+	var terrain := load_image(folder,"terrain")
+	var flash := load_image(folder,"terrain_flash")
+	check(terrain.get_pixel(720,400).is_equal_approx(Color("#2d32b8")) and flash.get_pixel(720,400).is_equal_approx(Color("#a71a1a")),"water/flash palette")
+	check(terrain.get_pixel(5,400).is_equal_approx(Color("#6e9c42")),"land palette")
+	print("M204 batch: %d entity comparisons, %d failures" % [CASES.size(),failures])
+	quit(0 if failures==0 else 1)

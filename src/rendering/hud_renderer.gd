@@ -1,12 +1,25 @@
 extends RefCounted
 const Palette = preload("res://src/rendering/render_palette.gd")
+const Scale = preload("res://src/rendering/render_scale.gd")
+const BLACK := Color("#000000")
+const YELLOW := Color("#e8e84a")
+const HUD := Rect2(120,480,720,60)
+const GAUGE := Rect2(384,488,192,44)
 
-static func draw(canvas: CanvasItem, score: int, lives: int, fuel: float, sector: int, font: Font) -> void:
-	canvas.draw_rect(Rect2(120,480,720,60),Palette.COLORS.hud)
-	Palette.label_at(canvas, font, "SCORE %06d"%score,Vector2(136,515),22,Palette.COLORS.ink)
-	Palette.label_at(canvas, font, "LIVES %d"%lives,Vector2(338,515),22,Palette.COLORS.ink)
-	Palette.label_at(canvas, font, "FUEL",Vector2(490,503),16,Palette.COLORS.ink)
-	canvas.draw_rect(Rect2(490,510,160,14),Color("#324651"))
-	canvas.draw_rect(Rect2(490,510,160*fuel/100.0,14),Color("#d95c42") if fuel<25.0 else Color("#cdd768"))
-	Palette.label_at(canvas, font, "S%02d"%sector,Vector2(750,515),22,Palette.COLORS.ink)
+static func centered(canvas: CanvasItem, font: Font, value: String, center: Vector2, size: int, color: Color) -> void:
+	var width := font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
+	Palette.label_at(canvas,font,value,center-Vector2(width*0.5,0),size,color)
 
+static func draw(canvas: CanvasItem, score: int, lives: int, fuel: float, _sector: int, font: Font) -> void:
+	canvas.draw_rect(HUD,Palette.COLORS.hud)
+	centered(canvas,font,str(lives),Vector2(252,518),26,YELLOW)
+	centered(canvas,font,"%06d"%score,Vector2(704,518),26,YELLOW)
+	canvas.draw_rect(GAUGE,BLACK,false,2)
+	centered(canvas,font,"E",Vector2(400,507),14,BLACK)
+	centered(canvas,font,"1/2",Vector2(480,507),14,BLACK)
+	centered(canvas,font,"F",Vector2(560,507),14,BLACK)
+	for i in range(9):
+		var x := lerpf(400,560,float(i)/8.0)
+		canvas.draw_rect(Rect2(x-1,510,2,4 if i%2 else 7),BLACK)
+	var needle := lerpf(400,560,clampf(fuel,0,100)/100.0)
+	canvas.draw_rect(Rect2(needle-2,516,4,11),Color("#fcfc54"))
