@@ -1,5 +1,8 @@
 # Handoff
 
+## M2-04 — R2 individual review: V12 rejected
+Owner explicitly rejected V12 HUD R2 and requested next component. Numerals were moved toward the gauge but placement is not approved; specific further adjustment not stated. V09 and V11 remain rejected; V06 approved, V05 existing reflected evidence accepted. Next V13 terminal, then pause. No source changes, merge or release.
+
 ## M2-04 — R2 individual review: V11 rejected
 Owner explicitly rejected V11 terrain R2 and requested next component. Keep open: original and Godot scenarios not synchronized; visible island/bank geometry and color transition differences. Rejection reason not further specified. V09 remains rejected, V06 approved, V05 existing reflected evidence accepted. Next V12 HUD, then V13 terminal and pause. No source changes, merge or release.
 
