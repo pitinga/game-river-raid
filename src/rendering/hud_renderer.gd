@@ -4,7 +4,7 @@ const Scale = preload("res://src/rendering/render_scale.gd")
 const BLACK := Color("#000000")
 const YELLOW := Color("#e8e84a")
 const HUD := Rect2(120,480,720,60)
-const GAUGE := Rect2(384,488,192,44)
+const GAUGE := Rect2(392,487.5,175.5,45)
 const NUMBER_GAP := 12.0
 const NUMBER_CELL := 3.0
 const DIGITS := [
@@ -32,20 +32,48 @@ static func numbers(canvas: CanvasItem, value: String, edge: float, right_aligne
 				if glyph[row].substr(column,1)=="1":
 					canvas.draw_rect(Rect2(Vector2(x+float(index*6+column)*NUMBER_CELL,y+float(row)*NUMBER_CELL),Vector2.ONE*NUMBER_CELL),YELLOW)
 
-static func centered(canvas: CanvasItem, font: Font, value: String, center: Vector2, size: int, color: Color) -> void:
-	var width := font.get_string_size(value,HORIZONTAL_ALIGNMENT_LEFT,-1,size).x
-	Palette.label_at(canvas,font,value,center-Vector2(width*0.5,0),size,color)
+# Native logical gauge: 39 clocks by 15 scanlines. Draw geometric strokes
+# on the same calibrated X9/Y6 grid as the field, not a scaled system font.
+static func gauge_part(canvas: CanvasItem, x: int, y: int, w: int, h: int, color: Color = BLACK) -> void:
+	canvas.draw_rect(Rect2(GAUGE.position+Vector2(x,y)*Scale.LEGACY_PER_UNIT,Vector2(w,h)*Scale.LEGACY_PER_UNIT),color)
 
-static func draw(canvas: CanvasItem, score: int, lives: int, fuel: float, _sector: int, font: Font) -> void:
+static func gauge_letter(canvas: CanvasItem, x: int, bottom: bool) -> void:
+	gauge_part(canvas,x,6,1,7)
+	gauge_part(canvas,x,6,4,1)
+	gauge_part(canvas,x,9,3,1)
+	if bottom:
+		gauge_part(canvas,x,12,4,1)
+
+static func gauge_fraction(canvas: CanvasItem) -> void:
+	# 1, diagonal separator and 2 are separate geometric components.
+	gauge_part(canvas,16,3,1,5)
+	gauge_part(canvas,15,4,1,1)
+	gauge_part(canvas,15,7,3,1)
+	for i in range(8):
+		gauge_part(canvas,22-i,4+i,2,1)
+	gauge_part(canvas,21,8,3,1)
+	gauge_part(canvas,23,9,1,1)
+	gauge_part(canvas,21,10,3,1)
+	gauge_part(canvas,21,11,1,1)
+	gauge_part(canvas,21,12,3,1)
+
+static func draw_gauge(canvas: CanvasItem, fuel: float) -> void:
+	gauge_part(canvas,0,0,39,1)
+	gauge_part(canvas,0,14,39,1)
+	gauge_part(canvas,0,1,1,13)
+	gauge_part(canvas,38,1,1,13)
+	gauge_part(canvas,3,1,2,3)
+	gauge_part(canvas,19,1,1,3)
+	gauge_part(canvas,34,1,2,3)
+	gauge_letter(canvas,3,true)
+	gauge_letter(canvas,31,false)
+	gauge_fraction(canvas)
+	var needle_x := 3+mini(31,floori(clampf(fuel,0.0,100.0)*32.0/100.0))
+	gauge_part(canvas,needle_x,4,2,10,Color("#fcfc54"))
+
+static func draw(canvas: CanvasItem, score: int, lives: int, fuel: float, _sector: int, _font: Font) -> void:
 	canvas.draw_rect(HUD,Palette.COLORS.hud)
+	canvas.draw_rect(Rect2(HUD.position,Vector2(HUD.size.x,Scale.LEGACY_PER_UNIT.y)),BLACK)
 	numbers(canvas,str(maxi(0,lives)),GAUGE.position.x-NUMBER_GAP,true)
 	numbers(canvas,"%06d"%score,GAUGE.end.x+NUMBER_GAP,false)
-	canvas.draw_rect(GAUGE,BLACK,false,2)
-	centered(canvas,font,"E",Vector2(400,507),14,BLACK)
-	centered(canvas,font,"1/2",Vector2(480,507),14,BLACK)
-	centered(canvas,font,"F",Vector2(560,507),14,BLACK)
-	for i in range(9):
-		var x := lerpf(400,560,float(i)/8.0)
-		canvas.draw_rect(Rect2(x-1,510,2,4 if i%2 else 7),BLACK)
-	var needle := lerpf(400,560,clampf(fuel,0,100)/100.0)
-	canvas.draw_rect(Rect2(needle-2,516,4,11),Color("#fcfc54"))
+	draw_gauge(canvas,fuel)

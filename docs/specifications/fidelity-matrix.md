@@ -81,3 +81,6 @@ V01B CI 49131098683 SUCCESS, capturas comparadas e proprietário aprovou ('Ok. P
 V02A: CI 49132521725 SUCCESS, fixture e composição real comparadas com recorte restrito frame5516; 63×66, 648 pixels RGB232/232/74, XOR0; ausência zero. Validação da arte, não da ativação em gameplay. Aceite visual pendente, V02B em M2-06.
 
 V03–V15: [lote visual candidato](m204-visual-batch.md) consolidado a pedido do proprietário. V01 aprovado e V02A verificado; uma CI gráfica para todo o lote. Não confundir previews de efeitos com dinâmica em jogo. Comparações reais pendentes.
+
+## Critério normativo posterior — igualdade lógica (2026-12-13)
+Por determinação do proprietário, substituir todas as tolerâncias ou metas de aproximação visual anteriores por zero células RGB/ocupação divergentes em estados correspondentes. Aprovações anteriores não dispensam a nova auditoria. Exceções autorizadas: PAUSE e organização de pontuação/vidas. Não classificar falta de referência, cenário diferente ou preview de evento como igualdade. A CI pública testa regressões; comparação original real executada no ambiente restrito, sem importar mídia original. V11 precisa de geração de geometria compatível com o original (não apenas arredondamento visual); rever fronteiras com M2-06 e manter modelo/renderização desacoplados. A M2-04 não pode ser encerrada com essa divergência.

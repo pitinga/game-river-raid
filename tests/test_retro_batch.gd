@@ -51,7 +51,7 @@ func _initialize() -> void:
 	var empty_hud := load_image(folder,"hud_empty")
 	check(hud.get_pixel(5,970).is_equal_approx(Color("#8e8e8e")),"HUD gray")
 	check(hud.get_data()!=low.get_data() and low.get_data()!=empty_hud.get_data(),"HUD varies")
-	for name in ["hud_full","hud_low","hud_empty"]:
+	for name in ["hud_full","hud_low","hud_empty","hud_reference"]:
 		var a := load_image(folder,name)
 		var b := load_image(folder,"composite_"+name)
 		check(a.get_region(Rect2i(0,960,1440,120)).get_data()==b.get_region(Rect2i(0,960,1440,120)).get_data(),"HUD composed "+name)
@@ -76,8 +76,25 @@ func _initialize() -> void:
 	check(open_context.get_pixel(720,480).is_equal_approx(Color("#2d32b8")) and red_context.get_pixel(720,480).is_equal_approx(Color("#a71a1a")),"bridge opening follows water color")
 	check(open_context.get_pixel(575,480).is_equal_approx(Color("#e8e84a")) and open_context.get_pixel(576,480).is_equal_approx(Color("#2d32b8")) and open_context.get_pixel(863,480).is_equal_approx(Color("#2d32b8")) and open_context.get_pixel(864,480).is_equal_approx(Color("#e8e84a")),"bridge opening 32 logical units")
 	# Number cells: actual visible horizontal gaps for sample lives 3 and score 004910.
-	check(hud.get_pixel(503,1008).is_equal_approx(Color("#e8e84a")) and hud.get_pixel(504,1008).is_equal_approx(Color("#8e8e8e")),"lives right edge aligned")
-	check(hud.get_pixel(936,1008).is_equal_approx(Color("#e8e84a")) and hud.get_pixel(935,1008).is_equal_approx(Color("#8e8e8e")),"score left edge aligned")
+	check(hud.get_pixel(519,1008).is_equal_approx(Color("#e8e84a")) and hud.get_pixel(520,1008).is_equal_approx(Color("#8e8e8e")),"lives right edge aligned")
+	check(hud.get_pixel(919,1008).is_equal_approx(Color("#e8e84a")) and hud.get_pixel(918,1008).is_equal_approx(Color("#8e8e8e")),"score left edge aligned")
+	# Check the measured native gauge bounds and a matched fuel state.
+	var matched_hud := load_image(folder,"hud_reference")
+	check(matched_hud.get_pixel(10,960)==Color.BLACK and matched_hud.get_pixel(10,966).is_equal_approx(Color("#8e8e8e")),"HUD single logical separator")
+	var gauge := Rect2i(544,975,351,90)
+	var needle := Rect2i(778,999,18,60)
+	var gauge_errors := 0
+	var yellow_count := 0
+	for y in range(gauge.position.y,gauge.end.y):
+		for x in range(gauge.position.x,gauge.end.x):
+			var c := matched_hud.get_pixel(x,y)
+			if c==Color("#fcfc54"):
+				yellow_count+=1
+			if needle.has_point(Vector2i(x,y)) and c!=Color("#fcfc54"):
+				gauge_errors+=1
+			if (x<gauge.position.x+9 or x>=gauge.end.x-9 or y<gauge.position.y+6 or y>=gauge.end.y-6) and c!=Color.BLACK:
+				gauge_errors+=1
+	check(gauge_errors==0 and yellow_count==1080,"native gauge frame and matched fuel needle")
 	var pause := load_image(folder,"composite_pause")
 	var terminal := load_image(folder,"composite_end")
 	# Actual GL raster: field is 1440x960; black panel is 600x160.
