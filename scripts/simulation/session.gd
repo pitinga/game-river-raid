@@ -1,6 +1,7 @@
 extends RefCounted
 ## Tool-only deterministic session. No network, no synthetic game state.
 const Model = preload("res://src/model.gd")
+const View = preload("res://src/rendering/view_projection.gd")
 const MAX_TICKS := 360000
 const MAX_COMMANDS := 10000
 var model: Model = Model.new()
@@ -49,23 +50,23 @@ func advance(steer: float, throttle: float, fire: bool) -> void:
 	model.step(steer, throttle, fire)
 	frame += 1
 
-func observe() -> Dictionary:
+func observe(anchor: float = View.PLAYER_SCREEN_Y) -> Dictionary:
 	var objects: Array[Dictionary] = []
 	for key in model.blocks.keys():
 		var obj: Dictionary = model.blocks[key]
-		var y := model.screen_y(float(obj.z))
-		if y < 0.0 or y >= Model.VIEW_H:
+		var y := View.screen_y(model.distance, float(obj.z), anchor)
+		if y < 0.0 or y >= View.FIELD_HEIGHT:
 			continue
 		objects.append({"id":int(key),"kind":str(obj.kind),"x":model.object_x(obj),"y":y,"destroyed":model.destroyed.has(key)})
 	var terrain: Array[Dictionary] = []
-	for row in range(0, int(Model.VIEW_H), 4):
-		var z := model.distance + Model.PLAYER_Y - float(row)
+	for row in range(0, int(View.FIELD_HEIGHT), 4):
+		var z := View.world_z(model.distance, float(row), anchor)
 		terrain.append({"y":row,"river_width":model.lane_width(z),"island_width":model.island_width(z)})
 	return {
 		"frame":frame,"tick":model.tick,"seed":model.seed_value,
-		"distance":model.distance,"x":model.x,"y":Model.PLAYER_Y,
+		"distance":model.distance,"x":model.x,"y":anchor,
 		"vx":model.vx,"speed":model.speed,"fuel":model.fuel,"score":model.score,
 		"lives":model.lives,"sector":model.sector,"ended":model.ended,
-		"immune":model.immune,"projectile":{"active":model.shot_live,"x":model.shot.x,"y":model.screen_y(model.shot.y)},
+		"immune":model.immune,"projectile":{"active":model.shot_live,"x":model.shot.x,"y":View.screen_y(model.distance, model.shot.y, anchor)},
 		"objects":objects,"terrain":terrain
 	}

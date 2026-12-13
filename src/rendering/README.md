@@ -1,3 +1,5 @@
 # Rendering
 
 Baseline renderer modules (not final retro artwork). game_renderer.gd composes the individual stateless draw calls; render_scale.gd defines the logical-to-panel transform; render_palette.gd owns provisional shared colors. CanvasItem drawing is called only inside a draw callback. No renderer writes the simulation state. Future Retro/Enhanced implementations must share the same logical geometry and model. Missing explosion/directional phase rendering is an explicit fidelity gap, not a placeholder claimed as implemented.
+
+`view_projection.gd` owns field height and player screen anchor. Model owns world-space position, collision, projectile range and generation buffer. All visual projection uses the shared anchor; changing it must not alter simulation. Default 141 preserves baseline; alternate 148.5 is tested as projection only.

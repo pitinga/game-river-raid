@@ -95,6 +95,17 @@ jobs:
           name: m203-product-render-fixtures
           path: ${{ runner.temp }}/render-fixtures/
           retention-days: 7
+      - name: Prepare video tooling
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+          ffmpeg -hide_banner -encoders > /tmp/m203-encoders.txt
+          grep -w libx264 /tmp/m203-encoders.txt
       - name: Exercise headless and graphical trace and video
         run: |
           set -euo pipefail

@@ -27,7 +27,12 @@ func _initialize() -> void:
 		session.advance(steer,0.0,true)
 		repeat.advance(steer,0.0,true)
 		direct.step(steer,0.0,true)
-		check(session.observe() == repeat.observe(), "repeat deterministic observation")
+		var baseline := session.observe()
+		var lower_view := session.observe(148.5)
+		check(lower_view.y == 148.5 and baseline.y == 141.0, "alternate camera observation")
+		for field in ["distance","x","vx","speed","fuel","score","lives","sector","tick","ended"]:
+			check(baseline[field] == lower_view[field], "camera-independent " + field)
+		check(session.observe() == repeat.observe(), "alternate projection does not mutate model")
 		check(session.model.distance == direct.distance and session.model.x == direct.x and session.model.fuel == direct.fuel and session.model.score == direct.score and session.model.lives == direct.lives and session.model.blocks == direct.blocks, "same production model")
 	check(session.frame == 120, "frame count even after game over")
 	session.reset(1982)

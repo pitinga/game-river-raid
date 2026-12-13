@@ -1,6 +1,7 @@
 extends RefCounted
 ## Production composition: render only, never mutate the model.
 const Model = preload("res://src/model.gd")
+const View = preload("res://src/rendering/view_projection.gd")
 const Scale = preload("res://src/rendering/render_scale.gd")
 const Terrain = preload("res://src/rendering/terrain_renderer.gd")
 const Bridge = preload("res://src/rendering/bridge_renderer.gd")
@@ -14,11 +15,11 @@ const Projectile = preload("res://src/rendering/projectile_renderer.gd")
 const Hud = preload("res://src/rendering/hud_renderer.gd")
 const Overlay = preload("res://src/rendering/overlay_renderer.gd")
 
-static func draw(canvas: CanvasItem, m: Model, font: Font) -> void:
-	Terrain.draw(canvas, m)
+static func draw(canvas: CanvasItem, m: Model, font: Font, anchor: float = View.PLAYER_SCREEN_Y) -> void:
+	Terrain.draw(canvas, m, anchor)
 	for key in m.blocks.keys():
 		var o: Dictionary = m.blocks[key]
-		var p := Scale.world(m, m.object_x(o), float(o.z))
+		var p := Scale.world(m, m.object_x(o), float(o.z), anchor)
 		if p.y < -16.0 or p.y > 496.0:
 			continue
 		var kind: String = o.kind
@@ -33,8 +34,8 @@ static func draw(canvas: CanvasItem, m: Model, font: Font) -> void:
 			"jet": EnemyJet.draw(canvas, p)
 			"fuel": Fuel.draw(canvas, p, font)
 			"house": House.draw(canvas, p)
-	Player.draw(canvas, Scale.world(m, m.x, m.distance), m.immune <= 0.0 or m.tick % 8 < 4)
+	Player.draw(canvas, Scale.world(m, m.x, m.distance, anchor), m.immune <= 0.0 or m.tick % 8 < 4)
 	if m.shot_live:
-		Projectile.draw(canvas, Scale.world(m, m.shot.x, m.shot.y))
+		Projectile.draw(canvas, Scale.world(m, m.shot.x, m.shot.y, anchor))
 	Hud.draw(canvas, m.score, m.lives, m.fuel, m.sector, font)
 	Overlay.draw(canvas, m.paused, m.ended, font)

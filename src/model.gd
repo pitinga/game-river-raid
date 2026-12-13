@@ -1,8 +1,9 @@
 extends RefCounted
 ## Independent behavioral prototype. World units are normalized arcade coordinates.
 const W: float = 160.0
-const VIEW_H: float = 160.0
-const PLAYER_Y: float = 141.0
+## World-space budgets, independent of camera geometry.
+const BUFFER_FORWARD: float = 224.0
+const PROJECTILE_MAX_AHEAD: float = 147.0
 const BLOCK: float = 32.0
 const SECTION: float = 512.0
 const STEP: float = 1.0 / 60.0
@@ -143,7 +144,7 @@ func object_half(kind: String) -> Vector2:
 
 func ensure_buffer() -> void:
 	var lo := floori((distance - 64.0) / BLOCK)
-	var hi := floori((distance + VIEW_H + 64.0) / BLOCK)
+	var hi := floori((distance + BUFFER_FORWARD) / BLOCK)
 	for i in range(lo, hi + 1):
 		if not blocks.has(i):
 			blocks[i] = make_block(i)
@@ -247,7 +248,7 @@ func _update_projectile(fire: bool) -> void:
 			destroyed[best_id] = true
 			add_points(best_id, int(SCORES[blocks[best_id].kind]))
 			shot_live = false
-		elif shot.y > distance + PLAYER_Y + 6.0:
+		elif shot.y > distance + PROJECTILE_MAX_AHEAD:
 			shot_live = false
 
 func _apply_contacts_and_fuel() -> bool:
@@ -277,5 +278,3 @@ func _advance_checkpoint() -> void:
 		sector = new_sector
 	ensure_buffer()
 
-func screen_y(z: float) -> float:
-	return PLAYER_Y - (z - distance)

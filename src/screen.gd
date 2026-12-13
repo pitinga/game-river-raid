@@ -1,5 +1,6 @@
 extends Node2D
 const Model = preload("res://src/model.gd")
+const View = preload("res://src/rendering/view_projection.gd")
 const Controls = preload("res://src/controls/control_layout.gd")
 const ControlsRenderer = preload("res://src/controls/controls_renderer.gd")
 const Scale = preload("res://src/rendering/render_scale.gd")
@@ -11,6 +12,7 @@ var mouse_action: String = ""
 var swapped := false
 var scale_factor: float = 1.0
 var offset := Vector2.ZERO
+var player_screen_y: float = View.PLAYER_SCREEN_Y
 var font: Font = ThemeDB.fallback_font
 
 func _ready() -> void:
@@ -127,4 +129,4 @@ func _draw() -> void:
 	draw_game()
 
 func draw_game() -> void:
-	GameRenderer.draw(self, m, font)
+	GameRenderer.draw(self, m, font, player_screen_y)

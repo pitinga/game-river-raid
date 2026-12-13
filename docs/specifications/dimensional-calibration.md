@@ -48,3 +48,7 @@ As medidas de silhueta são objetivos, não dimensões já desenhadas. O protót
 ## Contratos e validação
 
 render_scale.gd é a única fonte de transformação; funções novas de referência e escala uniforme de dispositivo, sem alterar a aritmética produtiva previamente validada. tests/test_render_scale.gd verifica extents, registro e tamanhos representativos; CI diferencial continua exigindo zero mudanças nos 2.226 estados e 18 imagens de produto enquanto não houver mudança artística intencional. A estrutura anterior passou 49118396138 (18/18 pixels idênticos, 14 fixtures, zero falhas de modelo/controles/escala; V-Sync virtual warning). Não executar busca nem refazer acervo. Próximo: matriz M2-03C, comparação dimensional dos desenhos existentes, critérios e trabalho isolado no avião em M2-04.
+
+## Independência da câmera — correção de arquitetura
+
+O modelo não conhece mais a altura/âncora do viewport. view_projection.gd contém a projeção pura e Screen fornece a âncora a todos os renderizadores, incluindo terreno, objetos e projétil. O limite do projétil (147 unidades à frente) e buffer de geração (224 unidades à frente) preservam as regras anteriores como constantes de mundo, não derivadas da câmera. A posição visual padrão 141 é mantida para comparar com checkpoint; avaliar 148,5 (±1) em M2-04 como mudança estritamente visual. A hipótese de alterar colisões para deslocar a câmera foi rejeitada pelo proprietário. Testes exigem projeção alternativa sem mudança da simulação; alteração de física somente se sustentada por benchmark independente.

@@ -1,6 +1,7 @@
 extends SceneTree
 const Scale = preload("res://src/rendering/render_scale.gd")
 const Model = preload("res://src/model.gd")
+const View = preload("res://src/rendering/view_projection.gd")
 var failures := 0
 
 func check(ok: bool, name: String) -> void:
@@ -50,5 +51,13 @@ func _initialize() -> void:
 	check(is_equal_approx(Scale.device_factor(Vector2(1280,720)), 2.0/3.0), "720p uniform scale")
 	check(is_equal_approx(Scale.device_factor(Vector2(2400,1080)), 1.0), "wide display uniform scale")
 	check(is_equal_approx(Scale.device_factor(Vector2(2560,1440)), 4.0/3.0), "1440p uniform scale")
+	# The camera can shift every projected entity without affecting world-space rules.
+	var lower_anchor := 148.5
+	check(View.screen_y(100.0,100.0,lower_anchor) == lower_anchor, "lower player anchor")
+	check(View.screen_y(100.0,130.0,lower_anchor) - View.screen_y(100.0,130.0) == 7.5, "obstacle shifts with camera")
+	check(View.world_z(100.0,0.0,lower_anchor) - View.world_z(100.0,0.0) == 7.5, "additional forward visibility")
+	check(View.world_z(100.0,View.screen_y(100.0,135.0,lower_anchor),lower_anchor) == 135.0, "projection inverse")
+	check(Scale.world(m,m.x,m.distance,lower_anchor).y - Scale.world(m,m.x,m.distance).y == 22.5, "legacy camera shift")
+	check(Model.PROJECTILE_MAX_AHEAD == 147.0 and Model.BUFFER_FORWARD == 224.0, "world budgets independent of camera")
 	print("M2 render scale failures: %d" % failures)
 	quit(0 if failures == 0 else 1)
