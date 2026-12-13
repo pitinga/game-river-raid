@@ -68,6 +68,16 @@ func _initialize() -> void:
 	check(bridge.get_pixel(720,423).is_equal_approx(Color("#7c2c00")),"bridge deck end cap")
 	check(bridge.get_pixel(720,477).is_equal_approx(Color("#bbbb35")),"bridge middle stripe")
 	check(load_image(folder,"bridge_open").get_pixel(720,477).is_equal_approx(BG),"bridge open center")
+	# Bridge context at a real generated checkpoint, not a wide river fixture.
+	var context := load_image(folder,"composite_bridge_context")
+	var open_context := load_image(folder,"composite_bridge_context_open")
+	var red_context := load_image(folder,"composite_bridge_context_flash")
+	check(context.get_pixel(20,390).is_equal_approx(Color("#6e9c42")) and context.get_pixel(20,570).is_equal_approx(Color("#355f18")),"bridge palette transition across checkpoint")
+	check(open_context.get_pixel(720,480).is_equal_approx(Color("#2d32b8")) and red_context.get_pixel(720,480).is_equal_approx(Color("#a71a1a")),"bridge opening follows water color")
+	check(open_context.get_pixel(575,480).is_equal_approx(Color("#e8e84a")) and open_context.get_pixel(576,480).is_equal_approx(Color("#2d32b8")) and open_context.get_pixel(863,480).is_equal_approx(Color("#2d32b8")) and open_context.get_pixel(864,480).is_equal_approx(Color("#e8e84a")),"bridge opening 32 logical units")
+	# Number cells: actual visible horizontal gaps for sample lives 3 and score 004910.
+	check(hud.get_pixel(503,1008).is_equal_approx(Color("#e8e84a")) and hud.get_pixel(504,1008).is_equal_approx(Color("#8e8e8e")),"lives right edge aligned")
+	check(hud.get_pixel(936,1008).is_equal_approx(Color("#e8e84a")) and hud.get_pixel(935,1008).is_equal_approx(Color("#8e8e8e")),"score left edge aligned")
 	var pause := load_image(folder,"composite_pause")
 	var terminal := load_image(folder,"composite_end")
 	# Actual GL raster: field is 1440x960; black panel is 600x160.

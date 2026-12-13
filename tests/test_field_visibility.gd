@@ -116,10 +116,12 @@ func _run() -> void:
 	var narrow_b := color_mask(terrain_b,Rect2i(FIELD.position.x,735,FIELD.size.x,1),["#2d32b8"]).count(1)
 	var wide_a := color_mask(terrain_a,Rect2i(FIELD.position.x,402,FIELD.size.x,1),["#2d32b8"]).count(1)
 	var wide_b := color_mask(terrain_b,Rect2i(FIELD.position.x,447,FIELD.size.x,1),["#2d32b8"]).count(1)
-	# Terrain is sampled every two logical rows; preserve the historical projection tolerance.
-	check(absi(narrow_a-288)<=12 and absi(narrow_b-288)<=12 and absi(narrow_a-narrow_b)<=4,"terrain narrow corridor")
-	var expected_wide := roundi(model.lane_width(544.0)*9.0)
-	check(absi(wide_a-expected_wide)<=18 and absi(wide_b-expected_wide)<=18 and wide_a>narrow_a and wide_b>narrow_b,"terrain wider corridor")
+	# Native horizontal steps are 4 units per bank; world-aligned paired rows.
+	check(narrow_a==288 and narrow_b==288,"terrain narrow corridor")
+	var exact_width := model.lane_width(543.0)
+	var expected_wide := roundi(exact_width/8.0)*72
+	check(wide_a==expected_wide and wide_b==expected_wide and wide_a>narrow_a and wide_b>narrow_b,"terrain wider corridor")
+	check(absf(float(expected_wide)/9.0-exact_width)<=4.0,"visual quantization bounded")
 	check(model.distance==470.0 and model.tick==0 and model.lives==3 and model.score==0,"capture leaves world unchanged")
 	print("M2 field visibility: %d edge cases, %d entity pairs, 2 terrain rows, %d failures" % [edges,pairs,failures])
 	quit(0 if failures==0 else 1)
