@@ -14,7 +14,7 @@ jobs:
     runs-on: ubuntu-22.04
     timeout-minutes: 15
     env:
-      PRIVATE_HEAD: '4ec16e99c1057e63ce82045b32af673260eb2879'
+      PRIVATE_HEAD: '0ea50b105d4b0df68c839729b3c44ef9eb32f389'
     steps:
       - name: Prepare pinned dependencies before receiving restricted material
         run: |
@@ -87,6 +87,8 @@ jobs:
           s=pathlib.Path(sys.argv[1]).read_text(errors="replace")
           for line,fn in re.findall(r'File "[^"\n]*river-raid-curate-crops\.py", line (\d+), in (\w+)',s)[-5:]:
               print("Crop line "+line+" function "+fn)
+          for label,reason in re.findall(r"Invalid crop: ([a-z0-9-]{1,64}) \((monochrome|projectile not fully visible)\)",s):
+              print("Invalid reference region: "+label+" ("+reason+")")
           print("Crop extraction failed")
           PY
             exit 1
