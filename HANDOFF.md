@@ -1,5 +1,8 @@
 # Handoff
 
+## M2 — stream candidate CI verified
+Verified candidate 7315b2c: renderer CI 49157812897 and synthetic CI 49157812923 SUCCESS. Owner-approved HMOVE exception remains documentary only. Next priority: independently compare actual product-only 398-event Godot export with private no-loss reference; then implement narrow HMOVE comparison rule, geometry and object placement. Actual GDScript/reference comparison not yet executed. No code changes, no new CI intentionally triggered, no integration/merge/release.
+
 ## M2 — owner-approved HMOVE blanking exception
 Owner explicitly approved the proposed technical visual exclusion on 2026-12-13. Reference assembly 6ac9171 contains HMOVE writes in the display kernel; the observed eight black columns are consistent with TIA horizontal blanking, not proof that every row/frame is affected. Do not render this hardware artifact in Godot. Retain full 160x160 coordinate system and logic; no crop/rescale/shift. Exclude only independently confirmed blanked cells in x0..7, record provenance and exclusion/comparison counts per frame/row; no inference from black pixels alone or candidate mismatch. Zero RGB differences everywhere else; insufficient evidence NOT_VERIFIED. AGENTS and visual/replay/terrain contracts updated; this supersedes earlier blanket no-exclusion language only for this technical case. No comparator or gameplay code modified, no CI triggered intentionally, RC-04 still open for implementation and evidence. No merge/release.
 
