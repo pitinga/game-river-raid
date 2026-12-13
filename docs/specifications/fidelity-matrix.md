@@ -71,3 +71,5 @@ V01A: CI 49126375201 SUCCESS; medidas reais aprovadas tecnicamente, comparação
 V01A revisão 2: desenho próprio com asas mais altas/recortadas, fuselagem estreita e cauda escalonada. Diagnóstico geométrico previsto IoU91,49%, ainda não medido em novas capturas; CI e aceite visual pendentes. Não avançar V01B.
 
 V01A revisão 3: cauda com três pontas separadas, mantendo medidas e área. Novo teste de espaçamento; validação GL e aceite pendentes.
+
+V01A R3: CI 49129816494 SUCCESS; fixture e captura integrada verificadas, ambas máscara alinhada idêntica à amostra reta (2430 pixels de interseção/união, XOR0), cor e dimensão exatas. Aprovação do formato de comparação com fundo comum registrada em AGENTS; aceite visual do componente ainda pendente. Escopo: uma pose reta, não fidelidade global.
