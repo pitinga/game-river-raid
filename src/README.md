@@ -17,3 +17,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_motion_sequence.gd` and `domain/classic_enemy_motion.gd`: independent pure movement PRNG and per-slot enemy update. Caller owns frame phase, seed, activation and collision latch; no dependency on terrain stream, controls or presentation. Not integrated.
 
 - `domain/classic_player_flight.gd` and `domain/classic_scroll.gd`: pure active digital flight state transition and independent fixed-point vertical accumulator. No mode/collision scheduling or provisional model integration.
+
+- `domain/classic_fuel.gd`, `domain/classic_missile.gd`, `domain/classic_score.gd`: pure active-tick transitions; external collision/contact latches, death scheduling and sound are not implemented here. No integration.

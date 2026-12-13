@@ -33,3 +33,5 @@ Classic nominal placement: `godot --headless --path . --script res://tests/test_
 Classic movement: `godot --headless --path . --script res://tests/test_classic_enemy_motion.gd`; all 256 PRNG states, activation cadence, wrap, movement/animation and patrol rules. Private stream audit optionally uses `--spawn-positions` to compare actual slot5 registers after the deterministic jet displacement. Not a full frame replay.
 
 Classic flight: `godot --headless --path . --script res://tests/test_classic_player_flight.gd`; 256 speeds, steering transitions and 65,536 scroll accumulator cases. Original active-frame formula comparison is separately recorded; CI does not prove entire replay parity.
+
+Classic combat/fuel: `godot --headless --path . --script res://tests/test_classic_combat_fuel.gd`; exhaustive 65,536 fuel inputs with and without refuel, missile boundaries/latched hits, scoring/bonus/overflow. Does not validate physical collision detection.

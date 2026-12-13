@@ -90,10 +90,14 @@ static func checkpoint_after_loss(current: Checkpoint, rng: int, front_light: bo
 		tail_light: bool, tail_road: bool, section_end: bool) -> Checkpoint:
 	assert(current != null)
 	assert(rng >= 0 and rng <= Sequence.MASK)
-	if front_light == tail_light or tail_road:
+	if front_light == tail_light:
 		return make_checkpoint(current.level, current.seed, current.previous_seed)
 	if not section_end:
-		return make_checkpoint(next_level(current.level), rng, current.seed)
+		if tail_road:
+			return make_checkpoint(next_level(current.level), rng, current.seed)
+		return make_checkpoint(current.level, current.seed, current.previous_seed)
+	if tail_road:
+		return make_checkpoint(current.level, current.seed, current.previous_seed)
 	# The original decrement maps 46 to 48 on the 47/48 difficulty cycle.
 	assert(current.level > 1)
 	var prior_level: int = current.level - 1
