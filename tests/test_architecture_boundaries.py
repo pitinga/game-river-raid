@@ -37,11 +37,37 @@ def cycles(graph):
     return errors
 
 
+DOMAIN_ROOTS = {"src/model.gd", "src/terrain_sequence.gd", "src/classic_world_stream.gd"}
+
+
+def domain_violations(graph):
+    # Closed allowlist: new domain modules must be under src/domain or registered.
+    def domain(path):
+        return path in DOMAIN_ROOTS or path.startswith("src/domain/")
+    violations = []
+    for path, deps in graph.items():
+        if domain(path):
+            violations.extend((path, dep) for dep in deps if not domain(dep) or dep not in graph)
+    return sorted(violations)
+
+
 class ArchitectureBoundaries(unittest.TestCase):
     def test_domain_has_no_presentation_dependency(self):
         graph = dependency_graph()
-        self.assertIn("src/model.gd", graph)
-        self.assertEqual(graph["src/model.gd"], set())
+        self.assertTrue(DOMAIN_ROOTS <= graph.keys())
+        self.assertEqual(domain_violations(graph), [])
+
+    def test_domain_dependency_negative_controls(self):
+        graph = {"src/model.gd":{"src/domain/physics.gd"},
+                 "src/domain/physics.gd":{"src/terrain_sequence.gd"},
+                 "src/terrain_sequence.gd":set(),
+                 "src/classic_world_stream.gd":{"src/terrain_sequence.gd"}}
+        self.assertEqual(domain_violations(graph),[])
+        graph["src/terrain_sequence.gd"].add("src/rendering/view_projection.gd")
+        self.assertEqual(domain_violations(graph),
+                         [("src/terrain_sequence.gd","src/rendering/view_projection.gd")])
+        graph["src/terrain_sequence.gd"]={"src/domain/missing.gd"}
+        self.assertTrue(domain_violations(graph))
 
     def test_pure_geometry_has_no_model_dependency(self):
         graph = dependency_graph()

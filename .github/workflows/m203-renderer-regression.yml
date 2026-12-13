@@ -55,6 +55,8 @@ jobs:
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-smoke.log; then exit 1; fi
       - name: Validate archived ALE input adapter
         run: python3 -B -m unittest discover -s tests -p 'test_ale_trace_adapter.py' -v
+      - name: Validate exact replay comparison negative controls
+        run: python3 -B -m unittest discover -s tests -p 'test_compare_replay.py' -v
       - name: Validate simulation session
         run: |
           set -euo pipefail
