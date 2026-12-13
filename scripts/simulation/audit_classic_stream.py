@@ -12,6 +12,7 @@ from convert_ale_trace import convert
 
 FAMILIES = {4:"jet",5:"heli",6:"heli",7:"boat",8:"bridge",9:"house",10:"fuel"}
 FIELDS = ("level","road","light_land","placed_family")
+POSITION_FIELDS = ("post_jet_coarse_x","post_jet_flags")
 
 
 def extract(stream, trace, result):
@@ -37,7 +38,9 @@ def extract(stream, trace, result):
                 events.append({"frame":frame,"level":row["level"],
                     "road":bool(row["blocks"][5] & 128),
                     "light_land":bool(row["blocks"][5] & 4),
-                    "placed_family":FAMILIES.get(row["ids"][5])})
+                    "placed_family":FAMILIES.get(row["ids"][5]),"mode":row["mode"],
+                    "post_jet_coarse_x":row["coarse_x"][5],
+                    "post_jet_flags":row["flags"][5]})
         previous = row
     if stream.read(1):
         raise ValueError("extra telemetry")
@@ -48,12 +51,13 @@ def extract(stream, trace, result):
             "terminal":previous["terminal"],"loss_frames":losses,"events":events}
 
 
-def compare(reference, candidate):
+def compare(reference, candidate, spawn_positions=False):
     if reference["loss_frames"] or reference["terminal"]:
         raise ValueError("this stream-only gate requires a cold-start no-loss replay")
     observed = reference["events"]
     if not observed:
         raise ValueError("no generation events")
+    fields = FIELDS + POSITION_FIELDS if spawn_positions else FIELDS
     first = None
     differing = 0
     for index, want in enumerate(observed,1):
@@ -65,10 +69,12 @@ def compare(reference, candidate):
             raise ValueError(f"event order mismatch at {index}")
         if want["placed_family"] is None:
             raise ValueError(f"unknown original family at frame {want['frame']}")
-        for field in FIELDS:
+        if spawn_positions and want["placed_family"] == "jet" and want["mode"] != 0:
+            raise ValueError("jet spawn outside active play is not covered")
+        for field in fields:
             if field not in got or type(got[field]) is not type(want[field]):
                 raise ValueError(f"missing or invalid {field} at event {index}")
-        different = [field for field in FIELDS if got[field]!=want[field]]
+        different = [field for field in fields if got[field]!=want[field]]
         if different:
             differing += 1
             if first is None:
@@ -79,7 +85,7 @@ def compare(reference, candidate):
     return {"status":"FAIL" if differing else "PASS_STREAM_OBSERVABLES",
             "compared_events":len(observed),"differing_events":differing,
             "first_difference":first,"full_parity":False,
-            "scope":"level, road, land color and final spawned family only"}
+            "scope":"level, road, land color, family and spawn position/flags after deterministic jet movement" if spawn_positions else "level, road, land color and final spawned family only"}
 
 
 def main():
@@ -90,6 +96,7 @@ def main():
     p.add_argument("--trace-sha256",required=True)
     p.add_argument("--result-sha256",required=True)
     p.add_argument("--candidate-sha256",required=True)
+    p.add_argument("--spawn-positions",action="store_true")
     args = p.parse_args()
     try:
         for name in ("events","trace","result","candidate"):
@@ -99,7 +106,7 @@ def main():
             reference = extract(source,json.loads(args.trace.read_text(encoding="utf-8")),
                                 json.loads(args.result.read_text(encoding="utf-8")))
         with args.candidate.open(encoding="utf-8") as candidate:
-            report = compare(reference,candidate)
+            report = compare(reference,candidate,args.spawn_positions)
         report["reference_frames"] = reference["frames"]
     except (ValueError,TypeError,KeyError,AttributeError,OSError,EOFError) as error:
         report = {"status":"NOT_VERIFIED","reason":str(error),"full_parity":False}

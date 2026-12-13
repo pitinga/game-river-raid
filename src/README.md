@@ -13,3 +13,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_terrain_geometry.gd`: pure integer playfield occupancy, four-pixel bank/island cells, 16 samples per part; no rendering dependency. Not integrated into the provisional production model; physical scanline registration still requires original replay validation.
 
 - `domain/classic_object_placement.gd`: pure nominal spawn X, facing and width scale, separate from movement and presentation. QA encoder in tests only. Not integrated into provisional model.
+
+- `domain/classic_motion_sequence.gd` and `domain/classic_enemy_motion.gd`: independent pure movement PRNG and per-slot enemy update. Caller owns frame phase, seed, activation and collision latch; no dependency on terrain stream, controls or presentation. Not integrated.

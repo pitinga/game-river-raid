@@ -32,6 +32,24 @@ class StreamAudit(unittest.TestCase):
         self.assertEqual(compare(self.reference(),lines([candidate]))["status"],"PASS_STREAM_OBSERVABLES")
         self.assertEqual(compare(self.reference(),lines([dict(candidate,placed_family="heli")]))["status"],"FAIL")
 
+    def test_spawn_positions_require_exact_registers(self):
+        candidate = dict(event=1,level=1,road=False,light_land=True,placed_family="boat",
+                         post_jet_coarse_x=0,post_jet_flags=0)
+        self.assertEqual(compare(self.reference(),lines([candidate]),True)["status"],"PASS_STREAM_OBSERVABLES")
+        changed = dict(candidate,post_jet_flags=16)
+        self.assertEqual(compare(self.reference(),lines([changed]),True)["first_difference"]["field"],"post_jet_flags")
+        del candidate["post_jet_flags"]
+        with self.assertRaises(ValueError):
+            compare(self.reference(),lines([candidate]),True)
+
+    def test_reject_jet_outside_active_mode(self):
+        reference = self.reference()
+        reference["events"][0].update(placed_family="jet",mode=1)
+        candidate = dict(event=1,level=1,road=False,light_land=True,placed_family="jet",
+                         post_jet_coarse_x=0,post_jet_flags=0)
+        with self.assertRaises(ValueError):
+            compare(reference,lines([candidate]),True)
+
     def test_reject_wrong_event_count_and_type(self):
         candidate = dict(event=1,level=1,road=False,light_land=True,placed_family="boat")
         for bad in ([],[candidate,candidate],[dict(candidate,road=0)],[dict(candidate,event=2)]):
