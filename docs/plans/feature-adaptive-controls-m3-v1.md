@@ -88,3 +88,6 @@ Referência dimensional sem insets, com altura 1080: 1920→288+1440+192; 2340�
 - [Plano direcional M3](feature-directional-controls-m3-v1.md), [P02](design-controls-m1-v1.md), [Roadmap](../../ROADMAP.md).
 - Consultadas skills GodotPrompter 2D Essentials, input-handling e engineering-governance create-implementation-plan (adaptador; fonte upstream verificada).
 - Decisões M3-A V2, confirmação de reset e alternância a qualquer momento aprovadas; implementação liberada. Nesta revisão documental não houve alteração de código, execução de testes ou build.
+
+## Implementação inicial (2026-12-14)
+Candidato M3-01/02/05/06 implementado em shell separado; grade 2×2 sob faixas, fallback uniforme estreito, confirmação de reset e FX indisponível. Teste geométrico e captura 128 PNGs adicionados. CI e capturas ainda NOT RUN; M3-03 e calibração física pendentes.

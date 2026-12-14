@@ -23,7 +23,7 @@ jobs:
     uses: ./.github/workflows/search-contracts.yml
   prototype:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -98,6 +98,26 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 2400x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_classic_screen.gd -- "$RUNNER_TEMP/classic-screen" 2>&1 | tee /tmp/classic-screen.log
           grep -Fx 'M2 classic screen capture: 6 images, 0 failures' /tmp/classic-screen.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/classic-screen.log; then exit 1; fi
+      - name: Validate M3 adaptive geometry and capture real control states
+        run: |
+          set -euo pipefail
+          timeout 60s godot --headless --path . --script res://tests/test_m3_adaptive_layout.gd 2>&1 | tee /tmp/m3-layout.log
+          grep -Fx 'M3 layout failures: 0' /tmp/m3-layout.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a -s "-screen 0 2560x1600x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_m3_screen.gd -- "$RUNNER_TEMP/m3-screen" 2>&1 | tee /tmp/m3-screen.log
+          grep -Fx 'M3 real screen captures: 128 images, 0 failures' /tmp/m3-screen.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/m3-layout.log /tmp/m3-screen.log; then exit 1; fi
+          git rev-parse HEAD > "$RUNNER_TEMP/m3-screen/commit.txt"
+      - name: Archive M3 real screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m3-real-screen-candidate
+          path: |
+            ${{ runner.temp }}/m3-screen/
+            /tmp/m3-layout.log
+            /tmp/m3-screen.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify all classic gauge levels and integrated display phase
         run: |
           set -euo pipefail

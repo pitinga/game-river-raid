@@ -1,4 +1,4 @@
-extends "res://src/controls/game_screen.gd"
+extends "res://src/controls/adaptive_game_screen.gd"
 ## Main-scene composition. Collision projection is still domain-only. Retain
 ## the exact pre-update projection for display, then submit audio from the
 ## committed post-update state, once per actual simulation tick.
@@ -80,6 +80,9 @@ func audio_ticks() -> int:
 
 func game_ended() -> bool:
 	return faulted or (_state!=null and _state.terminal_observed)
+
+func is_game_paused() -> bool:
+	return paused
 
 func toggle_pause() -> void:
 	paused=not paused
