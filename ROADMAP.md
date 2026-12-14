@@ -35,7 +35,7 @@ Somente após M3. Produzir alternativas visuais com pequenas variações, aprova
 | Preparação — migração do protótipo | Concluída; main e develop consolidadas em v0.2.0; três PRs integrados e CI aprovado |
 | M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
 | M2 — Fidelidade integral ao jogo original | Concluída e homologada em 2026-12-14; M2-01 a M2-07 concluídas no escopo aprovado; CI, Copilot e APK privada verificados. Licença de distribuição não verificada; 20 workflows e 20 solicitações temporárias retirados da versão candidata; desativação das credenciais do transporte permanece pendência separada. Checkpoint da APK homologada: [checkpoint/m2-classic-20261214](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214). |
-| M3 — Segunda rodada de aprimoramento dos controles | Em andamento: M3-01, [propostas dimensionais A/B](docs/specifications/visual/m3-01-layout-proposal.md); aprovação visual pendente |
+| M3 — Segunda rodada de aprimoramento dos controles | Em andamento: M3-01, [propostas dimensionais A/B V2, ícones aprovados](docs/specifications/visual/m3-01-layout-proposal.md); aprovação visual pendente |
 | M4 — Aprimoramento gráfico | Aguardando M3 |
 
 Testes e APK privada são evidências de cada marco, não marcos adicionais. Publicação e integração no combo exigem autorização separada. [Requisitos](docs/specifications/gameplay-requirements.md). O ROADMAP não substitui fila canônica de issues.

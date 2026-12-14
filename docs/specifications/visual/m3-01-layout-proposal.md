@@ -35,6 +35,18 @@ Para área segura W×H em paisagem, painel 4:3 com altura H e largura 4H/3, sobr
 
 A prancha SVG anterior é uma referência dimensional histórica; seus símbolos de reset/swap/style não são os aprovados. O conjunto de ícones está aprovado; o arranjo A/B e a arte final continuam pendentes.
 
+## Prancha V2 — acabamento e dimensões para escolha
+
+[Referência vetorial V2](m3-01-control-layout-v2.svg), quatro composições: A/B em 16:9, A/B coincidentes em 20:9, e 20:9 invertida. Consulta visual da P02 real (asset e2c0732) confirmou fundo escuro, aros circulares, direcional côncavo 06, disparo vermelho B09, faixa horizontal à esquerda e diagonal à direita. A V2 mantém essa linguagem visual, sem reutilizar recortes compostos: aros metálicos discretos, superfícies escuras circulares, glifos brancos sem texto adicional, FX cinza enquanto indisponível. Logotipo RETRO é apenas marcador esquemático, não aprovação de mudança de marca. Painel do jogo é placeholder 4:3, não imagem de gameplay; arte do jogo permanece intocada. Faixa diagonal como três polígonos contínuos até a borda inferior/externa, sem fragmentos, não cruza área de disparo.
+
+| Layout | Botão visual | Área de toque | Separação mínima entre hitboxes |
+|---|---:|---:|---:|
+| A / 16:9 | Ø72 | 96×96 | 8 px vertical |
+| B / 16:9 | Ø64 | 84×84 | 12 px |
+| A/B / 20:9 | Ø84 | 120×120 | 16 px |
+
+Dimensões no canvas de referência H=1080. Verificação aritmética das quatro composições: retângulos de toque dentro do painel, disjuntos e fora da área de disparo. Não substitui teste de Godot/dispositivo. A recomendada para priorizar ergonomia; B compacta. Sugestão separada: reset por confirmação explícita (não fechar app), troca de estilo apenas pausado após M4. Ambas aguardam aprovação. Não implementar até escolha e aprovação visual.
+
 ## Critérios para fechar M3-01
 
 Escolha da proposta, aprovação de dimensões e referência artística, captura real do baseline e validação normal/invertida em 16:9 e 20:9 com área segura. Depois implementar M3-02..06 em ciclo consolidado. Não executar redesign até aprovação. Não há nova APK, CI, execução Godot ou medição física nesta iteração.

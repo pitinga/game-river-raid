@@ -1,5 +1,8 @@
 # Handoff
 
+## M3-01 — updated complete dimensional reference V2 (2026-12-14)
+Owner requested continuation after approval of P01/R04/S07/M04/M33. Reopened exact P02 asset e2c07327a6215f089c5322312a6becccdeff4713 and M1 design contract; prepared [V2 SVG](docs/specifications/visual/m3-01-control-layout-v2.svg) with approved symbols, circular dark auxiliary buttons, metallic rim, 06/B09-inspired schematic geometry, continuous lower diagonal stripes, and A/B 16:9 plus wide and swapped compositions. Exact reference height 1080, A narrow visual 72/hit 96, B narrow 64/84, wide 84/120; arithmetic checked all four for in-panel disjoint hitboxes clear of fire. Placeholder central field, not actual gameplay or final art; RETRO placeholder not brand change. Remastered FX grey until M4. Updated spec, plan and roadmap; no source, runtime, CI, APK, physical measurements or final visual approval. Next owner selects A/B, then review complete reference; reset confirmation and switching timing proposed, not approved. Preserve v0.2.0 and historical M2 evidence.
+
 ## M3-01 — Remastered icon approved (2026-12-14)
 Owner selected M33: modern flat monitor outline with FX inside, destination Remastered. Final icon set P01 pause/play, R04 power/reset, S07 gamepad-2/swap, M04 CRT TV (destination Classic) and M33 monitor FX (destination Remastered). Single button displays destination, not current mode. Remastered unavailable until M4; no implied HD/4K resolution. Layout A/B, final art, reset confirmation and switching timing still pending; no code, CI or APK changes. Next present complete control reference for approval.
 
