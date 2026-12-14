@@ -74,9 +74,24 @@ jobs:
           run_check /tmp/g01-controls.log 'M1 controls failures: 0' timeout 90s godot --headless --path . --script res://tests/test_controls.gd
           run_check /tmp/g01-render-scale.log 'M2 render scale failures: 0' timeout 90s godot --headless --path . --script res://tests/test_render_scale.gd
           run_check /tmp/g01-smoke.log 'M2 classic application smoke: PASS' timeout 30s godot --headless --verbose --path . --script res://tests/smoke_classic_application.gd
-          if grep -E 'ObjectDB instance.*leaked|Leaked instance:' /tmp/g01-smoke.log /tmp/g01-classic-audio.log /tmp/g01-classic-audio-lifecycle.log /tmp/g01-classic-screen.log /tmp/g01-classic-audio-integration.log; then failures=$((failures+1)); fi
+          run_check /tmp/g01-back-smoke.log 'M2 classic Android Back smoke: PASS' timeout 30s godot --headless --verbose --path . --script res://tests/smoke_classic_application.gd -- back
+          if grep -E 'ObjectDB instance.*leaked|Leaked instance:' /tmp/g01-smoke.log /tmp/g01-back-smoke.log /tmp/g01-classic-audio.log /tmp/g01-classic-audio-lifecycle.log /tmp/g01-classic-screen.log /tmp/g01-classic-audio-integration.log; then failures=$((failures+1)); fi
           echo "Isolated check failures: $failures"
           test "$failures" -eq 0
+      - name: Verify Android Back regression against immutable pre-fix screen
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 1fb7a21eb5dfc02e9c4b5c1a446596595f3dedaa
+          backup="$(mktemp)"
+          cp src/classic_screen.gd "$backup"
+          trap 'cp "$backup" src/classic_screen.gd; rm -f "$backup"' EXIT
+          git show 1fb7a21eb5dfc02e9c4b5c1a446596595f3dedaa:src/classic_screen.gd > src/classic_screen.gd
+          status=0
+          timeout 30s godot --headless --verbose --path . --script res://tests/smoke_classic_application.gd -- back > /tmp/g01-back-red.log 2>&1 || status=$?
+          cat /tmp/g01-back-red.log
+          test "$status" -eq 1
+          grep -F 'Shutdown did not stop input, simulation and audio' /tmp/g01-back-red.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|M2 classic Android Back smoke: PASS' /tmp/g01-back-red.log; then exit 1; fi
       - name: Verify integrated classic screen at approved scales
         run: |
           set -euo pipefail

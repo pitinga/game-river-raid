@@ -32,9 +32,10 @@ func _ready() -> void:
 	_audio=Audio.new()
 	add_child(_audio)
 	super._ready()
-	# Only the real application scene owns the window-close policy.
+	# Only the real application scene owns the desktop/Android quit policy.
 	if get_tree().current_scene==self:
 		get_tree().auto_accept_quit=false
+		get_tree().quit_on_go_back=false
 
 func reset_game() -> void:
 	paused=false
@@ -94,7 +95,7 @@ func _notification(what: int) -> void:
 	super._notification(what)
 	if _shutting_down:
 		return
-	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and get_tree().current_scene==self:
+	if (what==NOTIFICATION_WM_CLOSE_REQUEST or what==NOTIFICATION_WM_GO_BACK_REQUEST) and is_inside_tree() and get_tree().current_scene==self:
 		request_shutdown()
 		return
 	if what==NOTIFICATION_APPLICATION_PAUSED:
@@ -107,7 +108,7 @@ func _notification(what: int) -> void:
 			_audio.resume()
 
 ## Give the mixer time to release its generator playback reference on normal
-## window close. Forced engine termination bypasses this application path.
+## desktop close or Android Back. Forced engine termination bypasses this path.
 func request_shutdown() -> void:
 	if _shutting_down:
 		return
