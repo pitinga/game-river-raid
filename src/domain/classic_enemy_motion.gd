@@ -11,6 +11,11 @@ class Update:
 	var left: bool
 	var patrol: bool
 
+## Direct helicopter selection starts at A; a narrow-channel ship
+## substitution starts at B (the original selection decrements the ship ID).
+static func spawn_helicopter(converted_from_boat: bool) -> int:
+	return Shape.HELI_B if converted_from_boat else Shape.HELI_A
+
 static func move_one_pixel(x: int, left: bool) -> int:
 	assert(x >= 0 and x < FIELD_WIDTH)
 	return posmod(x + (-1 if left else 1),FIELD_WIDTH)

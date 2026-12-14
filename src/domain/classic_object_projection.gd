@@ -110,7 +110,8 @@ static func object_mask(s: Core.Snapshot) -> PackedByteArray:
 			Motion.Shape.HOUSE:
 				parts=Shapes.HOUSE_PARTS
 				width=16
-				local_y=6
+				# Native house top is nine lines into its object block.
+				local_y=9
 			Motion.Shape.BRIDGE:
 				parts=Shapes.bridge_parts()
 				width=Shapes.BRIDGE_WIDTH

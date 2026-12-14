@@ -68,6 +68,25 @@ func _initialize() -> void:
 	check(Raster.contacts(Provider.project(state)).missile_slot==5,"partial bridge support contact")
 	state.slots[5].shape=Motion.Shape.EMPTY
 	state.offset=0
+	# A house on land must not set the next newer slot's PF collision latch.
+	# Native slot-local top is nine rows; the former top at six overlapped
+	# the adjacent hardware read window. Check all visible full placements.
+	state.missile_y=180
+	for offset in range(32):
+		state.offset=offset
+		for index in range(1,4):
+			var house := state.slots[index]
+			house.shape=Motion.Shape.HOUSE
+			house.x=0
+			house.scale=2
+			var house_frame := Provider.project(state)
+			var house_hit := Raster.contacts(house_frame)
+			check(house_hit.enemy_terrain[index]==1 and house_hit.enemy_terrain[index+1]==0,"house contact slot isolation")
+			var top: int = offset+32*(4-index)+9
+			if top<160:
+				check(house_frame.object[top*160+5]==1 and house_frame.object[(top-1)*160+5]==0,"house native top")
+			house.shape=Motion.Shape.EMPTY
+	state.offset=0
 	var target := state.slots[2]
 	target.shape=Motion.Shape.FUEL
 	target.x=80

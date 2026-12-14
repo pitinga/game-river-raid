@@ -173,7 +173,7 @@ func _scroll() -> void:
 		s.scale=placed.scale
 		match part.placed_family:
 			"jet": s.shape=Motion.Shape.JET
-			"heli": s.shape=Motion.Shape.HELI_A
+			"heli": s.shape=Motion.spawn_helicopter(part.initial_family=="boat")
 			"boat": s.shape=Motion.Shape.BOAT
 			"bridge": s.shape=Motion.Shape.BRIDGE
 			"house": s.shape=Motion.Shape.HOUSE
