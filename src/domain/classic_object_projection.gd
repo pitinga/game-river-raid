@@ -90,49 +90,64 @@ static func missile_mask(s: Core.Snapshot) -> PackedByteArray:
 
 ## Registration from native block coordinate and measured sprite extents.
 ## Multi-width objects use their authored expanded geometry directly.
+class ObjectLayout:
+	var origin: Vector2i
+	var parts: Array
+	var width: int
+	var reflected: bool
+
+## Shared placement descriptor: geometry and position only, no visual palette.
+static func object_layout(s: Core.Snapshot, index: int) -> ObjectLayout:
+	var slot := s.slots[index]
+	var top: int = s.offset+PART_LINES*(4-index)
+	var x: int = slot.x+int(slot.scale>1)
+	var parts: Array = []
+	var width: int = 8
+	var local_y: int = 0
+	match slot.shape:
+		Motion.Shape.EMPTY: return null
+		Motion.Shape.JET:
+			parts=Shapes.JET_PARTS
+			local_y=14
+		Motion.Shape.HELI_A,Motion.Shape.HELI_B:
+			parts=Shapes.heli_parts(int(slot.shape==Motion.Shape.HELI_B))
+			local_y=13
+		Motion.Shape.BOAT:
+			parts=Shapes.BOAT_PARTS
+			width=16
+			local_y=16
+		Motion.Shape.FUEL:
+			parts=Shapes.fuel_parts()
+			width=8
+			local_y=6
+		Motion.Shape.HOUSE:
+			parts=Shapes.HOUSE_PARTS
+			width=16
+			# Native house top is nine lines into its object block.
+			local_y=9
+		Motion.Shape.BRIDGE:
+			parts=Shapes.bridge_parts()
+			width=Shapes.BRIDGE_WIDTH
+			local_y=8
+		Motion.Shape.EXPLOSION_1,Motion.Shape.EXPLOSION_2,Motion.Shape.EXPLOSION_3:
+			var late: bool = slot.shape==Motion.Shape.EXPLOSION_3
+			parts=Shapes.blast_parts(late,slot.scale)
+			width=8*slot.scale
+			local_y=10 if not late else 12
+	var layout := ObjectLayout.new()
+	layout.origin=Vector2i(x,top+local_y)
+	layout.parts=parts
+	layout.width=width
+	layout.reflected=slot.left
+	return layout
+
 static func object_mask(s: Core.Snapshot) -> PackedByteArray:
 	var mask := PackedByteArray()
 	mask.resize(WIDTH*HEIGHT)
 	for index in range(s.slots.size()):
-		var slot := s.slots[index]
-		var top: int = s.offset+PART_LINES*(4-index)
-		var x: int = slot.x+int(slot.scale>1)
-		var parts: Array = []
-		var width: int = 8
-		var local_y: int = 0
-		match slot.shape:
-			Motion.Shape.EMPTY: continue
-			Motion.Shape.JET:
-				parts=Shapes.JET_PARTS
-				local_y=14
-			Motion.Shape.HELI_A,Motion.Shape.HELI_B:
-				parts=Shapes.heli_parts(int(slot.shape==Motion.Shape.HELI_B))
-				local_y=13
-			Motion.Shape.BOAT:
-				parts=Shapes.BOAT_PARTS
-				width=16
-				local_y=16
-			Motion.Shape.FUEL:
-				parts=Shapes.fuel_parts()
-				width=8
-				local_y=6
-			Motion.Shape.HOUSE:
-				parts=Shapes.HOUSE_PARTS
-				width=16
-				# Native house top is nine lines into its object block.
-				local_y=9
-			Motion.Shape.BRIDGE:
-				parts=Shapes.bridge_parts()
-				width=Shapes.BRIDGE_WIDTH
-				local_y=8
-			Motion.Shape.EXPLOSION_1,Motion.Shape.EXPLOSION_2,Motion.Shape.EXPLOSION_3:
-				var late: bool = slot.shape==Motion.Shape.EXPLOSION_3
-				parts=Shapes.blast_parts(late,slot.scale)
-				width=8*slot.scale
-				local_y=10 if not late else 12
-		# Fuel/house negative-space details use the same authored geometry as
-		# the renderer. Direction flag is retained even for stationary shapes.
-		mask=stamp(mask,Vector2i(x,top+local_y),parts,width,slot.left,true)
+		var layout := object_layout(s,index)
+		if layout!=null:
+			mask=stamp(mask,layout.origin,layout.parts,layout.width,layout.reflected,true)
 	return mask
 
 static func project(s: Core.Snapshot) -> Raster.Frame:

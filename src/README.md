@@ -33,3 +33,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_effects.gd`: detached deterministic effect counters, advanced by gameplay events and display/tick boundaries. No dependency on playback, rendering or wall-clock time. Native timing compared on all three replays; channel register values and PCM synthesis not implemented.
 
 - `domain/classic_sound_channels.gd`: independent TIA-style channel commands; `classic_effects.gd` owns pre-decay commands in detached effect state. `audio/classic_audio_synth.gd` generates continuous two-voice PCM; `audio/classic_audio_player.gd` is a presentation-only bounded generator adapter, not yet connected to the main scene. See `audio/README.md`.
+
+- `rendering/classic_field_raster.gd`: candidate native 160×160 RGB composition from the pre-update snapshot and masks. Shared geometry-only placement descriptor in the domain; nonlethal fragment visual registration remains separate from collision masks. Not connected to the historical scene. No HMOVE masking or imported media.
