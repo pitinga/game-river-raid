@@ -65,6 +65,7 @@ Referência dimensional sem insets, com altura 1080: 1920→288+1440+192; 2340�
 
 ## 6. Testing
 
+- Matriz detalhada: [128 capturas reais de referência e casos complementares](../specifications/visual/m3-visual-validation-matrix.md); preservar regressão M2. Faixas horizontais na mesma altura em ambos os painéis, ocultas atrás do jogo; avaliar grade 2×2 abaixo das faixas e antes do disparo em 16:9 e maiores.
 - TEST-001: verificar soma exata das larguras, proporção 4:3, cobertura e áreas seguras em 1920x1080, 2340x1080, 2400x1080, 2520x1080 e escalas menores; normal e invertido; cenário estreito sem sobreposição.
 - TEST-002: capturas GL reais em repouso, direção, disparo, ambos, pause/play, reset, swap e seletor; verificar emendas, recortes, fragmentos, inclinação e continuidade da decoração, escala uniforme de símbolos e ausência de pixels do painel sobre jogo.
 - TEST-003: todos os TEST-001..TEST-009 do plano direcional; tocar fora do desenho, inverter sem soltar, diagonal deliberada, ruído vertical, saída do painel e três dedos.

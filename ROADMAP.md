@@ -25,6 +25,8 @@ Somente após M2, preservando as mecânicas aprovadas. Corrigir ressalvas da hom
 **Direcional — prioridade alta:** área de captura ampla, âncora dinâmica no toque inicial, centro apenas visual, arrasto relativo contínuo com prioridade horizontal, zona morta calibrável, reversão sem soltar, multitouch e limpeza segura de estado. Requisitos e testes: [Plano do direcional M3](docs/plans/feature-directional-controls-m3-v1.md). M2 homologou comandos digitais -1/0/+1; calibrar limiares de gesto sem introduzir movimento proporcional ou mudar física.
 **Aceite:** referência visual atualizada aprovada, comparação objetiva e revisão Copilot de capturas reais em 16:9 e 20:9 (repouso, acionamento, inversão, pausa), testes de entrada e homologação física pelo desenvolvedor. Validar também áreas seguras, continuidade do fundo e ausência de recortes indevidos. Não alterar gameplay ou HUD nesta etapa.
 
+**Homologação visual M3:** [matriz de resoluções, estados e capturas reais](docs/specifications/visual/m3-visual-validation-matrix.md). Faixas horizontais alinhadas atrás do painel central; grade 2×2 abaixo delas e acima de disparo em avaliação. Capturas M3 ainda pendentes de implementação.
+
 ## M4 — Aprimoramento gráfico
 Somente após M3. Produzir alternativas visuais com pequenas variações, aprovar direção artística e criar sprites, rio, terreno, pontes, HUD, efeitos e apresentação originais; manter as mecânicas aprovadas. Áudio próprio quando aplicável à apresentação.
 **Aceite:** acabamento visual moderno aprovado, sem regressão de gameplay, desempenho ou controles; revisão independente e APK privada para homologação.

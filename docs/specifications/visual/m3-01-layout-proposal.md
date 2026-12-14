@@ -50,3 +50,7 @@ Dimensões no canvas de referência H=1080. Verificação aritmética das quatro
 ## Critérios para fechar M3-01
 
 Escolha da proposta A e referência dimensional V2 aprovadas. Ainda executar captura real do baseline e validação normal/invertida em 16:9 e 20:9 com área segura. Implementar M3-01..06 conforme referência aprovada, sem redesign adicional não autorizado. Não há nova APK, CI, execução Godot ou medição física nesta iteração.
+
+## Refinamento e validação visual posterior à V2
+
+Ver [matriz de homologação visual](m3-visual-validation-matrix.md): pedido de faixas horizontais continuarem atrás da área do jogo, sem ocupar cabeçalho acima dela. Grade 2×2 abaixo das faixas e acima do disparo é candidata para 16:9 e telas largas, não aprovada definitivamente. Capturas reais por Godot, sem uso de IA generativa como evidência dimensional.
