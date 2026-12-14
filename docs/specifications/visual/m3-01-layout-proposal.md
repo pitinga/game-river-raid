@@ -1,6 +1,6 @@
 # M3-01 — Propostas dimensionais da interface
 
-Status: em avaliação do proprietário. Base: v0.2.0 / 3a7f496a794177ce3e09db4a6c1a90e7c6250244. Referência P02 da M1 preservada. [Prancha vetorial de propostas](m3-01-layout-proposal.svg) — esquema técnico, não captura do jogo nem arte final.
+Status: M3-A V2, confirmação de Reset e alternância a qualquer momento aprovados pelo proprietário em 2026-12-14; implementação e validação real pendentes. Base: v0.2.0 / 3a7f496a794177ce3e09db4a6c1a90e7c6250244. Referência P02 da M1 preservada. [Prancha vetorial de propostas](m3-01-layout-proposal.svg) — esquema técnico, não captura do jogo nem arte final.
 
 ## Baseline medido no código
 
@@ -19,21 +19,21 @@ Para área segura W×H em paisagem, painel 4:3 com altura H e largura 4H/3, sobr
 
 ## Propostas A e B (dimensões em px de referência H=1080, sem insets)
 
-- A (recomendada): painel de disparo estreito de 192 px, coluna única com quatro botões auxiliares; centros locais (96,70/174/278/382), hitbox 96×96 e visual 72×72. Em painéis largos de pelo menos 264 px, grade 2×2, hitbox 120×120, visual 84×84, centros horizontais W/2±68, verticais 94/230. Entre 192 e 264 avaliar coluna adaptativa. Prioridade: reduzir erro de toque, manter visual proporcional e espaço para disparo.
-- B: grade 2×2 em qualquer largura quando viável. No painel 192 px, centros horizontais 48/144 e verticais 76/172, hitbox 84×84 e visual 64×64; 12 px entre áreas. Em painéis largos usar a mesma grade da A. Prioridade: concentrar comandos na parte superior e liberar espaço abaixo.
-- Ordem de leitura: pause/play, reset, swap, style. Símbolos são conceituais e não definitivos; CLASSIC / REMASTERED é a nomenclatura aprovada. Na M3, Remastered indisponível claramente; não simular troca.
+- A (aprovada): painel de disparo estreito de 192 px, coluna única com quatro botões auxiliares; centros locais (96,70/174/278/382), hitbox 96×96 e visual 72×72. Em painéis largos de pelo menos 264 px, grade 2×2, hitbox 120×120, visual 84×84, centros horizontais W/2±68, verticais 94/230. Entre 192 e 264 avaliar coluna adaptativa. Prioridade: reduzir erro de toque, manter visual proporcional e espaço para disparo.
+- B (alternativa descartada): grade 2×2 em qualquer largura quando viável. No painel 192 px, centros horizontais 48/144 e verticais 76/172, hitbox 84×84 e visual 64×64; 12 px entre áreas. Em painéis largos usar a mesma grade da A. Prioridade: concentrar comandos na parte superior e liberar espaço abaixo.
+- Ordem de leitura: pause/play, reset, swap, style. Usar os símbolos definitivos aprovados na seção de iconografia; CLASSIC / REMASTERED é a nomenclatura aprovada. Na M3, Remastered indisponível claramente; não simular troca.
 - Disparo B09 mantém forma circular, centro local horizontal do painel, y570, diâmetro visual/hitbox inicial 140 de referência (a calibrar em playtest). Direcional 06 conserva centro visual na altura y570 e diâmetro aproximado 264, captura ampliada independente do desenho. A e B não introduzem mudanças de física.
 - Faixas amarelo/laranja/vermelho: um traçado paralelo contínuo por painel de disparo, com terminação no limite externo/inferior. Sem recorte intermediário ou fragmento junto ao disparo. Fundo escuro, identidade P02 preservada. Prancha não define textura/logotipo definitivo.
-- Dimensões em pixels não comprovam conforto físico; verificar densidade e área de toque real (buscar alvos de aproximadamente 48 dp quando viável, sem presumir equivalência px/dp). Nenhum valor ou posição individual ainda homologado. Decisão sobre reset deliberado e troca de estilo permanece pendente.
+- Dimensões em pixels não comprovam conforto físico; verificar densidade e área de toque real (buscar alvos de aproximadamente 48 dp quando viável, sem presumir equivalência px/dp). Dimensões da proposta A aprovadas como referência de implementação; conforto físico e calibração permanecem sujeitos a testes. Reset exige confirmação; alternância disponível a qualquer momento após M4.
 
 ## Decisões de iconografia (2026-12-14)
 
 - P01: pause/play (duas barras / triângulo), alternando a ação disponível.
-- R04: símbolo power para reset da partida, nunca sair/desligar a aplicação. Confirmação ainda pendente.
+- R04: símbolo power para reset da partida, nunca sair/desligar a aplicação. Confirmação explícita obrigatória; cancelar preserva o estado da partida.
 - S07: gamepad-2, inversão de painéis.
 - M04: TV clássica (CRT) como ícone do destino Classic. Um único botão alterna a ação exibida: estando em Classic, mostra Remastered; estando em Remastered, mostra Classic. Ícone Remastered M33 aprovado: monitor moderno de tela plana com FX no interior, sem promessa de resolução específica. Rótulo curto de destino é proposta, não decisão aprovada. Até M4, Remastered deve aparecer indisponível, sem troca fictícia.
 
-A prancha SVG anterior é uma referência dimensional histórica; seus símbolos de reset/swap/style não são os aprovados. O conjunto de ícones está aprovado; o arranjo A/B e a arte final continuam pendentes.
+A prancha SVG anterior é uma referência dimensional histórica; seus símbolos de reset/swap/style não são os aprovados. O conjunto de ícones e o arranjo A V2 estão aprovados; acabamento real deve ser comparado à referência na homologação.
 
 ## Prancha V2 — acabamento e dimensões para escolha
 
@@ -45,8 +45,8 @@ A prancha SVG anterior é uma referência dimensional histórica; seus símbolos
 | B / 16:9 | Ø64 | 84×84 | 12 px |
 | A/B / 20:9 | Ø84 | 120×120 | 16 px |
 
-Dimensões no canvas de referência H=1080. Verificação aritmética das quatro composições: retângulos de toque dentro do painel, disjuntos e fora da área de disparo. Não substitui teste de Godot/dispositivo. A recomendada para priorizar ergonomia; B compacta. Sugestão separada: reset por confirmação explícita (não fechar app), troca de estilo apenas pausado após M4. Ambas aguardam aprovação. Não implementar até escolha e aprovação visual.
+Dimensões no canvas de referência H=1080. Verificação aritmética das quatro composições: retângulos de toque dentro do painel, disjuntos e fora da área de disparo. Não substitui teste de Godot/dispositivo. A aprovada para priorizar ergonomia; B descartada. Reset por confirmação explícita (não fechar app); cancelamento preserva a partida. Troca Classic/Remastered a qualquer momento, inclusive durante a partida, quando ambos estiverem disponíveis após M4; sem reinício, pausa forçada ou alteração do estado. A implementação da referência aprovada está liberada.
 
 ## Critérios para fechar M3-01
 
-Escolha da proposta, aprovação de dimensões e referência artística, captura real do baseline e validação normal/invertida em 16:9 e 20:9 com área segura. Depois implementar M3-02..06 em ciclo consolidado. Não executar redesign até aprovação. Não há nova APK, CI, execução Godot ou medição física nesta iteração.
+Escolha da proposta A e referência dimensional V2 aprovadas. Ainda executar captura real do baseline e validação normal/invertida em 16:9 e 20:9 com área segura. Implementar M3-01..06 conforme referência aprovada, sem redesign adicional não autorizado. Não há nova APK, CI, execução Godot ou medição física nesta iteração.
