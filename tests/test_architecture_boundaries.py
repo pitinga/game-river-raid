@@ -5,13 +5,14 @@ import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
 IMPORT = re.compile(r'(?:preload|load)\s*\(\s*["\x27]res://([^"\x27]+)["\x27]')
+EXTENDS = re.compile(r'^\s*extends\s+["\x27]res://([^"\x27]+)["\x27]', re.MULTILINE)
 LEAF_EXCEPTIONS = {"game_renderer.gd", "terrain_renderer.gd"}
 
 
 def dependency_graph():
     return {
         p.relative_to(ROOT).as_posix(): {
-            x for x in IMPORT.findall(p.read_text(encoding="utf-8")) if x.endswith(".gd")
+            x for x in (IMPORT.findall(p.read_text(encoding="utf-8")) + EXTENDS.findall(p.read_text(encoding="utf-8"))) if x.endswith(".gd")
         }
         for p in (ROOT / "src").rglob("*.gd")
     }
@@ -87,6 +88,20 @@ class ArchitectureBoundaries(unittest.TestCase):
 
     def test_no_import_cycle(self):
         self.assertEqual(cycles(dependency_graph()), [])
+
+    def test_main_scene_does_not_depend_on_historical_model(self):
+        self.assertIn('run/main_scene="res://src/classic_screen.tscn"', (ROOT / "project.godot").read_text())
+        self.assertIn('path="res://src/classic_screen.gd"', (ROOT / "src/classic_screen.tscn").read_text())
+        graph = dependency_graph()
+        seen, pending = set(), ["src/classic_screen.gd"]
+        while pending:
+            node = pending.pop()
+            if node not in seen:
+                seen.add(node)
+                pending.extend(graph[node])
+        self.assertIn("src/domain/classic_frame_engine.gd", seen)
+        self.assertIn("src/audio/classic_audio_player.gd", seen)
+        self.assertFalse({"src/screen.gd", "src/model.gd"} & seen)
 
     def test_cycle_detector_negative_control(self):
         self.assertTrue(cycles({"a": {"b"}, "b": {"a"}}))

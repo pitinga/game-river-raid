@@ -4,13 +4,24 @@ extends SceneTree
 const Core = preload("res://src/domain/classic_frame_engine.gd")
 const Provider = preload("res://src/domain/classic_object_projection.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
+const Field = preload("res://src/rendering/classic_field_raster.gd")
 const ACTIONS := [Vector2i(0,0),Vector2i(0,0),Vector2i(0,1),Vector2i(1,0),
 	Vector2i(-1,0),Vector2i(0,-1),Vector2i(1,1),Vector2i(-1,1),Vector2i(1,-1),
 	Vector2i(-1,-1),Vector2i(0,1),Vector2i(1,0),Vector2i(-1,0),Vector2i(0,-1),
 	Vector2i(1,1),Vector2i(-1,1),Vector2i(1,-1),Vector2i(-1,-1)]
 
+var field_output: FileAccess
+var field_frames: int
+var field_failed: bool
+
 func project(s: Core.Snapshot) -> Raster.Frame:
-	return Provider.project(s)
+	var frame := Provider.project(s)
+	if field_output!=null:
+		field_output.store_buffer(Field.render(s,frame).get_data())
+		field_frames+=1
+		if field_output.get_error()!=OK:
+			field_failed=true
+	return frame
 
 func fail(message: String) -> void:
 	push_error(message)
@@ -18,8 +29,8 @@ func fail(message: String) -> void:
 
 func _initialize() -> void:
 	var args := OS.get_cmdline_user_args()
-	if args.size()!=2:
-		fail("expected input and new output paths")
+	if args.size() not in [2,3]:
+		fail("expected input, new state output, optional new RGB stream output")
 		return
 	if FileAccess.file_exists(args[1]):
 		fail("output already exists")
@@ -28,6 +39,14 @@ func _initialize() -> void:
 	if not data is Dictionary or not data.has("runs") or not data.has("frames"):
 		fail("invalid input")
 		return
+	if args.size()==3:
+		if args[1]==args[2] or FileAccess.file_exists(args[2]):
+			fail("RGB output already exists or aliases state output")
+			return
+		field_output=FileAccess.open(args[2],FileAccess.WRITE)
+		if field_output==null:
+			fail("cannot create RGB stream")
+			return
 	var core := Core.new(project,int(data["motion_seed"]),int(data["counter"]),int(data["reserves"]),bool(data["guided"]))
 	var output := FileAccess.open(args[1],FileAccess.WRITE)
 	if output==null:
@@ -43,7 +62,7 @@ func _initialize() -> void:
 			return
 		for i in range(ticks):
 			var direction: Vector2i = ACTIONS[action]
-			if not core.step(direction.x,direction.y,action==1 or action>=10):
+			if not core.step(direction.x,direction.y,action==1 or action>=10) or field_failed:
 				fail("candidate step failed at frame %d" % (frame+1))
 				return
 			frame+=1
@@ -72,6 +91,11 @@ func _initialize() -> void:
 			prior_score=s.score
 			output.store_line(JSON.stringify(row))
 	output.close()
+	if field_output!=null:
+		field_output.close()
+		if field_frames!=frame:
+			fail("RGB projection coverage mismatch")
+			return
 	if frame!=int(data["frames"]):
 		fail("candidate frame count mismatch")
 		return

@@ -63,6 +63,8 @@ jobs:
           run_check /tmp/g01-classic-collision.log 'M2 classic collision failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_collision.gd
           run_check /tmp/g01-classic-combat-fuel.log 'M2 classic combat/fuel failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_combat_fuel.gd
           run_check /tmp/g01-classic-audio.log 'M2 classic audio failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_audio.gd
+          run_check /tmp/g01-classic-screen.log 'M2 classic screen failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_screen.gd
+          run_check /tmp/g01-classic-audio-integration.log 'M2 classic audio integration failures: 0' timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_classic_audio_integration.gd
           run_check /tmp/g01-classic-flight.log 'M2 classic flight failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_player_flight.gd
           run_check /tmp/g01-classic-motion.log 'M2 classic movement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_enemy_motion.gd
           run_check /tmp/g01-classic-placement.log 'M2 classic placement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_object_placement.gd
@@ -73,6 +75,22 @@ jobs:
           run_check /tmp/g01-smoke.log '' timeout 30s godot --headless --path . --quit-after 120
           echo "Isolated check failures: $failures"
           test "$failures" -eq 0
+      - name: Verify integrated classic screen at approved scales
+        run: |
+          set -euo pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 2400x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_classic_screen.gd -- "$RUNNER_TEMP/classic-screen" 2>&1 | tee /tmp/classic-screen.log
+          grep -Fx 'M2 classic screen capture: 6 images, 0 failures' /tmp/classic-screen.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/classic-screen.log; then exit 1; fi
+      - name: Archive integrated product-only screen captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: classic-screen-candidate
+          path: |
+            ${{ runner.temp }}/classic-screen/
+            /tmp/classic-screen.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Validate archived ALE input adapter
         run: python3 -B -m unittest discover -s tests -p 'test_ale_trace_adapter.py' -v
       - name: Validate exact replay comparison negative controls

@@ -20,3 +20,6 @@ godot --headless --path . --script res://tests/export_classic_audio_demo.gd -- /
 17.4 seconds: engine/brake/neutral/accelerate 0–3; shots 3.5–5.5; explosion 6–7; refuel 7.5–9; full 9.5–10.5; low fuel 11–13.1; critical 13.6–14.6; crash 15.1–15.9; exhaustion 16.4–17.4. Gaps are synthetic demonstration separators, not added game delays.
 
 Native reference validation: 72,208 frames, 36,970,496 native PCM values in predicted amplitude sets, isolated stable run lengths and noise sequence checked phase-independently. No sample-by-sample waveform equality claim. See HANDOFF.md for the exact scope and limits.
+
+## Integração ciclo 9
+`classic_screen.gd` usa o adaptador a cada quadro confirmado. Pausa/suspensão libera buffer e preserva fase; reset reinicia sintetizador. Teste de bus real verifica sinal, pausa e retomada. Encerramento abrupto headless pode emitir aviso ObjectDB; dispositivo Android e fase PCM não certificados. As notas anteriores de não integração são históricas.

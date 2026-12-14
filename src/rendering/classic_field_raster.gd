@@ -90,19 +90,37 @@ static func paint_object(image: Image, s: Core.Snapshot, index: int) -> void:
 		if slot.bridge_blast:
 			paint_part(image,layout,part,color,16)
 
+## Binary occupancy is owned by the projection. Fill continuous runs instead
+## of issuing a separate Godot Image call for every one of the 25,600 cells.
+static func paint_mask(image: Image, mask: PackedByteArray, color: Color) -> void:
+	assert(mask.size()==WIDTH*HEIGHT)
+	var cursor: int = mask.find(1)
+	while cursor>=0:
+		@warning_ignore("integer_division")
+		var y: int = cursor/WIDTH
+		var end: int = mask.find(0,cursor)
+		if end<0:
+			end=mask.size()
+		end=mini(end,(y+1)*WIDTH)
+		image.fill_rect(Rect2i(cursor%WIDTH,y,end-cursor,1),color)
+		cursor=mask.find(1,end) if end<mask.size() else -1
+
 static func render(s: Core.Snapshot, frame: Raster.Frame) -> Image:
 	assert(s!=null and frame!=null and frame.terrain.size()==WIDTH*HEIGHT)
 	var image := Image.create_empty(WIDTH,HEIGHT,false,Image.FORMAT_RGB8)
 	var water := Palette.COLORS.flash as Color if s.effects.bridge%2==1 else Palette.COLORS.water as Color
+	image.fill(water)
 	for y in range(HEIGHT):
 		var land := land_color(s,y)
-		for x in range(WIDTH):
-			image.set_pixel(x,y,land if frame.terrain[y*WIDTH+x]!=0 else water)
+		var limit: int = (y+1)*WIDTH
+		var cursor: int = frame.terrain.find(1,y*WIDTH)
+		while cursor>=0 and cursor<limit:
+			var end: int = frame.terrain.find(0,cursor)
+			end=mini(limit,end if end>=0 else limit)
+			image.fill_rect(Rect2i(cursor%WIDTH,y,end-cursor,1),land)
+			cursor=frame.terrain.find(1,end) if end<limit else -1
 	for index in range(s.slots.size()-1,-1,-1):
 		paint_object(image,s,index)
-	for y in range(HEIGHT):
-		for x in range(WIDTH):
-			var cell: int = y*WIDTH+x
-			if frame.player[cell]!=0 or frame.missile[cell]!=0:
-				image.set_pixel(x,y,Palette.COLORS.ink)
+	paint_mask(image,frame.player,Palette.COLORS.ink)
+	paint_mask(image,frame.missile,Palette.COLORS.ink)
 	return image

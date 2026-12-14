@@ -1,7 +1,7 @@
 config_version=5
 [application]
 config/name="River Flight - Classic QA"
-run/main_scene="res://src/screen.tscn"
+run/main_scene="res://src/classic_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 [display]
 window/size/viewport_width=1920

@@ -1,0 +1,121 @@
+extends "res://src/controls/game_screen.gd"
+## Main-scene composition. Collision projection is still domain-only. Retain
+## the exact pre-update projection for display, then submit audio from the
+## committed post-update state, once per actual simulation tick.
+const Core = preload("res://src/domain/classic_frame_engine.gd")
+const Provider = preload("res://src/domain/classic_object_projection.gd")
+const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
+const Field = preload("res://src/rendering/classic_field_raster.gd")
+const Fuel = preload("res://src/domain/classic_fuel.gd")
+const Hud = preload("res://src/rendering/hud_renderer.gd")
+const Overlay = preload("res://src/rendering/overlay_renderer.gd")
+const Audio = preload("res://src/audio/classic_audio_player.gd")
+const MOTION_SEED: int = 196
+const INITIAL_COUNTER: int = 189
+const INITIAL_RESERVES: int = 3
+const GUIDED: bool = true
+var _core: Core
+var _state: Core.Snapshot
+var _pending_state: Core.Snapshot
+var _pending_frame: Raster.Frame
+var _field_image: Image
+var _texture: ImageTexture
+var _audio: Audio
+var _app_suspended: bool
+var paused: bool
+var faulted: bool
+
+func _ready() -> void:
+	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
+	_audio=Audio.new()
+	add_child(_audio)
+	super._ready()
+
+func reset_game() -> void:
+	paused=false
+	faulted=false
+	_pending_state=null
+	_pending_frame=null
+	_core=Core.new(_project,MOTION_SEED,INITIAL_COUNTER,INITIAL_RESERVES,GUIDED)
+	_state=_core.snapshot()
+	present(_state,Provider.project(_state))
+	if _audio!=null:
+		if not _audio.restart():
+			push_warning("Classic audio generator unavailable; simulation continues")
+		if _app_suspended:
+			_audio.suspend()
+	queue_redraw()
+
+func _project(state: Core.Snapshot) -> Raster.Frame:
+	var frame := Provider.project(state)
+	_pending_state=state
+	_pending_frame=frame
+	return frame
+
+func present(state: Core.Snapshot, frame: Raster.Frame) -> void:
+	_field_image=Field.render(state,frame)
+	if _texture==null:
+		_texture=ImageTexture.create_from_image(_field_image)
+	else:
+		_texture.update(_field_image)
+
+func snapshot() -> Core.Snapshot:
+	return _core.snapshot()
+
+func field_image() -> Image:
+	return _field_image.duplicate() as Image
+
+func audio_ticks() -> int:
+	return _audio.generated_ticks if _audio!=null else 0
+
+func game_ended() -> bool:
+	return faulted or (_state!=null and _state.terminal_observed)
+
+func toggle_pause() -> void:
+	paused=not paused
+	clear_inputs()
+	if _audio!=null:
+		if paused:
+			_audio.suspend()
+		elif not _app_suspended and not game_ended():
+			_audio.resume()
+	queue_redraw()
+
+func _notification(what: int) -> void:
+	super._notification(what)
+	if what==NOTIFICATION_APPLICATION_PAUSED:
+		_app_suspended=true
+		if _audio!=null:
+			_audio.suspend()
+	elif what==NOTIFICATION_APPLICATION_RESUMED:
+		_app_suspended=false
+		if _audio!=null and not paused and not game_ended():
+			_audio.resume()
+
+func step_game(steer: int, throttle: int, fire: bool) -> void:
+	if _core==null or paused or _app_suspended or game_ended():
+		return
+	if not _core.step(steer,throttle,fire):
+		faulted=true
+		_pending_state=null
+		_pending_frame=null
+		_audio.suspend()
+		push_error("Classic simulation failed; reset required")
+		return
+	var next := _core.snapshot()
+	if next.frame==_state.frame:
+		return
+	assert(_pending_state!=null and _pending_frame!=null and next.frame==_pending_state.frame+1)
+	_state=next
+	present(_pending_state,_pending_frame)
+	_pending_state=null
+	_pending_frame=null
+	_audio.submit(_state.effects.channel0,_state.effects.channel1)
+	queue_redraw()
+
+func draw_game() -> void:
+	if _texture==null or _state==null:
+		return
+	draw_texture_rect(_texture,Scale.FIELD,false)
+	Hud.draw(self,_state.score,_state.aircraft_remaining,100.0*float(_state.fuel)/float(Fuel.CAPACITY),_state.level,font)
+	Overlay.draw(self,paused,game_ended(),font)

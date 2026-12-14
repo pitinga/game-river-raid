@@ -35,3 +35,6 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_sound_channels.gd`: independent TIA-style channel commands; `classic_effects.gd` owns pre-decay commands in detached effect state. `audio/classic_audio_synth.gd` generates continuous two-voice PCM; `audio/classic_audio_player.gd` is a presentation-only bounded generator adapter, not yet connected to the main scene. See `audio/README.md`.
 
 - `rendering/classic_field_raster.gd`: candidate native 160×160 RGB composition from the pre-update snapshot and masks. Shared geometry-only placement descriptor in the domain; nonlethal fragment visual registration remains separate from collision masks. Not connected to the historical scene. No HMOVE masking or imported media.
+
+## Cena principal clássica (ciclo 9)
+`classic_screen.tscn` / `classic_screen.gd` são a entrada do projeto; `controls/game_screen.gd` compartilha P02 e entrada digital. `screen.tscn`/`screen.gd` e `model.gd` permanecem exclusivamente como baseline histórico para testes. A cena clássica retém projeção pré-update, atualiza textura nearest e consome HUD/áudio após commit, sem dependência reversa. As descrições anteriores de não integração são históricas.
