@@ -26,6 +26,15 @@ Para área segura W×H em paisagem, painel 4:3 com altura H e largura 4H/3, sobr
 - Faixas amarelo/laranja/vermelho: um traçado paralelo contínuo por painel de disparo, com terminação no limite externo/inferior. Sem recorte intermediário ou fragmento junto ao disparo. Fundo escuro, identidade P02 preservada. Prancha não define textura/logotipo definitivo.
 - Dimensões em pixels não comprovam conforto físico; verificar densidade e área de toque real (buscar alvos de aproximadamente 48 dp quando viável, sem presumir equivalência px/dp). Nenhum valor ou posição individual ainda homologado. Decisão sobre reset deliberado e troca de estilo permanece pendente.
 
+## Decisões de iconografia (2026-12-14)
+
+- P01: pause/play (duas barras / triângulo), alternando a ação disponível.
+- R04: símbolo power para reset da partida, nunca sair/desligar a aplicação. Confirmação ainda pendente.
+- S07: gamepad-2, inversão de painéis.
+- M04: TV clássica (CRT) como ícone do destino Classic. Um único botão alterna a ação exibida: estando em Classic, mostra Remastered; estando em Remastered, mostra Classic. Ícone Remastered ainda em avaliação. Rótulo curto de destino é proposta, não decisão aprovada. Até M4, Remastered deve aparecer indisponível, sem troca fictícia.
+
+A prancha SVG anterior é uma referência dimensional histórica; seus símbolos de reset/swap/style não são os aprovados. O arranjo A/B e a arte final continuam pendentes.
+
 ## Critérios para fechar M3-01
 
 Escolha da proposta, aprovação de dimensões e referência artística, captura real do baseline e validação normal/invertida em 16:9 e 20:9 com área segura. Depois implementar M3-02..06 em ciclo consolidado. Não executar redesign até aprovação. Não há nova APK, CI, execução Godot ou medição física nesta iteração.
