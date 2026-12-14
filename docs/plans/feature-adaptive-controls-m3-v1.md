@@ -21,10 +21,10 @@ Baseline de produção homologado pelo proprietário em 2026-12-14: 5f0bda291030
 - REQ-003: direcional conforme DIR-01..DIR-12 do plano específico; gesto relativo com âncora dinâmica por dedo, neutro no toque, captura ampla, prioridade horizontal, reversão sem soltar, multitouch, cancelamento, feedback. M2 usa comandos digitais -1/0/+1; não introduzir entrada analógica ou mudar física. Calibrar zona morta e histerese em testes, sem assumir número definitivo.
 - REQ-004: disparo com área confortável, visual e hitbox coerentes, manter disparo enquanto pressionado, não roubar gesto direcional. Ajustar posição, dimensões e feedback conforme protótipos aprovados e playtest; preservar regra de disparo original.
 - REQ-005: reorganizar pausa/retomar, reset, inversão e novo seletor; ampliar áreas de toque sem colisão, espaçar para evitar acionamento involuntário, manter símbolos legíveis em inglês e consistência de estado. Pausa alterna ícone pause/play; reset requer ação deliberada (proposta: confirmação, a aprovar); inversão troca painéis e limpa gesto, sem inverter significado. Estudar posição superior e arranjo 2x2 ou outra solução responsiva, sem impor aprovação estética.
-- REQ-006: seletor de apresentação, nomes propostos CLASSIC / ENHANCED (alternativa CLASSIC / MODERN), não seletor de dificuldade nem dois jogos. M3 define posição/ícone, interface e estado somente visual: CLASSIC ativo e ENHANCED explicitamente indisponível até M4 implementar e homologar seu renderizador. Não oferecer mudança falsa nem iniciar arte M4. M4 habilita troca de apresentação sem reset/reseed, perda de score, vidas, combustível, posição, progresso ou alteração de tempo/colisão. Preferência local de estilo a persistir quando disponível; fallback CLASSIC. Proposta de permitir troca com jogo pausado para evitar toque acidental, pendente de aprovação.
+- REQ-006: seletor de apresentação, nomenclatura CLASSIC / REMASTERED aprovada pelo proprietário em 2026-12-14, não seletor de dificuldade nem dois jogos. M3 define posição/ícone, interface e estado somente visual: CLASSIC ativo e REMASTERED explicitamente indisponível até M4 implementar e homologar seu renderizador. Não oferecer mudança falsa nem iniciar arte M4. M4 habilita troca de apresentação sem reset/reseed, perda de score, vidas, combustível, posição, progresso ou alteração de tempo/colisão. Preferência local de estilo a persistir quando disponível; fallback CLASSIC. Proposta de permitir troca com jogo pausado para evitar toque acidental, pendente de aprovação.
 - CON-001: motor clássico, ticks 60 Hz, RNG, ocupação/colisão, movimento, HUD, PCM e regras M2 preservados; replay com mesma sequência digital produz estado idêntico. A arte central moderna, HUD moderno e sons modernos ficam fora da M3.
 - CON-002: um layout calculado compartilhado por desenho e hit-testing; evitar coordenadas duplicadas e estado de apresentação no domínio. Manter legado apenas como baseline isolado de QA. Sem novas dependências, alteração de runtime, publicação ou treinamento.
-- CON-003: referência visual M3 e decisões pendentes devem ser aprovadas antes de redesign; não presumir aprovação de nomes, dimensões individuais, posição, confirmação de reset ou momento de troca.
+- CON-003: referência visual M3 e decisões pendentes devem ser aprovadas antes de redesign; não presumir aprovação de dimensões individuais, posição, confirmação de reset ou momento de troca.
 
 ## 2. Implementation Steps
 
@@ -35,7 +35,7 @@ Baseline de produção homologado pelo proprietário em 2026-12-14: 5f0bda291030
 | M3-03 | Implementar gesto relativo e captura ampliada segundo plano DIR; regressão neutro, reversão, eixos, diagonais, propriedade de dedo e limpeza. | No | |
 | M3-04 | Propor/calibrar tamanho e posição de disparo, separar hitbox e aparência sem divergência, testar disparo simultâneo com direção e pausa/cancelamento. | No | |
 | M3-05 | Propor/calibrar layout, tamanho e espaçamento de pause/play, reset, swap e seletor. Aprovar tratamento de reset; testar toques, símbolos, inversão e zonas seguras. | No | |
-| M3-06 | Adicionar seletor de apresentação à interface compartilhada, sem arte M4; CLASSIC disponível, ENHANCED indisponível de modo explícito; definir interface para futuros estilos e invariância de estado. | No | |
+| M3-06 | Adicionar seletor de apresentação à interface compartilhada, sem arte M4; CLASSIC disponível, REMASTERED indisponível de modo explícito; definir interface para futuros estilos e invariância de estado. | No | |
 | M3-07 | Integrar shell, layout, input e renderer; executar regressões da M2 e testes visuais/funcionais em múltiplas resoluções e estados. | No | |
 | M3-08 | Comparar capturas reais à referência visual aprovada, parecer efetivo Copilot, tratar bloqueios, exportar APK privada do SHA aprovado e obter aceite físico. | No | |
 
@@ -45,15 +45,15 @@ Referência dimensional sem insets, com altura 1080: 1920→288+1440+192; 2340�
 
 - ALT-001: recorte de imagem integral P02 (atual) — rejeitado para layout adaptativo; referência preservada.
 - ALT-002: recursos de componentes e traçado contínuo de decoração — recomendado; acabamento visual a aprovar.
-- ALT-003: CLASSIC / ENHANCED (recomendado), CLASSIC / MODERN (alternativa). Não usar NEW por perder significado com o tempo.
+- ALT-003: CLASSIC / REMASTERED — escolha definitiva do proprietário em 2026-12-14, pela familiaridade da comunidade gamer. Demais alternativas descartadas.
 - ALT-004: troca durante pausa ou diretamente; decisão de ergonomia/segurança pendente. Não reiniciar jogo.
 
 ## 4. Dependencies
 
 - DEP-001: M2 homologada; concluída.
-- DEP-002: aprovação de referência visual M3, nomes e decisões de ergonomia; pendente.
+- DEP-002: aprovação de referência visual M3 e decisões de ergonomia; pendente.
 - DEP-003: CI público, Copilot, APK privada e validação Android física após implementação.
-- DEP-004: renderizador visual moderno real é M4; só habilitar ENHANCED após disponibilidade e aceite.
+- DEP-004: renderizador visual moderno real é M4; só habilitar REMASTERED após disponibilidade e aceite.
 
 ## 5. Files
 
@@ -69,7 +69,7 @@ Referência dimensional sem insets, com altura 1080: 1920→288+1440+192; 2340�
 - TEST-002: capturas GL reais em repouso, direção, disparo, ambos, pause/play, reset, swap e seletor; verificar emendas, recortes, fragmentos, inclinação e continuidade da decoração, escala uniforme de símbolos e ausência de pixels do painel sobre jogo.
 - TEST-003: todos os TEST-001..TEST-009 do plano direcional; tocar fora do desenho, inverter sem soltar, diagonal deliberada, ruído vertical, saída do painel e três dedos.
 - TEST-004: centros/limites/intervalos entre áreas de toque dos auxiliares e disparo; sem disparo/reset/swap acidental, sem comando preso; limpeza em pause/reset/suspensão/game over/resize/fechamento.
-- TEST-005: CLASSIC inicial; ENHANCED indisponível sem simular sucesso; nenhuma mudança de estado/tick/audio por mera seleção. Na M4, executar equivalência por replay dos dois renderizadores sem alterar estado.
+- TEST-005: CLASSIC inicial; REMASTERED indisponível sem simular sucesso; nenhuma mudança de estado/tick/audio por mera seleção. Na M4, executar equivalência por replay dos dois renderizadores sem alterar estado.
 - TEST-006: regressão da M2 (state replay/arquitetura, RGB central e HUD no mesmo estado/escala calibrada, áudio, lifecycle e smoke Android Back/desktop); exigir igualdade de estado com comandos idênticos e evidência de que mudanças visuais se limitam aos painéis.
 - TEST-007: CI exato SUCCESS, revisão Copilot sem bloqueio e homologação do proprietário em APK privada. Testar conforto real, precisão, disparo simultâneo, auxiliares, troca/inversão e continuidade em telas largas.
 
