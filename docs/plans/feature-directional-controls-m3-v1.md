@@ -2,7 +2,7 @@
 goal: "Melhorar a ergonomia e a previsibilidade do direcional touch na M3"
 version: "1.0"
 date_created: "2026-12-11"
-last_updated: "2026-12-11"
+last_updated: "2026-12-14"
 owner: "Desenvolvedor do projeto"
 status: Planned
 tags: [M3, controls, touch, godot]
@@ -11,6 +11,8 @@ tags: [M3, controls, touch, godot]
 # M3 — Direcional touch: requisitos de implementação
 
 ## Introduction
+
+Complementado pelo [plano consolidado M3](feature-adaptive-controls-m3-v1.md). M2 homologada em 2026-12-14 e sua entrada digital -1/0/+1 deve permanecer; calibração altera somente o reconhecimento de gestos. Baseline atual da composição principal: src/controls/game_screen.gd, src/controls/control_layout.gd e src/controls/controls_renderer.gd; referências anteriores a src/screen.gd são históricas. DEP-001 satisfeita, DEP-002 ainda pendente.
 
 M1 aprovada com ressalvas. Em homologação física, o proprietário relatou dificuldade no uso do direcional: sensação de um joystick minúsculo na mão de um gigante. O centro desenhado deve ser apenas referência visual; arrastar o dedo para os lados deve comandar o avião de maneira confortável. Em 2026-12-11 o proprietário aceitou formalizar a proposta de área ampliada, âncora dinâmica, gesto relativo, zona morta menor e prioridade horizontal. Este plano não autoriza antecipar M3 nem alterar M2.
 
@@ -24,7 +26,7 @@ Baseline observado em src/screen.gd no commit daa38d8046f50dd2bb2555d103ed4eae53
 | DIR-02 | Área de captura ampla no painel dedicado ao direcional, maior que o desenho, respeitando áreas seguras e demais comandos. Não capturar toques iniciados no jogo ou nos outros comandos. |
 | DIR-03 | Toque inicial válido neutro estabelece âncora dinâmica própria. Calcular deslocamento da posição atual em relação à âncora, em coordenadas consistentes com o layout e a resolução. |
 | DIR-04 | Reter a propriedade do gesto pelo índice do dedo até soltura/cancelamento, mesmo fora do círculo e do painel; não transferir para disparo, pausa, reset ou inversão durante arrasto. |
-| DIR-05 | Resposta confortável, previsível e progressiva. Se M2 preservar entrada digital, usar limiares sensíveis e manter velocidade aprovada; se admitir entrada proporcional, mapear intensidade normalizada sem alterar limites físicos. Curva e saturação exatas dependem de M2 e playtest. |
+| DIR-05 | Resposta confortável, previsível e progressiva. M2 preserva entrada digital: usar limiares sensíveis e manter velocidade aprovada. Não introduzir intensidade analógica; limiares e histerese dependem do playtest. |
 | DIR-06 | Zona morta pequena e ajustável; filtrar ruído sem exigir deslocamento excessivo. Usar histerese se necessária para evitar oscilação. Valores calibrados em dispositivos reais, não arbitrariamente fixados agora. |
 | DIR-07 | Priorizar intenção horizontal; pequenos desvios verticais não provocam aceleração/desaceleração involuntária. Preservar gestos verticais deliberados e diagonais, conforme M2. |
 | DIR-08 | Reverter esquerda/direita sem levantar o dedo. Voltar à região neutra da âncora interrompe o comando. Avaliar recentralização adaptativa limitada apenas se necessário para evitar gestos excessivos; não impor sem validação. |
