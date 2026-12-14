@@ -31,3 +31,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `domain/classic_sprite_geometry.gd`: geometry authored in the product, shared by the concrete classic occupancy provider and existing leaf renderers. `domain/classic_object_projection.gd`: candidate projection from detached engine snapshot to logical masks and contact windows. No reference data or renderer dependency; production integration and exact native parity still pending.
 
 - `domain/classic_effects.gd`: detached deterministic effect counters, advanced by gameplay events and display/tick boundaries. No dependency on playback, rendering or wall-clock time. Native timing compared on all three replays; channel register values and PCM synthesis not implemented.
+
+- `domain/classic_sound_channels.gd`: independent TIA-style channel commands; `classic_effects.gd` owns pre-decay commands in detached effect state. `audio/classic_audio_synth.gd` generates continuous two-voice PCM; `audio/classic_audio_player.gd` is a presentation-only bounded generator adapter, not yet connected to the main scene. See `audio/README.md`.

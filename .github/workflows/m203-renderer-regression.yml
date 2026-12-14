@@ -61,6 +61,7 @@ jobs:
           run_check /tmp/g01-classic-lifecycle.log 'M2 classic lifecycle failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_lifecycle.gd
           run_check /tmp/g01-classic-collision.log 'M2 classic collision failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_collision.gd
           run_check /tmp/g01-classic-combat-fuel.log 'M2 classic combat/fuel failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_combat_fuel.gd
+          run_check /tmp/g01-classic-audio.log 'M2 classic audio failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_audio.gd
           run_check /tmp/g01-classic-flight.log 'M2 classic flight failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_player_flight.gd
           run_check /tmp/g01-classic-motion.log 'M2 classic movement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_enemy_motion.gd
           run_check /tmp/g01-classic-placement.log 'M2 classic placement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_object_placement.gd

@@ -216,8 +216,8 @@ func _destroy(index: int, crash: bool) -> void:
 	if award.overflow and _life.phase==Life.Phase.ACTIVE:
 		_begin_loss()
 
-func _finish_tick() -> bool:
-	_effects.finish(_life.phase==Life.Phase.ACTIVE,_fuel)
+func _finish_tick(throttle: int) -> bool:
+	_effects.finish(_life.phase==Life.Phase.ACTIVE,_fuel,_player.speed,throttle,_motion_rng)
 	return true
 
 ## One complete candidate tick. Invalid projection fails closed; the instance
@@ -265,7 +265,7 @@ func step(steer: int, throttle: int, fire: bool) -> bool:
 	if transition.debit_reserve:
 		_reserves-=1
 	if not transition.run_active:
-		return _finish_tick()
+		return _finish_tick(throttle)
 	if transition.start_flight:
 		_player.speed=Flight.MIN_SPEED
 	var shapes := PackedInt32Array()
@@ -277,28 +277,28 @@ func step(steer: int, throttle: int, fire: bool) -> bool:
 			_section_end=false
 		_begin_loss()
 		_destroy(contact.destroyed_slot,true)
-		return _finish_tick()
+		return _finish_tick(throttle)
 	if contact.refuel:
 		_effects.refuel(_fuel+Fuel.REFILL>Fuel.CAPACITY)
 		_fuel=Fuel.refill(_fuel)
 	if contact.crash:
 		_begin_loss()
-		return _finish_tick()
+		return _finish_tick(throttle)
 	var consumption := Fuel.step(_fuel,false)
 	_fuel=consumption.remaining
 	if consumption.exhausted:
 		_begin_loss(true)
-		return _finish_tick()
+		return _finish_tick(throttle)
 	_player=Flight.step(_player,steer,throttle)
 	var hit := Rules.missile_contact(shapes,latches.missile_slot,latches.missile_terrain)
 	if hit.destroyed_slot>=0:
 		_destroy(hit.destroyed_slot,false)
 		if _life.phase!=Life.Phase.ACTIVE:
-			return _finish_tick()
+			return _finish_tick(throttle)
 	var shot := Missile.step(_missile_y,_missile_x,_player.x,fire,latches.missile_terrain,
 		hit.destroyed_slot>=0,_guided)
 	_missile_x=shot.x
 	_missile_y=shot.y
 	if shot.launched:
 		_effects.launch()
-	return _finish_tick()
+	return _finish_tick(throttle)

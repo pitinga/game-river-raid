@@ -66,6 +66,8 @@ func _initialize() -> void:
 				"counter":s.frame_counter,"motion_rng":s.motion_rng,"rng":s.rng,
 				"bridge":s.effects.bridge,"sound":s.effects.sound,"sound_count":s.effects.sound_count,
 				"blast":s.effects.blast,"shot":s.effects.shot,
+				"channel0":[s.effects.channel0.x,s.effects.channel0.y,s.effects.channel0.z],
+				"channel1":[s.effects.channel1.x,s.effects.channel1.y,s.effects.channel1.z],
 				"fraction":s.player.fraction,"scroll_fraction":s.scroll_fraction,"missile_x":s.missile_x}
 			prior_score=s.score
 			output.store_line(JSON.stringify(row))
