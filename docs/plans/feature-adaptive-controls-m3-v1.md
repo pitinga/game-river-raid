@@ -4,7 +4,7 @@ version: "1.0"
 date_created: "2026-12-14"
 last_updated: "2026-12-14"
 owner: "Desenvolvedor do projeto"
-status: Planned
+status: In progress
 tags: [M3, controls, touch, responsive, presentation, godot]
 ---
 
@@ -30,7 +30,7 @@ Baseline de produção homologado pelo proprietário em 2026-12-14: 5f0bda291030
 
 | Task | Description | Completed | Date |
 |---|---|---|---|
-| M3-01 | Medir baseline real; gerar proposta dimensional 16:9, 19.5:9, 20:9, 21:9, normal/invertido, áreas seguras. Aprovar referência com proprietário antes de implementação visual. | No | |
+| M3-01 | Em andamento: baseline de código medido e [propostas A/B documentadas](../specifications/visual/m3-01-layout-proposal.md); faltam escolha, captura real, teste de área segura e aprovação visual. | No | |
 | M3-02 | Criar composição lateral independente, fundo e faixas contínuas por geometria/recursos, eliminar fragmento, emendas e recortes P02 runtime. Preservar desenho aprovado. | No | |
 | M3-03 | Implementar gesto relativo e captura ampliada segundo plano DIR; regressão neutro, reversão, eixos, diagonais, propriedade de dedo e limpeza. | No | |
 | M3-04 | Propor/calibrar tamanho e posição de disparo, separar hitbox e aparência sem divergência, testar disparo simultâneo com direção e pausa/cancelamento. | No | |

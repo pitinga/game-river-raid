@@ -1,0 +1,31 @@
+# M3-01 — Propostas dimensionais da interface
+
+Status: em avaliação do proprietário. Base: v0.2.0 / 3a7f496a794177ce3e09db4a6c1a90e7c6250244. Referência P02 da M1 preservada. [Prancha vetorial de propostas](m3-01-layout-proposal.svg) — esquema técnico, não captura do jogo nem arte final.
+
+## Baseline medido no código
+
+src/p02_layout.gd: 1920×1080, painel 1440×1080, laterais 288/192. src/rendering/render_scale.gd e src/controls/game_screen.gd: fator uniforme min(W/1920,H/1080) e centralização; para viewport 2400×1080 sem insets, sobram 240 px por lado. src/controls/control_layout.gd: direcional elipse 264×268, centro neutro (147,570), disparo 138×140 em (1820,570); auxiliares 50×52, centros (1765,101),(1824,101),(1883,101), separação horizontal de 59 px. src/controls/controls_renderer.gd recorta textura P02 integral, incluindo patch para etiqueta de conceito. Imagem parcial fornecida pelo proprietário inspecionada: fragmento amarelo separado e faixa inferior interrompida. Não comprova sozinha a origem de cada pixel; renderização real comparativa permanece pendente. Não republicar a imagem.
+
+## Geometria
+
+Para área segura W×H em paisagem, painel 4:3 com altura H e largura 4H/3, sobra L=W-4H/3. Direcional recebe 60% de L e disparo/auxiliares 40%; normal ou invertido, sem espelhar ícones. Trabalhar em coordenadas de layout relativas à altura 1080, escalar uniformemente para área útil e ajustar arredondamento final sem lacunas. Se área segura não comportar os comandos, projetar fallback com redução uniforme do painel, sem distorção nem sobreposição; não congelar limiares de densidade antes de testes.
+
+| W×H | Direcional | Jogo | Disparo |
+|---|---:|---:|---:|
+|1920×1080|288|1440|192|
+|2340×1080|540|1440|360|
+|2400×1080|576|1440|384|
+|2520×1080|648|1440|432|
+
+## Propostas A e B (dimensões em px de referência H=1080, sem insets)
+
+- A (recomendada): painel de disparo estreito de 192 px, coluna única com quatro botões auxiliares; centros locais (96,70/174/278/382), hitbox 96×96 e visual 72×72. Em painéis largos de pelo menos 264 px, grade 2×2, hitbox 120×120, visual 84×84, centros horizontais W/2±68, verticais 94/230. Entre 192 e 264 avaliar coluna adaptativa. Prioridade: reduzir erro de toque, manter visual proporcional e espaço para disparo.
+- B: grade 2×2 em qualquer largura quando viável. No painel 192 px, centros horizontais 48/144 e verticais 76/172, hitbox 84×84 e visual 64×64; 12 px entre áreas. Em painéis largos usar a mesma grade da A. Prioridade: concentrar comandos na parte superior e liberar espaço abaixo.
+- Ordem de leitura: pause/play, reset, swap, style. Símbolos são conceituais e não definitivos; CLASSIC / REMASTERED é a nomenclatura aprovada. Na M3, Remastered indisponível claramente; não simular troca.
+- Disparo B09 mantém forma circular, centro local horizontal do painel, y570, diâmetro visual/hitbox inicial 140 de referência (a calibrar em playtest). Direcional 06 conserva centro visual na altura y570 e diâmetro aproximado 264, captura ampliada independente do desenho. A e B não introduzem mudanças de física.
+- Faixas amarelo/laranja/vermelho: um traçado paralelo contínuo por painel de disparo, com terminação no limite externo/inferior. Sem recorte intermediário ou fragmento junto ao disparo. Fundo escuro, identidade P02 preservada. Prancha não define textura/logotipo definitivo.
+- Dimensões em pixels não comprovam conforto físico; verificar densidade e área de toque real (buscar alvos de aproximadamente 48 dp quando viável, sem presumir equivalência px/dp). Nenhum valor ou posição individual ainda homologado. Decisão sobre reset deliberado e troca de estilo permanece pendente.
+
+## Critérios para fechar M3-01
+
+Escolha da proposta, aprovação de dimensões e referência artística, captura real do baseline e validação normal/invertida em 16:9 e 20:9 com área segura. Depois implementar M3-02..06 em ciclo consolidado. Não executar redesign até aprovação. Não há nova APK, CI, execução Godot ou medição física nesta iteração.
