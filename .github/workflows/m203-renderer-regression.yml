@@ -1,0 +1,373 @@
+name: River Raid · M2-03 renderer regression
+on:
+  pull_request:
+    branches: [develop, main, feature/classic-prototype-migration]
+    types: [opened, synchronize, reopened, ready_for_review]
+    paths:
+      - 'src/**'
+      - 'assets/**'
+      - 'scripts/simulation/**'
+      - 'scripts/verify-godot.sh'
+      - 'tests/**'
+      - 'project.godot'
+      - '.github/workflows/m203-renderer-regression.yml'
+      - 'scripts/river_raid_search_policy.py'
+      - 'scripts/synthetic_transport_contract.py'
+      - '.github/workflows/search-contracts.yml'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  contracts:
+    if: github.event_name == 'workflow_dispatch' || github.event.pull_request.base.ref == 'feature/classic-prototype-migration'
+    uses: ./.github/workflows/search-contracts.yml
+  prototype:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+      - uses: chickensoft-games/setup-godot@ac93246ea68518a384c1c280a496e5989341f2f6
+        with:
+          version: 4.7.2
+          use-dotnet: false
+      - name: Validate architecture boundaries
+        run: python3 tests/test_architecture_boundaries.py
+      - name: Validate engine
+        run: bash scripts/verify-godot.sh
+      - name: Validate isolated prototype and reference dimensional contract
+        id: prototype_contract
+        run: |
+          set -euo pipefail
+          failures=0
+          run_check() {
+            local log="$1" marker="$2"
+            shift 2
+            local failed=0
+            if ! "$@" 2>&1 | tee "$log"; then failed=1; fi
+            if [[ -n "$marker" ]] && ! grep -Fx "$marker" "$log"; then failed=1; fi
+            if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' "$log"; then failed=1; fi
+            if (( failed != 0 )); then
+              echo "::error::Failed check: $log"
+              failures=$((failures+1))
+            fi
+          }
+          run_check /tmp/g01-import.log '' timeout 90s godot --headless --path . --editor --import --quit
+          run_check /tmp/g01-terrain-sequence.log 'M2 terrain PRNG failures: 0' timeout 90s godot --headless --path . --script res://tests/test_terrain_sequence.gd
+          run_check /tmp/g01-classic-geometry.log 'M2 terrain geometry failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_terrain_geometry.gd
+          run_check /tmp/g01-classic-object-projection.log 'M2 classic object projection failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_object_projection.gd
+          run_check /tmp/g01-classic-field-raster.log 'M2 classic field raster failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_field_raster.gd
+          run_check /tmp/g01-classic-composition.log 'M2 classic frame composition failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_frame_engine.gd
+          run_check /tmp/g01-classic-lifecycle.log 'M2 classic lifecycle failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_lifecycle.gd
+          run_check /tmp/g01-classic-collision.log 'M2 classic collision failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_collision.gd
+          run_check /tmp/g01-classic-combat-fuel.log 'M2 classic combat/fuel failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_combat_fuel.gd
+          run_check /tmp/g01-classic-audio.log 'M2 classic audio failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_audio.gd
+          run_check /tmp/g01-classic-audio-lifecycle.log 'M2 classic audio lifecycle failures: 0' timeout 90s godot --headless --verbose --audio-driver Dummy --path . --script res://tests/test_classic_audio_lifecycle.gd
+          run_check /tmp/g01-classic-screen.log 'M2 classic screen failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_screen.gd
+          run_check /tmp/g01-classic-audio-integration.log 'M2 classic audio integration failures: 0' timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_classic_audio_integration.gd
+          run_check /tmp/g01-classic-flight.log 'M2 classic flight failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_player_flight.gd
+          run_check /tmp/g01-classic-motion.log 'M2 classic movement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_enemy_motion.gd
+          run_check /tmp/g01-classic-placement.log 'M2 classic placement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_object_placement.gd
+          run_check /tmp/g01-classic-stream.log 'M2 classic stream failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_world_stream.gd
+          run_check /tmp/g01-test.log 'G01 PORT failures: 0' timeout 90s godot --headless --path . --script res://tests/test_model.gd
+          run_check /tmp/g01-controls.log 'M1 controls failures: 0' timeout 90s godot --headless --path . --script res://tests/test_controls.gd
+          run_check /tmp/g01-render-scale.log 'M2 render scale failures: 0' timeout 90s godot --headless --path . --script res://tests/test_render_scale.gd
+          run_check /tmp/g01-smoke.log 'M2 classic application smoke: PASS' timeout 30s godot --headless --verbose --path . --script res://tests/smoke_classic_application.gd
+          run_check /tmp/g01-back-smoke.log 'M2 classic Android Back smoke: PASS' timeout 30s godot --headless --verbose --path . --script res://tests/smoke_classic_application.gd -- back
+          if grep -E 'ObjectDB instance.*leaked|Leaked instance:' /tmp/g01-smoke.log /tmp/g01-back-smoke.log /tmp/g01-classic-audio.log /tmp/g01-classic-audio-lifecycle.log /tmp/g01-classic-screen.log /tmp/g01-classic-audio-integration.log; then failures=$((failures+1)); fi
+          echo "Isolated check failures: $failures"
+          test "$failures" -eq 0
+      - name: Verify Android Back regression against immutable pre-fix screen
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=1 origin 1fb7a21eb5dfc02e9c4b5c1a446596595f3dedaa
+          backup="$(mktemp)"
+          cp src/classic_screen.gd "$backup"
+          trap 'cp "$backup" src/classic_screen.gd; rm -f "$backup"' EXIT
+          git show 1fb7a21eb5dfc02e9c4b5c1a446596595f3dedaa:src/classic_screen.gd > src/classic_screen.gd
+          status=0
+          timeout 30s godot --headless --verbose --path . --script res://tests/smoke_classic_application.gd -- back > /tmp/g01-back-red.log 2>&1 || status=$?
+          cat /tmp/g01-back-red.log
+          test "$status" -eq 1
+          grep -F 'Shutdown did not stop input, simulation and audio' /tmp/g01-back-red.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|M2 classic Android Back smoke: PASS' /tmp/g01-back-red.log; then exit 1; fi
+      - name: Verify integrated classic screen at approved scales
+        run: |
+          set -euo pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 2400x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_classic_screen.gd -- "$RUNNER_TEMP/classic-screen" 2>&1 | tee /tmp/classic-screen.log
+          grep -Fx 'M2 classic screen capture: 6 images, 0 failures' /tmp/classic-screen.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/classic-screen.log; then exit 1; fi
+      - name: Verify all classic gauge levels and integrated display phase
+        run: |
+          set -euo pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_classic_gauge.gd -- "$RUNNER_TEMP/classic-gauge" 2>&1 | tee /tmp/classic-gauge.log
+          grep -Fx 'M2 classic gauge capture: 32 levels and integrated phase, 0 failures' /tmp/classic-gauge.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/classic-gauge.log; then exit 1; fi
+      - name: Archive integrated product-only screen captures
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: classic-screen-candidate
+          path: |
+            ${{ runner.temp }}/classic-screen/
+            /tmp/classic-screen.log
+            ${{ runner.temp }}/classic-gauge/
+            /tmp/classic-gauge.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Validate archived ALE input adapter
+        run: python3 -B -m unittest discover -s tests -p 'test_ale_trace_adapter.py' -v
+      - name: Validate exact replay comparison negative controls
+        run: python3 -B -m unittest discover -s tests -p 'test_compare_replay.py' -v
+      - name: Validate private stream audit with synthetic data
+        run: python3 -B -m unittest discover -s tests -p 'test_audit_classic_stream.py' -v
+      - name: Classic field audit synthetic contracts
+        run: python3 -B -m unittest discover -s tests -p 'test_classic_field_audit.py' -v
+      - name: Export product-only classic stream
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path . --script res://tests/export_classic_stream.gd -- "$RUNNER_TEMP/classic-stream.jsonl" 398 2>&1 | tee /tmp/classic-stream-export.log
+          grep -Fx 'Classic stream exported: 398 events' /tmp/classic-stream-export.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/classic-stream-export.log; then exit 1; fi
+          test "$(wc -l < "$RUNNER_TEMP/classic-stream.jsonl")" -eq 398
+      - name: Archive product-only classic stream
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: classic-stream-candidate
+          path: ${{ runner.temp }}/classic-stream.jsonl
+          if-no-files-found: error
+          retention-days: 7
+      - name: Validate simulation session
+        run: |
+          set -euo pipefail
+          timeout 90s godot --headless --path . --script res://tests/test_simulation_session.gd 2>&1 | tee /tmp/m203-session.log
+          grep -Fx 'M2 simulation session failures: 0' /tmp/m203-session.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-session.log; then exit 1; fi
+      - name: Compare immutable checkpoint with candidate at matched anchor 141
+        run: |
+          set -euo pipefail
+          baseline=c67474e07a091770a92158a8c8b64d0b1caa28e0
+          old="$RUNNER_TEMP/pre-rendering"
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach "$old" "$baseline"
+          test "$(git -C "$old" rev-parse HEAD)" = "$baseline"
+          cp tests/characterize_model.gd tests/characterize_screen.gd "$old/tests/"
+          timeout 90s godot --headless --path "$old" --editor --import --quit 2>&1 | tee /tmp/m203-old-import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-old-import.log; then exit 1; fi
+          for version in old new; do
+            project="$old"
+            if [ "$version" = new ]; then project="$GITHUB_WORKSPACE"; fi
+            timeout 90s godot --headless --path "$project" --script res://tests/characterize_model.gd -- "$RUNNER_TEMP/$version-state.json" 2>&1 | tee "/tmp/m203-$version-model.log"
+            grep -Fx 'M2 model characterization: 2226 snapshots' "/tmp/m203-$version-model.log"
+            if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' "/tmp/m203-$version-model.log"; then exit 1; fi
+            LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 2400x1080x24" godot --path "$project" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/characterize_screen.gd -- "$RUNNER_TEMP/$version-screen" 2>&1 | tee "/tmp/m203-$version-screen.log"
+            grep -Fx 'M2 screen characterization: 18 images' "/tmp/m203-$version-screen.log"
+            if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' "/tmp/m203-$version-screen.log"; then exit 1; fi
+          done
+          cmp "$RUNNER_TEMP/old-state.json" "$RUNNER_TEMP/new-state.json"
+          test "$(find "$RUNNER_TEMP/old-screen" -name '*.png' | wc -l)" -eq 18
+          test "$(find "$RUNNER_TEMP/new-screen" -name '*.png' | wc -l)" -eq 18
+          timeout 120s godot --headless --path . --script res://tests/compare_screen_captures.gd -- "$RUNNER_TEMP/old-screen" "$RUNNER_TEMP/new-screen" m204-panel 2>&1 | tee /tmp/m203-pixel-compare.log
+          grep -E '^M204 screen comparison: 18/18 accepted, [1-9][0-9]* changed, only game panel allowed$' /tmp/m203-pixel-compare.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-pixel-compare.log; then exit 1; fi
+          echo "M2 exact model and M204 scoped panel comparison PASS"
+          git worktree remove --force "$old"
+      - name: Preserve product-only differential diagnostics on failure
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: m203-differential-diagnostics
+          path: |
+            ${{ runner.temp }}/old-screen/
+            ${{ runner.temp }}/new-screen/
+            /tmp/m203-pixel-compare.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verify camera independence through acceleration and braking
+        run: |
+          set -euo pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_camera_motion.gd -- "$RUNNER_TEMP/camera-motion" 2>&1 | tee /tmp/m203-camera-motion.log
+          grep -Fx 'M2 camera motion: 6 pairs, 0 failures' /tmp/m203-camera-motion.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-camera-motion.log; then exit 1; fi
+          test "$(find "$RUNNER_TEMP/camera-motion" -name '*.png' | wc -l)" -eq 12
+      - name: Archive camera motion evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m203-camera-motion
+          path: |
+            ${{ runner.temp }}/camera-motion/
+            /tmp/m203-camera-motion.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verify field visibility before and after the correction
+        run: |
+          set -euo pipefail
+          old="$RUNNER_TEMP/pre-visibility"
+          baseline=37c9d30d275c24a1d0aa16d57d3242b512220a9d
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach "$old" "$baseline"
+          historical_tests=5608fe57850734f889df18e3b963f41c5458f21b
+          git fetch --no-tags origin "$historical_tests"
+          git cat-file -e "$historical_tests:tests/test_field_visibility.gd"
+          git cat-file -e "$historical_tests:tests/capture_render_fixture.gd"
+          git show "$historical_tests:tests/test_field_visibility.gd" > "$old/tests/test_field_visibility.gd"
+          timeout 90s godot --headless --path "$old" --editor --import --quit 2>&1 | tee /tmp/m203-visibility-old-import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-old-import.log; then exit 1; fi
+          set +e
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path "$old" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_field_visibility.gd > /tmp/m203-visibility-red.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/m203-visibility-red.log
+          test "$rc" -eq 1
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-red.log; then exit 1; fi
+          for anchor in 141.0 148.5; do
+            for failure in 'fuel top partial' 'fuel bottom partial' 'house bottom partial' 'projectile top partial' 'projectile bottom partial'; do
+              grep -F "VISIBILITY FAIL: $failure anchor=$anchor" /tmp/m203-visibility-red.log
+            done
+          done
+          # Same provisional player at pre-visibility baseline: require a real art-contract RED.
+          git show "$historical_tests:tests/capture_render_fixture.gd" > "$old/tests/capture_render_fixture.gd"
+          set +e
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path "$old" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/v01-red" player > /tmp/v01-red.log 2>&1
+          player_rc=$?
+          set -e
+          cat /tmp/v01-red.log
+          test "$player_rc" -eq 1
+          grep -F 'V01 straight player contract FAIL:' /tmp/v01-red.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v01-red.log; then exit 1; fi
+          git worktree remove --force "$old"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_field_visibility.gd 2>&1 | tee /tmp/m203-visibility-green.log
+          grep -Fx 'M2 field visibility: 56 edge cases, 7 entity pairs, 2 terrain rows, 0 failures' /tmp/m203-visibility-green.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-visibility-green.log; then exit 1; fi
+      - name: Capture product render fixtures with software GL
+        id: visual_fixtures
+        if: ${{ !cancelled() && steps.prototype_contract.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          command -v xvfb-run
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_render_fixture.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/g01-fixtures.log
+          grep -Fx 'M2 render fixtures: 65' /tmp/g01-fixtures.log
+          grep -Fx 'V01 straight player contract PASS: 63x78, 2430 pixels, RGB 232/232/74' /tmp/g01-fixtures.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-fixtures.log; then exit 1; fi
+          test "$(find "$RUNNER_TEMP/render-fixtures" -name '*.png' | wc -l)" -eq 65
+          test -s "$RUNNER_TEMP/render-fixtures/report.json"
+          grep -Fx 'V01B banked fixture PASS: player_left 45x84, 1998 pixels' /tmp/g01-fixtures.log
+          grep -Fx 'V01B banked fixture PASS: player_right 45x84, 1998 pixels' /tmp/g01-fixtures.log
+          grep -Fx 'V02 fragments fixture PASS: 63x66, 648 pixels' /tmp/g01-fixtures.log
+          grep -Fx 'V02 absent fixture PASS: zero pixels' /tmp/g01-fixtures.log
+      - name: Validate remaining classic components
+        if: ${{ !cancelled() && steps.visual_fixtures.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          timeout 120s godot --headless --path . --script res://tests/test_retro_batch.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/m204-batch.log
+          grep -Fx 'M204 batch: 14 entity comparisons, 0 failures' /tmp/m204-batch.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m204-batch.log; then exit 1; fi
+      - name: Archive batch captures even on failure
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m204-visual-batch
+          path: |
+            ${{ runner.temp }}/render-fixtures/
+            /tmp/m204-batch.log
+            /tmp/g01-fixtures.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Verify V02 phase composition and negative control
+        run: |
+          set -euo pipefail
+          set +e
+          timeout 90s godot --headless --path . --script res://tests/test_player_loss_preview.gd -- "$RUNNER_TEMP/render-fixtures" negative-control > /tmp/v02-negative.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/v02-negative.log
+          test "$rc" -eq 1
+          grep -Fx 'V02 FAIL: integrated fragments mask' /tmp/v02-negative.log
+          grep -Fx 'V02 phase preview: 3 poses, 1 failures' /tmp/v02-negative.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v02-negative.log; then exit 1; fi
+          timeout 90s godot --headless --path . --script res://tests/test_player_loss_preview.gd -- "$RUNNER_TEMP/render-fixtures" 2>&1 | tee /tmp/v02-preview.log
+          grep -Fx 'V02 phase preview: 3 poses, 0 failures' /tmp/v02-preview.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v02-preview.log; then exit 1; fi
+      - name: Verify steering poses before and after V01B
+        run: |
+          set -euo pipefail
+          old="$RUNNER_TEMP/pre-bank"
+          baseline=76b995a4ca912388c89008af053228ab060fa0af
+          git fetch --no-tags origin "$baseline"
+          git worktree add --detach "$old" "$baseline"
+          cp tests/test_player_bank.gd "$old/tests/"
+          timeout 90s godot --headless --path "$old" --editor --import --quit 2>&1 | tee /tmp/v01b-old-import.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v01b-old-import.log; then exit 1; fi
+          set +e
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path "$old" --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_player_bank.gd -- "$RUNNER_TEMP/render-fixtures" "$RUNNER_TEMP/bank-red" > /tmp/v01b-red.log 2>&1
+          rc=$?
+          set -e
+          cat /tmp/v01b-red.log
+          test "$rc" -eq 1
+          grep -Fx 'V01B FAIL: integrated pose left' /tmp/v01b-red.log
+          grep -Fx 'V01B FAIL: integrated pose right' /tmp/v01b-red.log
+          grep -Fx 'V01B integrated: 5 poses, 2 failures' /tmp/v01b-red.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v01b-red.log; then exit 1; fi
+          git worktree remove --force "$old"
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 90s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/test_player_bank.gd -- "$RUNNER_TEMP/render-fixtures" "$RUNNER_TEMP/bank-green" 2>&1 | tee /tmp/v01b-green.log
+          grep -Fx 'V01B integrated: 5 poses, 0 failures' /tmp/v01b-green.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/v01b-green.log; then exit 1; fi
+          test "$(find "$RUNNER_TEMP/bank-green" -name '*.png' | wc -l)" -eq 5
+      - name: Archive product-only bank evidence
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m204-v01b-bank-evidence
+          path: |
+            ${{ runner.temp }}/bank-green/
+            /tmp/v01b-red.log
+            /tmp/v01b-green.log
+          if-no-files-found: ignore
+          retention-days: 7
+      - name: Archive product-only fixtures
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2 (Node.js 24)
+        with:
+          name: m203-product-render-fixtures
+          path: ${{ runner.temp }}/render-fixtures/
+          retention-days: 7
+      - name: Prepare video tooling
+        run: |
+          set -euo pipefail
+          if ! command -v ffmpeg >/dev/null || ! command -v ffprobe >/dev/null; then
+            sudo apt-get update
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          ffmpeg -version
+          ffprobe -version
+          ffmpeg -hide_banner -encoders > /tmp/m203-encoders.txt
+          grep -w libx264 /tmp/m203-encoders.txt
+      - name: Exercise headless and graphical trace and video
+        run: |
+          set -euo pipefail
+          command -v ffmpeg
+          command -v ffprobe
+          trace=tests/fixtures/simulation-demo.json
+          timeout 90s godot --headless --path . --script res://scripts/simulation/run.gd -- "$trace" "$RUNNER_TEMP/sim-headless" 2>&1 | tee /tmp/m203-sim-headless.log
+          grep -Fx 'M2 simulation: 120 frames, 0 images' /tmp/m203-sim-headless.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 180s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://scripts/simulation/run.gd -- "$trace" "$RUNNER_TEMP/sim-visual" 2 2>&1 | tee /tmp/m203-sim-visual.log
+          grep -Fx 'M2 simulation: 120 frames, 60 images' /tmp/m203-sim-visual.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/m203-sim-{headless,visual}.log; then exit 1; fi
+          cmp "$RUNNER_TEMP/sim-headless/observations.jsonl" "$RUNNER_TEMP/sim-visual/observations.jsonl"
+          test "$(wc -l < "$RUNNER_TEMP/sim-visual/observations.jsonl")" -eq 121
+          test "$(find "$RUNNER_TEMP/sim-visual/frames" -name '*.png' | wc -l)" -eq 60
+          test -s "$RUNNER_TEMP/sim-visual/final.png"
+          ffmpeg -hide_banner -loglevel error -framerate 30 -i "$RUNNER_TEMP/sim-visual/frames/%06d.png" -c:v libx264 -pix_fmt yuv420p "$RUNNER_TEMP/sim-visual/gameplay.mp4"
+          test "$(ffprobe -v error -select_streams v:0 -count_frames -show_entries stream=nb_read_frames -of csv=p=0 "$RUNNER_TEMP/sim-visual/gameplay.mp4")" -eq 60
+          echo 'M2 headless/graphical trace parity and video PASS'
+      - name: Archive product simulation demonstration
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m203-product-simulation
+          path: |
+            ${{ runner.temp }}/sim-visual/manifest.json
+            ${{ runner.temp }}/sim-visual/observations.jsonl
+            ${{ runner.temp }}/sim-visual/final.png
+            ${{ runner.temp }}/sim-visual/gameplay.mp4
+          retention-days: 7
