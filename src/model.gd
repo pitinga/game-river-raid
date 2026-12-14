@@ -1,8 +1,9 @@
 extends RefCounted
 ## Independent behavioral prototype. World units are normalized arcade coordinates.
 const W: float = 160.0
-const VIEW_H: float = 160.0
-const PLAYER_Y: float = 141.0
+## World-space budgets, independent of camera geometry.
+const BUFFER_FORWARD: float = 224.0
+const PROJECTILE_MAX_AHEAD: float = 147.0
 const BLOCK: float = 32.0
 const SECTION: float = 512.0
 const STEP: float = 1.0 / 60.0
@@ -143,7 +144,7 @@ func object_half(kind: String) -> Vector2:
 
 func ensure_buffer() -> void:
 	var lo := floori((distance - 64.0) / BLOCK)
-	var hi := floori((distance + VIEW_H + 64.0) / BLOCK)
+	var hi := floori((distance + BUFFER_FORWARD) / BLOCK)
 	for i in range(lo, hi + 1):
 		if not blocks.has(i):
 			blocks[i] = make_block(i)
@@ -209,7 +210,13 @@ func step(steer: float, throttle: float, fire: bool) -> void:
 	if ended or paused:
 		return
 	tick += 1
-	var before := distance
+	_advance_flight(steer, throttle)
+	_update_projectile(fire)
+	if _apply_contacts_and_fuel():
+		return
+	_advance_checkpoint()
+
+func _advance_flight(steer: float, throttle: float) -> void:
 	var target_speed := lerpf(60.0, 120.0, throttle) if throttle >= 0.0 else lerpf(60.0, 30.0, -throttle)
 	speed = move_toward(speed, target_speed, 90.0 * STEP)
 	vx = move_toward(vx, clampf(steer, -1.0, 1.0) * 60.0, 180.0 * STEP)
@@ -217,6 +224,8 @@ func step(steer: float, throttle: float, fire: bool) -> void:
 	distance += speed * STEP
 	immune = maxf(0.0, immune - STEP)
 	ensure_buffer()
+
+func _update_projectile(fire: bool) -> void:
 	if fire and not shot_live:
 		shot = Vector2(x, distance + PLAYER_HALF.y + 1.0)
 		shot_live = true
@@ -239,8 +248,10 @@ func step(steer: float, throttle: float, fire: bool) -> void:
 			destroyed[best_id] = true
 			add_points(best_id, int(SCORES[blocks[best_id].kind]))
 			shot_live = false
-		elif shot.y > distance + PLAYER_Y + 6.0:
+		elif shot.y > distance + PROJECTILE_MAX_AHEAD:
 			shot_live = false
+
+func _apply_contacts_and_fuel() -> bool:
 	var refuel := false
 	var hit := not safe_x(x, distance - PLAYER_HALF.y, PLAYER_HALF.x) or not safe_x(x, distance, PLAYER_HALF.x) or not safe_x(x, distance + PLAYER_HALF.y, PLAYER_HALF.x)
 	for key in blocks.keys():
@@ -257,12 +268,13 @@ func step(steer: float, throttle: float, fire: bool) -> void:
 	fuel = clampf(fuel + (48.0 if refuel else -5.0) * STEP, 0.0, 100.0)
 	if fuel <= 0.0 or (hit and immune <= 0.0):
 		lose()
-		return
+		return true
+	return false
+
+func _advance_checkpoint() -> void:
 	# Successful bridge passage changes only logical progress: never reset distance or scene.
 	var new_sector := section_at(distance)
 	if new_sector > sector:
 		sector = new_sector
 	ensure_buffer()
 
-func screen_y(z: float) -> float:
-	return PLAYER_Y - (z - distance)

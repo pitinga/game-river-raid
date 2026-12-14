@@ -2,7 +2,7 @@
 goal: "Reconstruir com fidelidade visual, sonora e dinâmica a experiência original do River Raid para Atari 2600"
 version: "1.0"
 date_created: "2026-12-11"
-last_updated: "2026-12-11"
+last_updated: "2026-12-13"
 owner: "Desenvolvedor do projeto"
 status: In progress
 tags: [M2, fidelity, Atari2600, reference, audio, gameplay]
@@ -14,7 +14,7 @@ tags: [M2, fidelity, Atari2600, reference, audio, gameplay]
 
 M1 aprovada com ressalvas. M2 estabelece a versão clássica fiel ao River Raid de 1982 para Atari 2600, publicado pela Activision. Não usar River Raid II, ports para outras plataformas, remakes, clones, fan games, versões modernizadas ou imagens geradas por IA como evidência do original. M3 continua destinada aos controles; M4 à apresentação audiovisual moderna. A fidelidade visual e sonora clássica agora é requisito da M2, não apenas arte provisória.
 
-Baseline de planejamento: 6c254b3eacf66002697f086c9f94f53ffb355350. Fontes históricas e estimativas já existem; ainda não há telemetria coletada em emulador. A decisão FUEL indestrutível continua válida até alteração explícita do proprietário; documentar divergências intencionais do original, sem presumir que todas as decisões anteriores foram revogadas.
+Baseline de planejamento: 6c254b3eacf66002697f086c9f94f53ffb355350. Fontes históricas e estimativas já existem; ainda não há telemetria coletada em emulador. A decisão histórica FUEL indestrutível foi explicitamente revogada em 2026-12-13. Restaurar a lógica original; documentar outras divergências intencionais vigentes.
 
 ## 1. Requirements & Constraints
 
@@ -34,12 +34,16 @@ Baseline de planejamento: 6c254b3eacf66002697f086c9f94f53ffb355350. Fontes hist�
 | Task | Description | Completed | Date |
 |---|---|---|---|
 | M2-01 | Validar fonte e ambiente de emulação original. Conferir identidade da edição, origem autorizada, região e hashes; registrar versão/configuração. Sem ROM validada, captura própria fica NOT VERIFIED. | No | |
-| M2-02 | Construir acervo audiovisual de referência. Capturar PNGs, quadros consecutivos, vídeo e áudio por evento e cenários de jogo. Gerar manifesto, índices e hashes; separar evidência restrita de documentação pública. | No | |
+| M2-02 | Construir acervo audiovisual de referência. Capturar PNGs, quadros consecutivos, vídeo e áudio por evento e cenários de jogo. Gerar manifesto, índices e hashes; separar evidência restrita de documentação pública. | Yes | 2026-12-13 |
 | M2-03 | Benchmark e matriz de diferenças. Confrontar manual, análise estática prévia, captura real e protótipo. Medir visual, som e dinâmica; definir tolerâncias e exceções aprovadas. | No | |
 | M2-04 | Fidelidade visual clássica. Produzir sprites, cores, geometria, HUD, estados e animações próprios compatíveis com o original; comparar captura real com original em estados equivalentes. | No | |
 | M2-05 | Fidelidade sonora clássica. Recriar efeitos e gatilhos, comparar forma de onda/espectro e duração/envelope, ouvir no dispositivo; testar mistura e sincronização. | No | |
 | M2-06 | Fidelidade dinâmica e jogabilidade. Implementar ajustes baseados em medições; testar progressão, comportamento, colisões, combustível, pontuação, vidas, checkpoints, continuidade e estabilidade. | No | |
 | M2-07 | Homologação integrada: CI, capturas, áudio, replay comparável, análise de divergências, revisão visual Copilot e APK privada do mesmo commit. Aprovação explícita do proprietário visual/sonora/dinâmica antes de M3. | No | |
+
+### Encerramento da busca e curadoria — 2026-12-12
+
+A busca por trajetórias encerrou na V6.0.5. Coleta suficiente segundo o proprietário; completar curadoria e replay final sem busca adicional. Usar manual e desassemblagem para mapear estados, fases e geração sonora, com capturas reais como comprovação. Ver [matriz de curadoria](../specifications/reference-curation.md). Não confundir a conclusão da coleta M2-02 com aprovação M2. Preservar requisitos e exceções existentes.
 
 ### Protocolo de coleta
 
@@ -92,7 +96,7 @@ Formato de acervo proposto: sessão identificada com manifest.json, checksums SH
 - RISK-002: pixel aspect, filtros CRT e latência distorcem comparações; conservar capture nativa e representação corrigida separadas.
 - RISK-003: captura sonora externa mistura ou altera nível/tempo; isolar áudio e manter PCM, documentar configuração.
 - RISK-004: reprodução literal de conteúdo protegido; reimplementação independente e validação de direitos antes de distribuição.
-- RISK-005: diferenças por decisões do proprietário (ex.: FUEL indestrutível); registrar e preservar até decisão explícita.
+- RISK-005: diferenças por decisões do proprietário (a exceção histórica FUEL indestrutível foi revogada em 2026-12-13); registrar e preservar até decisão explícita.
 - ASSUMPTION-001: baseline NTSC proposto por benchmark prévio, confirmação na coleta.
 - Rollback: commits atômicos após baseline M1, preservar testes e evidências de comparação, reverter componente regressivo.
 
@@ -111,3 +115,12 @@ Estado: M2-01 execução real Stella 7.0 NTSC e captura inicial aprovadas tecnic
 **M2-HUD-01 — exceção visual aprovada:** manter fundo cinza, cores, tipografia e aparência clássica do medidor central de combustível; deslocar contador de vidas/reservas para a esquerda e pontuação para a direita do medidor; omitir a marca Activision; reduzir a altura da faixa inferior apenas o necessário para ampliar a área útil do cenário. Preservar legibilidade e proporção 4:3 do painel completo, sem distorcer sprites ou alterar mecânicas. Altura exata e espaçamentos a homologar. Tratar como divergência intencional, não falha de fidelidade; 99% é objetivo qualitativo, não medição comprovada.
 
 Captura a 1x com disparo mantido desde antes do reset para superar o navio inicial; 60 segundos como meta de coleta, não garantia de sobrevivência. Armazenar novos áudios em FLAC após comprovar igualdade PCM com WAV; manter canais até medir igualdade. Preservar WAV e ZIP históricos. Exploração acelerada por ALE 0.12.1 com ROM autenticada, entradas legais, seed e frame skip 1, sem cheats ou alterações de RAM/ROM; eventos de 500 pontos são candidatos a destruição de ponte, validar travessia por sequência visual e vida preservada. Limites iniciais 18.000 quadros/360 s de relógio; estado e replay, quando tecnicamente suportados. Captura 1x separada para áudio/tempo; não misturar cores/geometria de emuladores. Armazenamento restrito com manifesto e checksums. Execução ampliada acionada, resultado pendente.
+
+## Fechamento da coleta M2-02 — 2026-12-13
+
+Acervo consolidado por solicitação do proprietário. Todas as 29 regiões de referência revisadas; nove perfis de terreno e 1.449 linhas conferidos; 72.208 frames em três replays fixos verificados. Estados não observados e referências parciais registrados no catálogo restrito. Escuta comparativa transferida para M2-05, preservando TEST-004 e aprovação sonora final. M2-03 liberada, sem início automático de implementação visual/sonora/dinâmica. Licença de distribuição não verificada; desativação do transporte temporário permanece pendência administrativa. Ver [especificação consolidada](../specifications/reference-curation.md).
+
+## Decisão posterior — equivalência integral por replay
+O [contrato de replay clássico](../specifications/classic-replay-parity.md) é obrigatório e prevalece sobre tolerâncias de aproximação. Mesmas entradas e estado inicial, comparação por quadro e zero diferenças nos estados canônicos e pixels comparáveis. REQ-006/TEST-005 abrangem toda a lógica original, inclusive inimigos e sua movimentação. A exceção dinâmica antiga de FUEL foi revogada: restaurar o comportamento original no motor clássico, sem modo alternativo. M2-04 e M2-06 devem ser integradas quanto às dependências de dinâmica. Não iniciar M3/M4 sem homologação completa.
+
+Decisão do proprietário em 2026-12-13: revogada a exceção de FUEL indestrutível. Ela existia porque o disparo era contínuo; com botão de disparo independente, o combustível deve seguir integralmente a lógica original, inclusive destruição por tiro, +80 pontos, efeitos e temporização, e impossibilidade de abastecer em depósito destruído. Não criar modo alternativo. A implementação será incorporada à migração do motor clássico e validada por replay; o protótipo histórico ainda não foi alterado nesta revisão.

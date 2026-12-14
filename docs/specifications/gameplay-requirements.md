@@ -6,7 +6,7 @@ Faithful original visual, audio and gameplay experience in M2, independently imp
 | RR-01 | Continuous flight | No successful bridge/sector reset of world distance, terrain, shots, input or fuel; separate death retry |
 | RR-02 | Faithful handling and pacing | Compare original benchmark and live play: speeds, widths, scale, encounters, patrols and fuel |
 | RR-03 | Deterministic bounded streaming | Seeded blocks, stable entities, bounded memory, 30/60/120 FPS replay, traversable routes |
-| RR-04 | Fair collisions/refueling | Readable silhouettes, viable routes, FUEL indestructible per owner |
+| RR-04 | Fair collisions/refueling | Readable silhouettes, viable routes, original destructible FUEL (+80 points), according to the classic replay contract |
 | RR-05 | Display experiments | Matched 4:3 landscape side controls, 16:9 and portrait variants without stretching or hidden simulation changes |
 | RR-06 | Classical visual and audio fidelity (M2); modern presentation (M4) | Verified original Atari 2600 reference, independently recreated art/audio, documented comparison; modern polish after M3; visual instructions, low fuel HUD/audio only, subject to explicit owner decisions |
 | RR-07 | Android QA | Isolated private ARM64 APK and physical playtest; no store/release without authorization |
@@ -30,7 +30,10 @@ A referência lógica e visual única aprovada para M1 é 1920 × 1080 (16:9), c
 Os dois gates são cumulativos e sequenciais. Testes automatizados e preservação do gameplay continuam pré-requisitos técnicos, não substitutos das aprovações. Não concluir M1 nem iniciar M2 antes das duas aprovações. Não alterar gameplay nesta etapa.
 
 ## M2 — Fidelidade integral
-Aprovação de M1 não encerra fidelidade do jogo. M2 exige acervo de evidências do River Raid Atari 2600 original (sem clones/ports/remakes), comparação visual, sonora e dinâmica e homologação dos três eixos. Ver [plano M2](../plans/feature-original-fidelity-m2-v1.md). Referências originais restritas segundo direitos aplicáveis; não importar ROM, código ou mídia protegida para produção. FUEL indestrutível e outras exceções do proprietário preservadas até decisão explícita. M3 trata controles; M4 modernização audiovisual.
+Aprovação de M1 não encerra fidelidade do jogo. M2 exige acervo de evidências do River Raid Atari 2600 original (sem clones/ports/remakes), comparação visual, sonora e dinâmica e homologação dos três eixos. Ver [plano M2](../plans/feature-original-fidelity-m2-v1.md). Referências originais restritas segundo direitos aplicáveis; não importar ROM, código ou mídia protegida para produção. A exceção histórica de FUEL indestrutível foi revogada em 2026-12-13; preservar apenas as demais decisões vigentes. M3 trata controles; M4 modernização audiovisual.
 
 ## M2 — Exceção HUD aprovada em 2026-12-11
 **M2-HUD-01 — exceção visual aprovada:** manter fundo cinza, cores, tipografia e aparência clássica do medidor central de combustível; deslocar contador de vidas/reservas para a esquerda e pontuação para a direita do medidor; omitir a marca Activision; reduzir a altura da faixa inferior apenas o necessário para ampliar a área útil do cenário. Preservar legibilidade e proporção 4:3 do painel completo, sem distorcer sprites ou alterar mecânicas. Altura exata e espaçamentos a homologar. Tratar como divergência intencional, não falha de fidelidade; 99% é objetivo qualitativo, não medição comprovada.
+
+## M2 — Equivalência lógica integral (decisão posterior)
+O motor clássico deve repetir a mesma trajetória com as mesmas ações a cada quadro, inclusive geração, movimento de inimigos, colisões, combustível, pontuação e vidas. Gate obrigatório: [replay de 34.733 quadros e complementares](classic-replay-parity.md). Valores de estado são distintos da disposição visual do HUD. A regra antiga de combustível indestrutível foi explicitamente revogada pelo proprietário; restaurar a lógica original na migração do motor clássico. O critério normativo é equivalência exata, não aproximação de 99%.

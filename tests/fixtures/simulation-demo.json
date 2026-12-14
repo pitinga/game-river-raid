@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "seed": 1982,
+  "commands": [
+    {
+      "ticks": 60,
+      "steer": 0,
+      "throttle": 0,
+      "fire": true
+    },
+    {
+      "ticks": 30,
+      "steer": 0.25,
+      "throttle": 0.5,
+      "fire": true
+    },
+    {
+      "ticks": 30,
+      "steer": -0.25,
+      "throttle": -0.5,
+      "fire": true
+    }
+  ]
+}
