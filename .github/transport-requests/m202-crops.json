@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "revision": 2,
-  "kind": "lossless_reference_context_crops",
-  "emulator": false,
-  "new_search": false,
-  "classification": "RESTRICTED_PRIVATE_REFERENCE"
-}

@@ -1,8 +1,0 @@
-{
-  "schema": 1,
-  "revision": 1,
-  "kind": "python_full_coverage_preflight",
-  "minimum_coverage": 100,
-  "flight_cycle": false,
-  "classification": "RESTRICTED_PRIVATE_REFERENCE"
-}

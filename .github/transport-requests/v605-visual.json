@@ -1,9 +1,0 @@
-{
-  "schema": 1,
-  "revision": 1,
-  "kind": "backward_viability_homologation",
-  "paired_cases": 32,
-  "workers": 4,
-  "minimum_coverage": 100,
-  "classification": "RESTRICTED_PRIVATE_REFERENCE"
-}
