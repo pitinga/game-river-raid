@@ -32,7 +32,7 @@ Somente após M3. Produzir alternativas visuais com pequenas variações, aprova
 ## Estado
 | Marco | Situação |
 |---|---|
-| Preparação — migração do protótipo | CI aprovada; PR #1 aguarda integração |
+| Preparação — migração do protótipo | PRs #2 e #1 integrados; CI aprovado; develop consolidada; promoção para main em andamento |
 | M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
 | M2 — Fidelidade integral ao jogo original | Concluída e homologada em 2026-12-14; M2-01 a M2-07 concluídas no escopo aprovado; CI, Copilot e APK privada verificados. Licença de distribuição não verificada; 20 workflows e 20 solicitações temporárias retirados da versão candidata; desativação das credenciais do transporte permanece pendência separada. Checkpoint da APK homologada: [checkpoint/m2-classic-20261214](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214). |
 | M3 — Segunda rodada de aprimoramento dos controles | Liberada para planejamento e aprovação da proposta visual; implementação ainda não iniciada |
