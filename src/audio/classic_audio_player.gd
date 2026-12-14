@@ -21,6 +21,9 @@ func start() -> bool:
 	stream.buffer_length=BUFFER_SECONDS
 	_player=AudioStreamPlayer.new()
 	_player.stream=stream
+	# Stop before the child receives EXIT_TREE (which pauses playback).
+	# This avoids the engine's pause/stop race, Godot issue #125785.
+	_player.tree_exiting.connect(_player.stop)
 	add_child(_player)
 	if not resume():
 		stop()
@@ -71,5 +74,5 @@ func stop() -> void:
 		_player=null
 
 func _exit_tree() -> void:
-	# Release the playback handle before AudioServer and child teardown.
+	# Release the handle; child tree_exiting stops before its own teardown.
 	suspend()

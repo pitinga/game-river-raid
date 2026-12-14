@@ -63,6 +63,7 @@ jobs:
           run_check /tmp/g01-classic-collision.log 'M2 classic collision failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_collision.gd
           run_check /tmp/g01-classic-combat-fuel.log 'M2 classic combat/fuel failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_combat_fuel.gd
           run_check /tmp/g01-classic-audio.log 'M2 classic audio failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_audio.gd
+          run_check /tmp/g01-classic-audio-lifecycle.log 'M2 classic audio lifecycle failures: 0' timeout 90s godot --headless --verbose --audio-driver Dummy --path . --script res://tests/test_classic_audio_lifecycle.gd
           run_check /tmp/g01-classic-screen.log 'M2 classic screen failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_screen.gd
           run_check /tmp/g01-classic-audio-integration.log 'M2 classic audio integration failures: 0' timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_classic_audio_integration.gd
           run_check /tmp/g01-classic-flight.log 'M2 classic flight failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_player_flight.gd
@@ -73,7 +74,7 @@ jobs:
           run_check /tmp/g01-controls.log 'M1 controls failures: 0' timeout 90s godot --headless --path . --script res://tests/test_controls.gd
           run_check /tmp/g01-render-scale.log 'M2 render scale failures: 0' timeout 90s godot --headless --path . --script res://tests/test_render_scale.gd
           run_check /tmp/g01-smoke.log 'M2 classic application smoke: PASS' timeout 30s godot --headless --verbose --path . --script res://tests/smoke_classic_application.gd
-          if grep -E 'ObjectDB instance.*leaked|Leaked instance:' /tmp/g01-smoke.log; then failures=$((failures+1)); fi
+          if grep -E 'ObjectDB instance.*leaked|Leaked instance:' /tmp/g01-smoke.log /tmp/g01-classic-audio.log /tmp/g01-classic-audio-lifecycle.log /tmp/g01-classic-screen.log /tmp/g01-classic-audio-integration.log; then failures=$((failures+1)); fi
           echo "Isolated check failures: $failures"
           test "$failures" -eq 0
       - name: Verify integrated classic screen at approved scales

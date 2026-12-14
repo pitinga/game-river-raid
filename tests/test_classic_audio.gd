@@ -61,11 +61,32 @@ func verify_synthesis() -> void:
 	var seen: Dictionary = {}
 	for i in range(511):
 		voice.clock(Vector3i(8,0,15))
-		seen[voice.polynomial]=true
-	check(seen.size()==511 and voice.polynomial==511,"maximal nine-bit noise period")
-	var pure := Synth.new().render_tick(Vector3i(4,15,15),zero)
-	var low := Synth.new().render_tick(Vector3i(12,15,15),zero)
-	check(absi(transitions(pure)-32)<=1 and absi(transitions(low)-10)<=1,"tone divider and triple divider")
+		seen[voice.register_bits]=true
+	check(seen.size()==511 and voice.register_bits==0x21,"maximal nine-bit noise period")
+	var pure_synth := Synth.new()
+	var low_synth := Synth.new()
+	pure_synth.render_tick(Vector3i(4,15,15),zero)
+	low_synth.render_tick(Vector3i(12,15,15),zero)
+	var pure := pure_synth.render_tick(Vector3i(4,15,15),zero)
+	var low := low_synth.render_tick(Vector3i(12,15,15),zero)
+	check(absi(transitions(pure)-32)<=1 and absi(transitions(low)-10)<=1,"steady tone divider and triple divider")
+	# Reset, silence and later tone/noise transitions share one register.
+	var native := Synth.new()
+	var device := Synth.new()
+	for i in range(80):
+		var c0 := Vector3i(8,27,5) if i>=79 else zero
+		var c1 := Vector3i(12,13,8) if i>=79 else zero
+		var raw := native.render_reference_tick(c0,c1)
+		var mixed := device.render_tick(c0,c1)
+		check(raw.size()==512 and mixed.size()==800,"reference and device frame sizes")
+		if i<79:
+			check(raw.count(128)==512,"native digital silence")
+		else:
+			check(raw.slice(0,13).count(180)==13 and raw[13]==148 and raw[26]==148 and raw[27]==180,"first shot/engine phase after silent preparation")
+		for j in range(800):
+			@warning_ignore("integer_division")
+			var expected: float = float(raw[j*512/800]-128)*0.9/120.0
+			check(is_equal_approx(mixed[j].x,expected),"device frame maps native PCM without clock drift")
 	var a := Synth.new()
 	var b := Synth.new()
 	for i in range(60):
