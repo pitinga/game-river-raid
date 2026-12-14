@@ -1,6 +1,6 @@
 extends SceneTree
 const Screen = preload("res://src/classic_screen.gd")
-const SIZES := [Vector2i(1280,720),Vector2i(1600,900),Vector2i(1920,1080),Vector2i(2160,1080),Vector2i(2340,1080),Vector2i(2400,1080),Vector2i(2520,1080),Vector2i(2560,1600)]
+const SIZES := [Vector2i(2560,1600),Vector2i(1920,1080),Vector2i(2160,1080),Vector2i(2340,1080),Vector2i(2400,1080),Vector2i(2520,1080)]
 var failures := 0
 var records: Array[Dictionary] = []
 
@@ -34,12 +34,18 @@ func run() -> void:
 		viewport.size=size
 		await process_frame
 		screen._layout()
+		var normal_image: Image
+		var normal_game := screen.adaptive.game_rect(false)
 		for swapped in [false,true]:
-			screen.swapped=swapped
+			if screen.swapped!=swapped:
+				screen.press_action("swap")
+			if screen.game_rect()!=normal_game:
+				failures+=1
+				push_error("Game shifted on swap")
 			for state in range(1,9):
 				screen.clear_inputs()
 				if state==2 or state==4:
-					touch(screen,0,screen.direction_center()+Vector2(80,0),true)
+					touch(screen,0,screen.direction_center()+Vector2(80,0)*screen.adaptive.direction_scale(swapped),true)
 				if state==3 or state==4:
 					touch(screen,1,screen.fire_center(),true)
 				if state==5:
@@ -54,14 +60,31 @@ func run() -> void:
 				if screen.snapshot().frame!=frame or screen.active("right")!=(state==2 or state==4) or screen.active("fire")!=(state==3 or state==4) or screen.reset_pending!=(state==6) or screen.paused!=(state==5 or state==6):
 					failures+=1
 					push_error("Unexpected screenshot state %d" % state)
+				# Retain only one unpressed normal image per aspect ratio.
+				# Render the swapped idle frame in memory and compare decoration pixels.
+				if state!=1:
+					continue
 				screen.queue_redraw()
 				await process_frame
 				await RenderingServer.frame_post_draw
+				await RenderingServer.frame_post_draw
 				var image := viewport.get_texture().get_image()
-				var name := "%dx%d-%s-S%02d.png" % [size.x,size.y,"swap" if swapped else "normal",state]
-				if image.get_size()!=size or image.save_png(args[0].path_join(name))!=OK:
+				if image.get_size()!=size:
 					failures+=1
-				records.append({"file":name,"width":size.x,"height":size.y,"swapped":swapped,"state":state,"frame":frame,"game_rect":str(screen.game_rect()),"scale":screen.scale_factor,"offset":str(screen.offset)})
+				if swapped:
+					var top_height := roundi(screen.offset.y+190.0*screen.scale_factor)
+					var bottom_y := roundi(screen.offset.y+800.0*screen.scale_factor)
+					var top := Rect2i(0,0,size.x,top_height)
+					var bottom := Rect2i(0,bottom_y,size.x,size.y-bottom_y)
+					if normal_image.get_region(top).get_data()!=image.get_region(top).get_data() or normal_image.get_region(bottom).get_data()!=image.get_region(bottom).get_data():
+						failures+=1
+						push_error("Fixed decoration changed on swap")
+					continue
+				normal_image=image
+				var name := "%dx%d.png" % [size.x,size.y]
+				if image.save_png(args[0].path_join(name))!=OK:
+					failures+=1
+				records.append({"file":name,"width":size.x,"height":size.y,"swapped":false,"state":state,"frame":frame,"game_rect":str(screen.game_rect()),"scale":screen.scale_factor,"offset":str(screen.offset),"left_width":screen.adaptive.left_width,"right_width":screen.adaptive.right_width})
 	var report := FileAccess.open(args[0].path_join("manifest.json"),FileAccess.WRITE)
 	if report==null:
 		failures+=1
@@ -73,4 +96,4 @@ func run() -> void:
 	viewport.queue_free()
 	await create_timer(0.15).timeout
 	print("M3 real screen captures: %d images, %d failures" % [records.size(),failures])
-	quit(0 if failures==0 and records.size()==128 else 1)
+	quit(0 if failures==0 and records.size()==6 else 1)

@@ -91,3 +91,6 @@ Referência dimensional sem insets, com altura 1080: 1920→288+1440+192; 2340�
 
 ## Implementação inicial (2026-12-14)
 Candidato M3-01/02/05/06 implementado em shell separado; grade 2×2 sob faixas, fallback uniforme estreito, confirmação de reset e FX indisponível. Teste geométrico e captura 128 PNGs adicionados. CI e capturas ainda NOT RUN; M3-03 e calibração física pendentes.
+
+## Revisão M3-A2 aprovada
+Prevalece sobre distribuição fixa e matriz de 128 imagens: [contrato M3-A2](../specifications/visual/m3-visual-validation-matrix.md). Logo à esquerda, diagonais à direita, posição do jogo invariável no swap; apenas os controles mudam de painel, direcional reduzido proporcionalmente se necessário. Interpolação 60/40, 55/45, 52/48, 50/50 nos pontos aprovados. Seis PNGs, cobertura funcional preservada sem gravar estados adicionais. Validação física e CI novo pendentes.

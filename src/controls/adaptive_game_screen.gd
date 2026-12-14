@@ -44,7 +44,7 @@ func aux_center(i: int) -> Vector2:
 
 func direction_at(p: Vector2) -> String:
 	# Preserve M2's digital direction contract; relative anchor is next M3 phase.
-	return Controls.direction_at(p-direction_offset(),false)
+	return Controls.direction_at(Controls.DIRECTION_NEUTRAL+(p-direction_center())/adaptive.direction_scale(swapped),false)
 
 func action_at(pos: Vector2) -> String:
 	var p := (pos-offset)/scale_factor
@@ -54,7 +54,7 @@ func action_at(pos: Vector2) -> String:
 		if adaptive.confirm_rect(swapped).has_point(p):
 			return "confirm_reset"
 		return ""
-	if Controls.ellipse_contains(p,direction_center(),Controls.DIRECTION_RIM_RADII):
+	if Controls.ellipse_contains(p,direction_center(),Controls.DIRECTION_RIM_RADII*adaptive.direction_scale(swapped)):
 		return direction_at(p)
 	if Controls.ellipse_contains(p,fire_center(),Controls.FIRE_RADII):
 		return "fire"

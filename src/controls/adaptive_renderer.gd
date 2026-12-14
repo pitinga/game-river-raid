@@ -6,38 +6,39 @@ const WHITE := Color("#eeeeee")
 const DARK := Color("#18191b")
 
 static func draw(canvas: CanvasItem, layout: Layout, swapped: bool, fire_pressed: bool, pressed: Array[bool], paused: bool, font: Font) -> void:
-	var direction := layout.direction_rect(swapped)
-	var fire := layout.fire_rect(swapped)
-	canvas.draw_rect(direction, DARK)
-	canvas.draw_rect(fire, DARK)
+	var left := layout.left_rect()
+	var right := layout.right_rect()
+	canvas.draw_rect(left, DARK)
+	canvas.draw_rect(right, DARK)
 	# One horizontal coordinate system; central gameplay is opaque and drawn later.
 	for i in range(3):
 		canvas.draw_rect(Rect2(0, Layout.STRIPE_Y + i * (Layout.STRIPE_HEIGHT + Layout.STRIPE_GAP), layout.width, Layout.STRIPE_HEIGHT), STRIPES[i])
 	# Reuse only the existing approved P02 logo component, not either composite panel.
-	var logo := Rect2(direction.get_center().x - 144, 0, 288, Layout.STRIPE_Y)
+	var logo := Rect2(left.get_center().x - 144, 0, 288, Layout.STRIPE_Y)
 	canvas.draw_texture_rect_region(P02_ART, logo, Rect2(0, 0, 288, Layout.STRIPE_Y))
-	draw_lower_stripes(canvas, fire)
+	draw_lower_stripes(canvas, right)
 	var dc := layout.direction_center(swapped)
 	var fc := layout.fire_center(swapped)
 	# Sample only elliptical components: no surrounding P02 stripe fragments.
-	draw_disc(canvas, dc, Vector2(132, 134), Vector2(145, 568))
+	var direction_scale := layout.direction_scale(swapped)
+	draw_disc(canvas, dc, Vector2(132, 134), Vector2(145, 568), direction_scale)
 	draw_disc(canvas, fc, Vector2(69, 70), Vector2(1820, 570))
 	if fire_pressed:
 		canvas.draw_circle(fc, 52, Color(0,0,0,0.25), true, -1.0, true)
 	var arrow_offsets := [Vector2(88, 0), Vector2(3, 89), Vector2(-85, -1), Vector2(3, -90)]
 	for i in range(4):
 		if pressed[i]:
-			canvas.draw_circle(dc + arrow_offsets[i], 18, Color(1,1,1,0.16), true, -1.0, true)
+			canvas.draw_circle(dc + arrow_offsets[i]*direction_scale, 18*direction_scale, Color(1,1,1,0.16), true, -1.0, true)
 	for i in range(4):
-		draw_aux(canvas, layout.aux_center(i, swapped), layout.aux_diameter(), i, paused, font)
+		draw_aux(canvas, layout.aux_center(i, swapped), layout.aux_diameter(swapped), i, paused, font)
 
-static func draw_disc(canvas: CanvasItem, center: Vector2, radii: Vector2, source: Vector2) -> void:
+static func draw_disc(canvas: CanvasItem, center: Vector2, radii: Vector2, source: Vector2, component_scale: float = 1.0) -> void:
 	var points := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var size := P02_ART.get_size()
 	for i in range(96):
 		var radial := Vector2.from_angle(TAU * float(i) / 96.0) * radii
-		points.append(center + radial)
+		points.append(center + radial*component_scale)
 		uv.append((source + radial) / size)
 	canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, P02_ART)
 

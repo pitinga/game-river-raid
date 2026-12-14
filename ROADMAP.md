@@ -97,3 +97,5 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 **M2-05 — ciclo 11:** PCM digital 36.970.496/36.970.496 amostras idênticas nos três replays (72.208 quadros), com conversão explícita 512→800 para reprodução Godot. Teste RED/GREEN de ordenação da parada, 20 execuções de estresse (2.000 reinícios/520 saídas), zero avisos no fluxo normal; reprodução do aviso de encerramento forçado em projeto mínimo confirma limitação da engine, não suprimida. 19 suítes Godot + smoke e 73 Python PASS. Próximo: revisão real do Copilot e APK privado após gates; escuta/dispositivo Android e saída analógica não certificados.
 
 M3: candidato inicial de layout responsivo e captura real implementado na branch feature; CI, revisão visual e homologação pendentes.
+
+M3-A2 aprovada: decoração e painel central fixos no swap; interpolação 60/40→50/50; seis PNGs de homologação, um por proporção. Implementação candidata enviada; validação do novo SHA pendente.
