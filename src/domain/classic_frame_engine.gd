@@ -64,6 +64,8 @@ class Snapshot:
 	var missile_y: int
 	var faulted: bool
 	var terminal_observed: bool
+	var observed_pose: int
+	var aircraft_remaining: int
 
 	## Shared terrain occupancy candidate. Road colors and enemy sprite
 	## occupancy are separate; this mask is not inferred from captured RGB.
@@ -94,8 +96,7 @@ var _restart_checkpoint: Stream.Checkpoint
 var _guided: bool
 var _faulted: bool
 
-## Replay-start motion seed/phase and difficulty switch must be supplied
-## explicitly. Their real values have not yet been independently established.
+## Initial motion seed/phase and difficulty switch are explicit configuration.
 func _init(projection: Callable, motion_seed: int, counter: int,
 		reserves: int, guided: bool) -> void:
 	assert(projection.is_valid() and motion_seed>=0 and motion_seed<=255 and counter>=0 and counter<=255)
@@ -153,6 +154,8 @@ func snapshot() -> Snapshot:
 	s.missile_y=_missile_y
 	s.faulted=_faulted
 	s.terminal_observed=Life.terminal_observed(_life)
+	s.observed_pose=Life.observed_pose(_life,_player.banked)
+	s.aircraft_remaining=Life.aircraft_remaining(_life,_reserves)
 	return s
 
 func _scroll() -> void:

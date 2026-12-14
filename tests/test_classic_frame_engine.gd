@@ -76,6 +76,10 @@ func _initialize() -> void:
 		check(engine.step(0,0,true),"preparation tick")
 	var ready := engine.snapshot()
 	check(ready.frame==79 and ready.mode==48 and ready.offset==30 and ready.player.x==76,"79-frame preparation and detached projection")
+	check(ready.observed_pose==Life.Pose.HIDDEN and ready.aircraft_remaining==2,"ready observation")
+	check(engine.step(0,0,false),"idle waiting tick")
+	check(engine.snapshot().observed_pose==Life.Pose.STRAIGHT and engine.snapshot().mode==48,"idle waiting observation")
+	check(ready.observed_pose==Life.Pose.HIDDEN,"detached ready observation")
 	check(ready.slots[4].shape==Motion.Shape.FUEL,"fourth slot mapping after preparation")
 	check(engine.step(0,0,true),"start")
 	var active := engine.snapshot()
@@ -108,7 +112,7 @@ func _initialize() -> void:
 	var before: int = projection_calls
 	check(engine.step(0,0,true),"final display tick")
 	var observed := engine.snapshot()
-	check(observed.terminal_observed and observed.frame==terminal.frame+1 and observed.frame_counter==254 and projection_calls==before+1,"final display update before observed terminal")
+	check(observed.terminal_observed and observed.aircraft_remaining==0 and observed.frame==terminal.frame+1 and observed.frame_counter==254 and projection_calls==before+1,"final display update before observed terminal")
 	check(observed.mode==255 and observed.offset==terminal.offset and observed.score==terminal.score and observed.fuel==terminal.fuel,"final display does not move or score")
 	for i in range(6):
 		check(observed.slots[i].shape==Motion.animate(terminal.slots[i].shape,254) and observed.slots[i].x==terminal.slots[i].x,"terminal object animation without movement")

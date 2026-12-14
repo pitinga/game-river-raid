@@ -2,6 +2,7 @@ extends RefCounted
 ## Single-player life cycle; does not own reserves, flight, score, checkpoint,
 ## input devices or the emulator observer's lives/terminal convention.
 enum Phase { PREPARING, WAITING, ACTIVE, EXPLODING, TERMINAL }
+enum Pose { HIDDEN, STRAIGHT, BANKED, EXPLOSION }
 const PREPARATION_TICKS: int = 79
 const EXPLOSION_TICKS: int = 96
 const WAIT_CODE: int = 48
@@ -13,6 +14,7 @@ class State:
 	var phase: int
 	var remaining: int
 	var debit_on_ready: bool
+	var waiting_displayed: bool
 
 class Transition:
 	var state: State
@@ -57,6 +59,21 @@ static func scroll_enabled(current: State) -> bool:
 static func terminal_observed(current: State) -> bool:
 	return current.phase==Phase.TERMINAL and current.remaining==0
 
+## The observed state immediately after preparation has not yet selected the
+## straight pose. The next waiting tick selects it before the display kernel.
+## Keep this post-tick pose distinct from the upcoming collision projection.
+static func observed_pose(current: State, banked: bool) -> int:
+	match current.phase:
+		Phase.ACTIVE: return Pose.BANKED if banked else Pose.STRAIGHT
+		Phase.WAITING: return Pose.STRAIGHT if current.waiting_displayed else Pose.HIDDEN
+		Phase.EXPLODING: return Pose.EXPLOSION
+	return Pose.HIDDEN
+
+## Counts the current aircraft until the final observed terminal tick.
+static func aircraft_remaining(current: State, reserves: int) -> int:
+	assert(reserves>=0 and reserves<=9)
+	return 0 if terminal_observed(current) else reserves+1
+
 ## reserves is the number of spare aircraft, excluding the aircraft in play.
 ## A debit event is returned exactly once; the caller owns the count.
 ## Collision-triggered begin_loss happens later in the active update.
@@ -79,6 +96,7 @@ static func advance(current: State, input_present: bool, reserves: int) -> Trans
 				result.start_flight = true
 			else:
 				result.state = make_state(Phase.WAITING)
+				result.state.waiting_displayed = true
 		Phase.ACTIVE:
 			result.state = make_state(Phase.ACTIVE)
 			result.run_active = true
