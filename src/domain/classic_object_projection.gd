@@ -69,14 +69,23 @@ static func player_mask(s: Core.Snapshot) -> PackedByteArray:
 		return stamp(mask,Vector2i(s.player.x+2,PLAYER_TOP),Shapes.BANK_PARTS,5,s.player.reflected)
 	return stamp(mask,Vector2i(s.player.x+1,PLAYER_TOP),Shapes.PLAYER_PARTS,7,s.player.reflected)
 
+## ENAM0 is suppressed in the ordinary player-drawing path (JET_Y).
+## The two unconditional enable writes in the block transition can retain
+## two pairs of scanlines in that region. Both paths use the same phase.
 static func missile_mask(s: Core.Snapshot) -> PackedByteArray:
 	var mask := PackedByteArray()
 	mask.resize(WIDTH*HEIGHT)
 	if s.missile_y<=167:
-		var parts: Array[Rect2] = [Rect2(0,0,1,8)]
-		# ENAM0 updates on alternating kernel lines; the entry offset selects phase.
-		var top: int = HEIGHT-s.missile_y-8+2-(s.offset&1)
-		mask=stamp(mask,Vector2i(s.missile_x-1,top),parts,1)
+		var phase: int = s.offset&1
+		var top: int = HEIGHT-s.missile_y-8+2-phase
+		var x: int = s.missile_x-1
+		if x>=0 and x<WIDTH:
+			# The even entry phase first writes ENAM0 on logical row 1.
+			# Odd entry can already enable it on row 0.
+			for y in range(maxi(1-phase,top),mini(HEIGHT,top+8)):
+				var transition_row: int = posmod(y-s.offset-3,PART_LINES)
+				if y<=142-phase or transition_row<4:
+					mask[y*WIDTH+x]=1
 	return mask
 
 ## Registration from native block coordinate and measured sprite extents.

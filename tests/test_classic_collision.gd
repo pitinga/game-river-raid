@@ -1,5 +1,6 @@
 extends SceneTree
 const Collision = preload("res://src/domain/classic_collision_latches.gd")
+const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 const Rules = preload("res://src/domain/classic_collision_rules.gd")
 const Motion = preload("res://src/domain/classic_enemy_motion.gd")
 var failures: int = 0
@@ -51,6 +52,33 @@ func _initialize() -> void:
 			var t: bool = masks[3][x]!=0
 			expected |= int(p and t) + 2*int(m and t) + 4*int(p and o) + 8*int(m and o) + 16*int(o and t)
 		check(Collision.scanline(masks[0],masks[1],masks[2],masks[3])==expected,"dense/sparse and nonbinary oracle")
+	# Full-frame window reduction must equal the old per-row reduction for
+	# arbitrary window boundaries, sparse/dense and nonbinary occupancies.
+	for seed in range(32):
+		var frame := Raster.Frame.new()
+		var masks: Array[PackedByteArray] = []
+		for layer in range(4):
+			var mask := PackedByteArray()
+			mask.resize(25600)
+			for cell in range(25600):
+				if (cell*(layer+3)+seed*17+layer*31)%257<seed*3:
+					mask[cell]=1 if seed%2==0 else 2+layer
+			masks.append(mask)
+		frame.player=masks[0]
+		frame.missile=masks[1]
+		frame.object=masks[2]
+		frame.terrain=masks[3]
+		frame.windows=[Raster.window(0,seed+1,5,4),Raster.window(seed+1,100,3,2),Raster.window(100,160,1,0)]
+		var oracle := Collision.Latches.new()
+		for w in frame.windows:
+			var bits: int = 0
+			for y in range(w.first_row,w.end_row):
+				var first: int = y*160
+				var end: int = first+160
+				bits |= Collision.scanline(frame.player.slice(first,end),frame.missile.slice(first,end),frame.object.slice(first,end),frame.terrain.slice(first,end))
+			oracle.record_window(bits,w.object_slot,w.terrain_slot)
+		var actual := Raster.contacts(frame)
+		check(actual!=null and actual.player_slot==oracle.player_slot and actual.missile_slot==oracle.missile_slot and actual.player_terrain==oracle.player_terrain and actual.missile_terrain==oracle.missile_terrain and actual.enemy_terrain==oracle.enemy_terrain,"window reduction equals row reduction")
 	var l := Collision.Latches.new()
 	var window: int = Collision.scanline(row([10]),row([11]),row([10,11]),empty)
 	window |= Collision.scanline(empty,empty,row([12]),row([12]))

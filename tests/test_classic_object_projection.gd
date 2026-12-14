@@ -51,6 +51,55 @@ func _initialize() -> void:
 		var shot := Provider.missile_mask(state)
 		var first_y: int = 69 if offset%2==0 else 68
 		check(shot.count(1)==8 and shot[first_y*160+70]==1 and shot[(first_y-1)*160+70]==0,"missile phase")
+	# Native launch is not a solid eight-line missile: normal player rows
+	# disable it, while two transition writes can re-enable it. The 32
+	# offset oracle was checked with isolated original emulator probes.
+	state.missile_y=13
+	for offset in range(32):
+		state.offset=offset
+		var shot := Provider.missile_mask(state)
+		var expected: Array[int] = []
+		expected.assign([140,141] if offset%2 else [141,142])
+		# Unconditional transition pairs overlap the launch range only here.
+		if offset>=9 and offset<=16:
+			for y in range(offset+131,offset+135):
+				if y>=expected[0] and y<expected[0]+8 and y not in expected:
+					expected.append(y)
+		check(shot.count(1)==expected.size(),"launch enable extent")
+		for y in range(160):
+			check(shot[y*160+70]==int(y in expected),"launch enable row")
+	# All ordinary reachable missile coordinates, the top entry clip and
+	# disabled state: independent native-probe row oracle for every offset.
+	for offset in range(32):
+		state.offset=offset
+		for missile_y in range(19,164,6):
+			state.missile_y=missile_y
+			var shot := Provider.missile_mask(state)
+			var expected: Array[int] = []
+			if missile_y<=151:
+				var first: int = 154-missile_y-offset%2
+				for y in range(first,first+8):
+					expected.append(y)
+			elif missile_y==157:
+				expected.assign([0,1,2,3] if offset%2 else [1,2,3,4])
+			check(shot.count(1)==expected.size(),"missile visible extent")
+			for y in range(160):
+				check(shot[y*160+70]==int(y in expected),"missile visible row")
+		state.missile_y=180
+		check(Provider.missile_mask(state).count(1)==0,"disabled missile")
+	state.missile_y=13
+	# A launch at the bottom fuel's transparent top-left corner must miss;
+	# moving one pixel into the occupied top row must still destroy fuel.
+	state.offset=10
+	state.player.x=63
+	state.slots[0].shape=Motion.Shape.FUEL
+	state.slots[0].x=67
+	state.missile_x=68
+	check(Raster.contacts(Provider.project(state)).missile_slot==-1,"launch misses fuel corner")
+	state.missile_x=69
+	check(Raster.contacts(Provider.project(state)).missile_slot==0,"launch hits occupied fuel")
+	state.slots[0].shape=Motion.Shape.EMPTY
+	state.player.x=76
 	state.offset=0
 	state.player.banked=true
 	state.player.reflected=true

@@ -63,6 +63,7 @@ class Snapshot:
 	var missile_x: int
 	var missile_y: int
 	var faulted: bool
+	var terminal_observed: bool
 
 	## Shared terrain occupancy candidate. Road colors and enemy sprite
 	## occupancy are separate; this mask is not inferred from captured RGB.
@@ -151,6 +152,7 @@ func snapshot() -> Snapshot:
 	s.missile_x=_missile_x
 	s.missile_y=_missile_y
 	s.faulted=_faulted
+	s.terminal_observed=Life.terminal_observed(_life)
 	return s
 
 func _scroll() -> void:
@@ -211,7 +213,7 @@ func step(steer: int, throttle: int, fire: bool) -> bool:
 	assert(steer>=-1 and steer<=1 and throttle>=-1 and throttle<=1)
 	if _faulted:
 		return false
-	if _life.phase==Life.Phase.TERMINAL:
+	if Life.terminal_observed(_life):
 		return true
 	if Life.scroll_enabled(_life):
 		_scroll()
@@ -241,6 +243,9 @@ func step(steer: int, throttle: int, fire: bool) -> bool:
 	var transition := Life.advance(_life,steer!=0 or throttle!=0 or fire,_reserves)
 	_life=transition.state
 	_frame+=1
+	if transition.enter_terminal:
+		# FinishGame initializes the counter before the next display update.
+		_frame_counter=255
 	if transition.reset_world:
 		_reset_world(_restart_checkpoint)
 	if transition.debit_reserve:

@@ -104,9 +104,15 @@ func _initialize() -> void:
 	for i in range(96):
 		check(engine.step(0,0,true),"last death tick")
 	var terminal := engine.snapshot()
-	check(terminal.mode==255 and terminal.reserves==0,"terminal")
+	check(terminal.mode==255 and terminal.reserves==0 and not terminal.terminal_observed and terminal.frame_counter==255,"internal terminal and counter reset")
 	var before: int = projection_calls
-	check(engine.step(0,0,true) and engine.snapshot().frame==terminal.frame and projection_calls==before,"stable terminal")
+	check(engine.step(0,0,true),"final display tick")
+	var observed := engine.snapshot()
+	check(observed.terminal_observed and observed.frame==terminal.frame+1 and observed.frame_counter==254 and projection_calls==before+1,"final display update before observed terminal")
+	check(observed.mode==255 and observed.offset==terminal.offset and observed.score==terminal.score and observed.fuel==terminal.fuel,"final display does not move or score")
+	for i in range(6):
+		check(observed.slots[i].shape==Motion.animate(terminal.slots[i].shape,254) and observed.slots[i].x==terminal.slots[i].x,"terminal object animation without movement")
+	check(engine.step(0,0,true) and engine.snapshot().frame==observed.frame and projection_calls==before+1,"stable observed terminal")
 	var broken := ClassicEngine.new(project,1,127,0,true)
 	invalid_projection=true
 	check(not broken.step(0,0,true) and broken.snapshot().faulted and broken.snapshot().frame==0,"invalid projection fails closed")

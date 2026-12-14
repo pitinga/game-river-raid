@@ -7,6 +7,7 @@ const EXPLOSION_TICKS: int = 96
 const WAIT_CODE: int = 48
 const DEATH_CODE: int = 223
 const TERMINAL_CODE: int = 255
+const FINAL_DISPLAY_TICKS: int = 1
 
 class State:
 	var phase: int
@@ -51,6 +52,11 @@ static func mode_code(current: State) -> int:
 static func scroll_enabled(current: State) -> bool:
 	return current.phase==Phase.PREPARING or current.phase==Phase.ACTIVE
 
+## The original enters mode 255 before the final observed display tick.
+## Keep this boundary distinct from the stable completed episode.
+static func terminal_observed(current: State) -> bool:
+	return current.phase==Phase.TERMINAL and current.remaining==0
+
 ## reserves is the number of spare aircraft, excluding the aircraft in play.
 ## A debit event is returned exactly once; the caller owns the count.
 ## Collision-triggered begin_loss happens later in the active update.
@@ -84,10 +90,10 @@ static func advance(current: State, input_present: bool, reserves: int) -> Trans
 				result.state = make_state(Phase.PREPARING,PREPARATION_TICKS,true)
 				result.reset_world = true
 			else:
-				result.state = make_state(Phase.TERMINAL)
+				result.state = make_state(Phase.TERMINAL,FINAL_DISPLAY_TICKS)
 				result.enter_terminal = true
 		Phase.TERMINAL:
-			result.state = make_state(Phase.TERMINAL)
+			result.state = make_state(Phase.TERMINAL,maxi(0,current.remaining-1))
 		_:
 			assert(false,"unknown lifecycle phase")
 	return result

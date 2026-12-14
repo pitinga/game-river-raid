@@ -40,35 +40,43 @@ class Latches:
 static func scanline(player: PackedByteArray, missile: PackedByteArray,
 		object: PackedByteArray, terrain: PackedByteArray) -> int:
 	assert(player.size()==WIDTH and missile.size()==WIDTH and object.size()==WIDTH and terrain.size()==WIDTH)
+	return scan_cells(player,missile,object,terrain)
+
+## OR-reduction over a complete latch window is identical to reducing each
+## row first. Keep the nonzero contract for nonbinary callers as well.
+static func scan_cells(player: PackedByteArray, missile: PackedByteArray,
+		object: PackedByteArray, terrain: PackedByteArray) -> int:
+	var size: int = player.size()
+	assert(missile.size()==size and object.size()==size and terrain.size()==size)
 	var bits: int = 0
 	# Empty rows cannot generate contacts, regardless of terrain.
-	if player.count(0)==WIDTH and missile.count(0)==WIDTH and object.count(0)==WIDTH:
+	if player.count(0)==size and missile.count(0)==size and object.count(0)==size:
 		return 0
 	# Logical projected masks are binary; preserve the nonzero contract for
 	# other callers by falling back to the general scan below.
-	if player.count(0)+player.count(1)==WIDTH and missile.count(0)+missile.count(1)==WIDTH and object.count(0)+object.count(1)==WIDTH:
+	if player.count(0)+player.count(1)==size and missile.count(0)+missile.count(1)==size and object.count(0)+object.count(1)==size:
 		var x: int = player.find(1)
 		while x>=0:
 			if terrain[x]!=0:
 				bits |= PLAYER_TERRAIN
 			if object[x]!=0:
 				bits |= PLAYER_OBJECT
-			x=player.find(1,x+1) if x+1<WIDTH else -1
+			x=player.find(1,x+1) if x+1<size else -1
 		x=missile.find(1)
 		while x>=0:
 			if terrain[x]!=0:
 				bits |= MISSILE_TERRAIN
 			if object[x]!=0:
 				bits |= MISSILE_OBJECT
-			x=missile.find(1,x+1) if x+1<WIDTH else -1
+			x=missile.find(1,x+1) if x+1<size else -1
 		x=object.find(1)
 		while x>=0:
 			if terrain[x]!=0:
 				bits |= OBJECT_TERRAIN
 				break
-			x=object.find(1,x+1) if x+1<WIDTH else -1
+			x=object.find(1,x+1) if x+1<size else -1
 		return bits
-	for x in range(WIDTH):
+	for x in range(size):
 		var p: bool = player[x]!=0
 		var m: bool = missile[x]!=0
 		var o: bool = object[x]!=0

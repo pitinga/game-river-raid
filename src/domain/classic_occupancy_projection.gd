@@ -109,10 +109,8 @@ static func contacts(frame: Frame) -> Collision.Latches:
 		return null
 	var result := Collision.Latches.new()
 	for w in frame.windows:
-		var bits: int = 0
-		for y in range(w.first_row,w.end_row):
-			var first: int = y*WIDTH
-			var end: int = first+WIDTH
-			bits |= Collision.scanline(frame.player.slice(first,end),frame.missile.slice(first,end),frame.object.slice(first,end),frame.terrain.slice(first,end))
+		var first: int = w.first_row*WIDTH
+		var end: int = w.end_row*WIDTH
+		var bits: int = Collision.scan_cells(frame.player.slice(first,end),frame.missile.slice(first,end),frame.object.slice(first,end),frame.terrain.slice(first,end))
 		result.record_window(bits,w.object_slot,w.terrain_slot)
 	return result
