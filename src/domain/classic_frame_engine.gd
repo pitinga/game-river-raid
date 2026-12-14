@@ -13,6 +13,7 @@ const Fuel = preload("res://src/domain/classic_fuel.gd")
 const Missile = preload("res://src/domain/classic_missile.gd")
 const Score = preload("res://src/domain/classic_score.gd")
 const Rules = preload("res://src/domain/classic_collision_rules.gd")
+const Effects = preload("res://src/domain/classic_effects.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 
 class Slot:
@@ -66,6 +67,7 @@ class Snapshot:
 	var terminal_observed: bool
 	var observed_pose: int
 	var aircraft_remaining: int
+	var effects: Effects.State
 
 	## Shared terrain occupancy candidate. Road colors and enemy sprite
 	## occupancy are separate; this mask is not inferred from captured RGB.
@@ -75,6 +77,7 @@ class Snapshot:
 			parts.append(Vector3i(slot.previous_pattern,slot.pattern,int(slot.island)))
 		return Raster.terrain_mask(parts,offset)
 
+var _effects := Effects.State.new()
 var _stream := Stream.new()
 var _slots: Array[Slot] = []
 var _life := Life.initial()
@@ -156,6 +159,7 @@ func snapshot() -> Snapshot:
 	s.terminal_observed=Life.terminal_observed(_life)
 	s.observed_pose=Life.observed_pose(_life,_player.banked)
 	s.aircraft_remaining=Life.aircraft_remaining(_life,_reserves)
+	s.effects=_effects.detached()
 	return s
 
 func _scroll() -> void:
@@ -188,7 +192,8 @@ func _scroll() -> void:
 		if part.road:
 			_section_end=true
 
-func _begin_loss() -> void:
+func _begin_loss(exhausted: bool = false) -> void:
+	_effects.loss(exhausted)
 	_restart_checkpoint=Stream.checkpoint_after_loss(_stream.checkpoint(),_rng,
 		_slots[0].light_land,_slots[5].light_land,_slots[5].road,_section_end)
 	_life=Life.begin_loss(_life)
@@ -198,6 +203,7 @@ func _destroy(index: int, crash: bool) -> void:
 	var slot: Slot = _slots[index]
 	var family: String = Rules.family_for_shape(slot.shape)
 	slot.shape=Motion.Shape.EXPLOSION_2 if crash else Motion.Shape.EXPLOSION_1
+	_effects.destroy(family=="bridge")
 	if family=="bridge":
 		_section_end=false
 		slot.bridge_blast=true
@@ -209,6 +215,10 @@ func _destroy(index: int, crash: bool) -> void:
 	_reserves=award.reserves
 	if award.overflow and _life.phase==Life.Phase.ACTIVE:
 		_begin_loss()
+
+func _finish_tick() -> bool:
+	_effects.finish(_life.phase==Life.Phase.ACTIVE,_fuel)
+	return true
 
 ## One complete candidate tick. Invalid projection fails closed; the instance
 ## becomes unusable and the incomplete tick cannot be exported as successful.
@@ -228,6 +238,7 @@ func step(steer: int, throttle: int, fire: bool) -> bool:
 	if latches==null:
 		_faulted=true
 		return false
+	_effects.begin_display()
 	_frame_counter=(_frame_counter-1)&255
 	_motion_rng=MotionSequence.next_state(_motion_rng)
 	var activation: int = MotionSequence.activation_slot(_motion_rng,_frame_counter)
@@ -254,7 +265,7 @@ func step(steer: int, throttle: int, fire: bool) -> bool:
 	if transition.debit_reserve:
 		_reserves-=1
 	if not transition.run_active:
-		return true
+		return _finish_tick()
 	if transition.start_flight:
 		_player.speed=Flight.MIN_SPEED
 	var shapes := PackedInt32Array()
@@ -266,25 +277,28 @@ func step(steer: int, throttle: int, fire: bool) -> bool:
 			_section_end=false
 		_begin_loss()
 		_destroy(contact.destroyed_slot,true)
-		return true
+		return _finish_tick()
 	if contact.refuel:
+		_effects.refuel(_fuel+Fuel.REFILL>Fuel.CAPACITY)
 		_fuel=Fuel.refill(_fuel)
 	if contact.crash:
 		_begin_loss()
-		return true
+		return _finish_tick()
 	var consumption := Fuel.step(_fuel,false)
 	_fuel=consumption.remaining
 	if consumption.exhausted:
-		_begin_loss()
-		return true
+		_begin_loss(true)
+		return _finish_tick()
 	_player=Flight.step(_player,steer,throttle)
 	var hit := Rules.missile_contact(shapes,latches.missile_slot,latches.missile_terrain)
 	if hit.destroyed_slot>=0:
 		_destroy(hit.destroyed_slot,false)
 		if _life.phase!=Life.Phase.ACTIVE:
-			return true
+			return _finish_tick()
 	var shot := Missile.step(_missile_y,_missile_x,_player.x,fire,latches.missile_terrain,
 		hit.destroyed_slot>=0,_guided)
 	_missile_x=shot.x
 	_missile_y=shot.y
-	return true
+	if shot.launched:
+		_effects.launch()
+	return _finish_tick()

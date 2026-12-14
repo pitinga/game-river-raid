@@ -29,3 +29,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 - `Snapshot.terrain_mask()` exposes the detached, full-width candidate terrain occupancy using the shared terrain row address (offset/slot/sample); no RGB or renderer dependency. Native profile diagnostic supports the candidate but does not certify sprite/latch-window registration or full parity.
 
 - `domain/classic_sprite_geometry.gd`: geometry authored in the product, shared by the concrete classic occupancy provider and existing leaf renderers. `domain/classic_object_projection.gd`: candidate projection from detached engine snapshot to logical masks and contact windows. No reference data or renderer dependency; production integration and exact native parity still pending.
+
+- `domain/classic_effects.gd`: detached deterministic effect counters, advanced by gameplay events and display/tick boundaries. No dependency on playback, rendering or wall-clock time. Native timing compared on all three replays; channel register values and PCM synthesis not implemented.

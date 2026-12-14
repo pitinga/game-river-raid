@@ -2,6 +2,7 @@ extends SceneTree
 const ClassicEngine = preload("res://src/domain/classic_frame_engine.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 const Life = preload("res://src/domain/classic_lifecycle.gd")
+const Effects = preload("res://src/domain/classic_effects.gd")
 const Motion = preload("res://src/domain/classic_enemy_motion.gd")
 var failures: int
 var fixture_contact: int
@@ -29,6 +30,7 @@ func project(s: ClassicEngine.Snapshot) -> Raster.Frame:
 	# Projection sees detached state, not a mutable live object.
 	s.player.x=0
 	s.slots[5].shape=Motion.Shape.EMPTY
+	s.effects.shot=255
 	return f
 
 func _initialize() -> void:
@@ -84,19 +86,23 @@ func _initialize() -> void:
 	check(engine.step(0,0,true),"start")
 	var active := engine.snapshot()
 	check(active.mode==0 and active.offset==30 and active.player.speed==66 and active.fuel==65503 and active.missile_y==13,"first active frame")
+	check(active.effects.shot==14 and active.effects.blast==0,"launch timer, projection detached")
 	fixture_contact=1
 	check(engine.step(0,0,true),"fuel destruction")
 	var hit := engine.snapshot()
 	check(hit.score==80 and hit.missile_y==180 and hit.slots[4].shape==Motion.Shape.EXPLOSION_1,"score and destroyed fuel before missile relaunch")
+	check(hit.effects.blast==22 and hit.effects.shot==13 and hit.effects.bridge==0,"ordinary destruction timer")
 	fixture_contact=2
 	check(engine.step(0,0,true),"terrain crash")
 	var loss := engine.snapshot()
 	check(loss.mode==223 and loss.fuel==hit.fuel and loss.missile_y==180,"crash precedes consumption")
+	check(loss.effects.sound==Effects.Sound.CRASH and loss.effects.sound_count==30,"crash timer")
 	fixture_contact=0
 	for i in range(96):
 		check(engine.step(0,0,true),"death tick")
 	var restarted := engine.snapshot()
 	check(restarted.mode==127 and restarted.offset==0 and restarted.score==80 and restarted.fuel==65535,"reset checkpoint preserves score")
+	check(restarted.effects.sound==Effects.Sound.FLIGHT and restarted.effects.sound_count==0 and restarted.effects.blast==0 and restarted.effects.shot==0,"effects decay through restart")
 	check(restarted.slots[5].road and restarted.terrain_mask()==initial_terrain,"restart shares initial terrain geometry")
 	for i in range(79):
 		check(engine.step(0,0,true),"restart preparation")

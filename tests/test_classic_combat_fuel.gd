@@ -1,4 +1,5 @@
 extends SceneTree
+const Effects = preload("res://src/domain/classic_effects.gd")
 const Fuel = preload("res://src/domain/classic_fuel.gd")
 const Missile = preload("res://src/domain/classic_missile.gd")
 const Score = preload("res://src/domain/classic_score.gd")
@@ -9,7 +10,62 @@ func check(ok: bool, label: String) -> void:
 		failures += 1
 		push_error(label)
 
+func verify_effects() -> void:
+	var fx := Effects.State.new()
+	check(fx.bridge==0 and fx.sound==Effects.Sound.FLIGHT and fx.sound_count==0 and fx.blast==0 and fx.shot==0,"initial effects idle")
+	fx.launch()
+	fx.destroy(true)
+	fx.finish(true,65535)
+	check(fx.bridge==23 and fx.blast==22 and fx.shot==14,"bridge starts after display, both audio timers decay")
+	var copy := fx.detached()
+	copy.bridge=0
+	check(fx.bridge==23,"effect snapshot detached")
+	for i in range(14):
+		fx.begin_display()
+		fx.finish(true,65535)
+	check(fx.bridge==9 and fx.blast==8 and fx.shot==0,"blast does not suspend shot counter")
+	fx.destroy(false)
+	check(fx.bridge==9 and fx.blast==23,"ordinary destruction does not restart bridge flash")
+	for i in range(23):
+		fx.begin_display()
+		fx.finish(false,65535)
+	check(fx.bridge==0 and fx.blast==0 and fx.shot==0,"effects expire without underflow during inactivity")
+	fx.refuel(false)
+	fx.finish(true,64000)
+	check(fx.sound==Effects.Sound.REFUEL and fx.sound_count==7,"refuel begins at eight and decrements on event tick")
+	fx.refuel(false)
+	fx.finish(true,64512)
+	check(fx.sound_count==6,"same refuel sound does not restart timer")
+	fx.refuel(true)
+	fx.finish(true,65503)
+	check(fx.sound==Effects.Sound.FULL and fx.sound_count==7,"saturation changes sound and restarts timer")
+	fx.loss(false)
+	fx.finish(false,100)
+	check(fx.sound==Effects.Sound.CRASH and fx.sound_count==30,"crash overrides fuel sound")
+	for i in range(30):
+		fx.finish(false,100)
+	check(fx.sound==Effects.Sound.FLIGHT and fx.sound_count==0,"crash expires")
+	fx.loss(true)
+	fx.finish(false,0)
+	check(fx.sound==Effects.Sound.EXHAUSTED and fx.sound_count==34,"fuel exhaustion duration")
+	for i in range(34):
+		fx.finish(false,0)
+	check(fx.sound==Effects.Sound.FLIGHT and fx.sound_count==0,"exhaustion expires")
+	fx.finish(false,0)
+	fx.finish(true,16384)
+	check(fx.sound_count==0,"no low fuel countdown while inactive or at threshold")
+	fx.finish(true,16383)
+	check(fx.sound_count==62,"low fuel starts countdown")
+	fx.finish(true,16384)
+	check(fx.sound_count==62,"adequate fuel pauses countdown")
+	for i in range(62):
+		fx.finish(true,100)
+	check(fx.sound_count==0,"low fuel expires")
+	fx.finish(true,100)
+	check(fx.sound_count==62,"low fuel repeats")
+
 func _initialize() -> void:
+	verify_effects()
 	for fuel in range(65536):
 		var normal := Fuel.step(fuel,false)
 		var filled := Fuel.step(fuel,true)
