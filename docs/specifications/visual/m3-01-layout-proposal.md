@@ -31,9 +31,9 @@ Para área segura W×H em paisagem, painel 4:3 com altura H e largura 4H/3, sobr
 - P01: pause/play (duas barras / triângulo), alternando a ação disponível.
 - R04: símbolo power para reset da partida, nunca sair/desligar a aplicação. Confirmação ainda pendente.
 - S07: gamepad-2, inversão de painéis.
-- M04: TV clássica (CRT) como ícone do destino Classic. Um único botão alterna a ação exibida: estando em Classic, mostra Remastered; estando em Remastered, mostra Classic. Ícone Remastered ainda em avaliação. Rótulo curto de destino é proposta, não decisão aprovada. Até M4, Remastered deve aparecer indisponível, sem troca fictícia.
+- M04: TV clássica (CRT) como ícone do destino Classic. Um único botão alterna a ação exibida: estando em Classic, mostra Remastered; estando em Remastered, mostra Classic. Ícone Remastered M33 aprovado: monitor moderno de tela plana com FX no interior, sem promessa de resolução específica. Rótulo curto de destino é proposta, não decisão aprovada. Até M4, Remastered deve aparecer indisponível, sem troca fictícia.
 
-A prancha SVG anterior é uma referência dimensional histórica; seus símbolos de reset/swap/style não são os aprovados. O arranjo A/B e a arte final continuam pendentes.
+A prancha SVG anterior é uma referência dimensional histórica; seus símbolos de reset/swap/style não são os aprovados. O conjunto de ícones está aprovado; o arranjo A/B e a arte final continuam pendentes.
 
 ## Critérios para fechar M3-01
 

@@ -1,5 +1,8 @@
 # Handoff
 
+## M3-01 — Remastered icon approved (2026-12-14)
+Owner selected M33: modern flat monitor outline with FX inside, destination Remastered. Final icon set P01 pause/play, R04 power/reset, S07 gamepad-2/swap, M04 CRT TV (destination Classic) and M33 monitor FX (destination Remastered). Single button displays destination, not current mode. Remastered unavailable until M4; no implied HD/4K resolution. Layout A/B, final art, reset confirmation and switching timing still pending; no code, CI or APK changes. Next present complete control reference for approval.
+
 ## M3-01 — auxiliary icon decisions (2026-12-14)
 Owner approved Reset R04 (power symbol; restarts game, not application shutdown), Pause P01 (pause/play), Swap S07 (gamepad-2); M04 Classic CRT television selected as base for presentation switch. Owner explicitly requested a single state-dependent action displaying the destination: Classic shows Remastered, Remastered shows Classic. Remastered icon rejected so far; alternatives under evaluation, small destination label remains a proposal. No decision on layout A/B, reset confirmation, artwork or switch timing. Remastered remains unavailable until M4; no runtime or build changes. Updated M3 plan and visual specification; old SVG is historical and not approved final artwork. Next: choose Remastered glyph, then approve complete control layout and reference.
 
