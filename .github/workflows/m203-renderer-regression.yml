@@ -72,7 +72,8 @@ jobs:
           run_check /tmp/g01-test.log 'G01 PORT failures: 0' timeout 90s godot --headless --path . --script res://tests/test_model.gd
           run_check /tmp/g01-controls.log 'M1 controls failures: 0' timeout 90s godot --headless --path . --script res://tests/test_controls.gd
           run_check /tmp/g01-render-scale.log 'M2 render scale failures: 0' timeout 90s godot --headless --path . --script res://tests/test_render_scale.gd
-          run_check /tmp/g01-smoke.log '' timeout 30s godot --headless --path . --quit-after 120
+          run_check /tmp/g01-smoke.log 'M2 classic application smoke: PASS' timeout 30s godot --headless --verbose --path . --script res://tests/smoke_classic_application.gd
+          if grep -E 'ObjectDB instance.*leaked|Leaked instance:' /tmp/g01-smoke.log; then failures=$((failures+1)); fi
           echo "Isolated check failures: $failures"
           test "$failures" -eq 0
       - name: Verify integrated classic screen at approved scales
@@ -81,6 +82,12 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 2400x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_classic_screen.gd -- "$RUNNER_TEMP/classic-screen" 2>&1 | tee /tmp/classic-screen.log
           grep -Fx 'M2 classic screen capture: 6 images, 0 failures' /tmp/classic-screen.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/classic-screen.log; then exit 1; fi
+      - name: Verify all classic gauge levels and integrated display phase
+        run: |
+          set -euo pipefail
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 1920x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_classic_gauge.gd -- "$RUNNER_TEMP/classic-gauge" 2>&1 | tee /tmp/classic-gauge.log
+          grep -Fx 'M2 classic gauge capture: 32 levels and integrated phase, 0 failures' /tmp/classic-gauge.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/classic-gauge.log; then exit 1; fi
       - name: Archive integrated product-only screen captures
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
@@ -89,6 +96,8 @@ jobs:
           path: |
             ${{ runner.temp }}/classic-screen/
             /tmp/classic-screen.log
+            ${{ runner.temp }}/classic-gauge/
+            /tmp/classic-gauge.log
           if-no-files-found: ignore
           retention-days: 7
       - name: Validate archived ALE input adapter

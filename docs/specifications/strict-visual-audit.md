@@ -34,3 +34,6 @@ Campo 160×160 no Godot, projeção real pré-update, geometria e paletas própr
 
 ### Ciclo 9 — PASS_PIXELS_HMOVE integral do campo
 Prova causal independente: duas execuções ALE 0.12.1, alterando apenas tabela de habilitação HMOVE do TIA (22 bytes), RAM completa e PCM iguais. Todas as linhas de campo dos três replays afetadas, nenhuma alteração fora de x0..7. Auditor existente compare_replay.py com evidência por quadro vinculada ao hash: 72.208 quadros, 1.756.098.560 células comparadas, zero diferenças, 92.426.240 excluídas. Contra referência experimental sem blanking, 14.329 diferenças exclusivamente sob a faixa autorizada. Ver HANDOFF.md para hashes e escopo. Seis capturas reais da cena integrada validam expansão nearest-neighbor; HUD nativo e Android não certificados.
+
+### Ciclo 10 — medidor de combustível
+Geometria 39x15 em x65..103/y175..189 nativos; 32 posições determinadas pelo combustível anterior à atualização (raw>>11). Capturas reais OpenGL dos 32 níveis, expansão 9x6 verificada, comparação privada dos 72.208 quadros arquivados: 42.241.680 células RGB, zero diferenças e nenhuma exclusão. Fase post-update anterior causava 1.776 quadros divergentes. Cena integrada corrigida, captura de transição distingue as duas fases. Organização das vidas/pontuação segue exceção aprovada; não é aprovação integral de toda tela/áudio/Android.

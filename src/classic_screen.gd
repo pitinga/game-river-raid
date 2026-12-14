@@ -18,10 +18,12 @@ var _core: Core
 var _state: Core.Snapshot
 var _pending_state: Core.Snapshot
 var _pending_frame: Raster.Frame
+var _display_fuel: int
 var _field_image: Image
 var _texture: ImageTexture
 var _audio: Audio
 var _app_suspended: bool
+var _shutting_down: bool
 var paused: bool
 var faulted: bool
 
@@ -30,6 +32,9 @@ func _ready() -> void:
 	_audio=Audio.new()
 	add_child(_audio)
 	super._ready()
+	# Only the real application scene owns the window-close policy.
+	if get_tree().current_scene==self:
+		get_tree().auto_accept_quit=false
 
 func reset_game() -> void:
 	paused=false
@@ -53,6 +58,7 @@ func _project(state: Core.Snapshot) -> Raster.Frame:
 	return frame
 
 func present(state: Core.Snapshot, frame: Raster.Frame) -> void:
+	_display_fuel=state.fuel
 	_field_image=Field.render(state,frame)
 	if _texture==null:
 		_texture=ImageTexture.create_from_image(_field_image)
@@ -64,6 +70,9 @@ func snapshot() -> Core.Snapshot:
 
 func field_image() -> Image:
 	return _field_image.duplicate() as Image
+
+func displayed_fuel() -> int:
+	return _display_fuel
 
 func audio_ticks() -> int:
 	return _audio.generated_ticks if _audio!=null else 0
@@ -83,6 +92,11 @@ func toggle_pause() -> void:
 
 func _notification(what: int) -> void:
 	super._notification(what)
+	if _shutting_down:
+		return
+	if what==NOTIFICATION_WM_CLOSE_REQUEST and is_inside_tree() and get_tree().current_scene==self:
+		request_shutdown()
+		return
 	if what==NOTIFICATION_APPLICATION_PAUSED:
 		_app_suspended=true
 		if _audio!=null:
@@ -92,8 +106,22 @@ func _notification(what: int) -> void:
 		if _audio!=null and not paused and not game_ended():
 			_audio.resume()
 
+## Give the mixer time to release its generator playback reference on normal
+## window close. Forced engine termination bypasses this application path.
+func request_shutdown() -> void:
+	if _shutting_down:
+		return
+	_shutting_down=true
+	set_physics_process(false)
+	set_process_input(false)
+	clear_inputs()
+	if _audio!=null:
+		_audio.suspend()
+	await get_tree().create_timer(0.15).timeout
+	get_tree().quit(0)
+
 func step_game(steer: int, throttle: int, fire: bool) -> void:
-	if _core==null or paused or _app_suspended or game_ended():
+	if _shutting_down or _core==null or paused or _app_suspended or game_ended():
 		return
 	if not _core.step(steer,throttle,fire):
 		faulted=true
@@ -117,5 +145,5 @@ func draw_game() -> void:
 	if _texture==null or _state==null:
 		return
 	draw_texture_rect(_texture,Scale.FIELD,false)
-	Hud.draw(self,_state.score,_state.aircraft_remaining,100.0*float(_state.fuel)/float(Fuel.CAPACITY),_state.level,font)
+	Hud.draw(self,_state.score,_state.aircraft_remaining,100.0*float(_display_fuel)/float(Fuel.CAPACITY),_state.level,font)
 	Overlay.draw(self,paused,game_ended(),font)

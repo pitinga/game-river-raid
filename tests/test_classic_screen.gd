@@ -6,6 +6,7 @@ const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 const Field = preload("res://src/rendering/classic_field_raster.gd")
 var failures: int
 var expected_image: Image
+var expected_fuel: int
 
 func check(ok: bool, label: String) -> void:
 	if not ok:
@@ -15,6 +16,7 @@ func check(ok: bool, label: String) -> void:
 func project(s: Core.Snapshot) -> Raster.Frame:
 	var frame := Provider.project(s)
 	expected_image=Field.render(s,frame)
+	expected_fuel=s.fuel
 	return frame
 
 func same_state(a: Core.Snapshot,b: Core.Snapshot) -> bool:
@@ -47,14 +49,16 @@ func run() -> void:
 		screen.step_game(steer,throttle,true)
 		check(same_state(screen.snapshot(),core.snapshot()),"committed state equals independent engine")
 		check(screen.field_image().get_data()==expected_image.get_data(),"display uses pre-update field")
+		check(screen.displayed_fuel()==expected_fuel,"gauge uses pre-update fuel")
 		check(screen.audio_ticks()==screen.snapshot().frame,"one audio generation per committed tick")
 	var before := screen.snapshot()
 	var rgb := screen.field_image().get_data()
+	var fuel_display := screen.displayed_fuel()
 	screen.press_action("pause")
 	for i in range(8):
 		screen.step_game(1,1,true)
 	check(screen.paused and same_state(screen.snapshot(),before) and screen.audio_ticks()==before.frame,"pause freezes physics and audio")
-	check(screen.field_image().get_data()==rgb,"pause freezes raster")
+	check(screen.field_image().get_data()==rgb and screen.displayed_fuel()==fuel_display,"pause freezes raster and gauge")
 	screen.press_action("swap")
 	check(screen.game_rect().position.x==192 and screen.paused,"P02 swap preserves pause")
 	screen.press_action("pause")
