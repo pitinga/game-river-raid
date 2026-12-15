@@ -1,5 +1,9 @@
 # Handoff
 
+## ID-03 — I24 launcher implementation
+Owner explicitly invoked GitHubBinaryTransfer for ID-03. Preserved exact original 1395323 bytes SHA-256 cd06d64b0d3ef6d19cd743dc871ab5e039b97873c367a0fa91e756e7e9cd12df; native private Library staging and Git blob creation succeeded, using bounded 256-line windows after 64-line call-budget exhaustion. Three explicit 432×432 Android adaptive layers produced; original and derivatives have manifest in assets/branding/README.md. Configured project icon, legacy and adaptive export fields. Immutable read-back and tree verification gate before branch ref update. No game logic, package ID, permissions, signature, runtime or version change. CI, actual export/launcher confirmation pending. ID-04..07 not implemented. No merge/release.
+
+
 ## ID-02 encerrado — I24 selecionado
 Owner selected exact I24 from corrected square I21–I30 gallery; 1024×1024 PNG original hash cd06d64b0d3ef6d19cd743dc871ab5e039b97873c367a0fa91e756e7e9cd12df, 1395323 bytes. Choice recorded in app-identity.md. Binary upload not completed: local original exists but GitHub DNS unavailable and connector image read returns opaque image pointer, not original bytes. No preset changes before exact blob available. ID-03 application and real launcher verification pending, ID-04..07 not started, M3-A5 physical acceptance still pending. No merge/release.
 
