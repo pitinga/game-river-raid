@@ -6,6 +6,7 @@ Recriação fiel da experiência do River Raid (Atari 2600, 1982), em Godot/GDSc
 [Protótipo clássico independente, fonte f2bc012](https://github.com/pitinga/game-retro-arcade-mobile/tree/f2bc01277722504735d34b2a203dd77b42e67063/prototypes/g01-classic), já exportado para homologação privada na origem. Campo 4:3 em paisagem, controles laterais, geração contínua e combate. Sem código dos demais jogos ou da versão anterior. O protótipo histórico foi sucedido pelo motor clássico integrado e homologado na M2 em 2026-12-14.
 
 ## Estado atual
+- **Nome de exibição:** RIVER RΛID (Λ U+039B); [identidade e propostas de ícone](docs/specifications/visual/app-identity.md).
 - **Classic:** M2 homologada pelo proprietário em 2026-12-14. [Checkpoint da APK homologada](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214), [CI](https://github.com/pitinga/game-river-raid/actions/runs/49329014413) e [parecer Copilot](https://github.com/pitinga/game-river-raid/pull/2#issuecomment-7705461062).
 - **M3:** layout adaptativo, controles e interface lateral; preservar mecânicas e HUD.
 - **Remastered:** apresentação aprimorada planejada para M4; não implementada.

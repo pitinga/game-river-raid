@@ -109,3 +109,6 @@ M3-A4 B: grade centralizada Y350/470, gap24 fixo; coluna estreita explícita; de
 M3-A4 B: revisão técnica REV-01..05 tratada em candidato; layout preservado; CI e re-review pendentes.
 
 M3-A5: ajuste após feedback Android — aproveitamento de recorte real e direcional híbrido; CI e homologação pendentes.
+
+## Identidade e distribuição de avaliação (ID-01..07)
+ID-01 nome de exibição restaurado; ID-02 dez propostas para escolha. ID-03 ícone final pendente de seleção; ID-04..07 expiração, testes, revisão e APK de avaliação ainda não iniciados. [Especificação](docs/specifications/visual/app-identity.md). Não alterar M3-A5 nem considerar a M3 homologada fisicamente.
