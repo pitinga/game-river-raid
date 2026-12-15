@@ -52,6 +52,22 @@ func _initialize() -> void:
 				var stripe_x := layout.width-Layout.LOWER_STRIPE_INSET+slope*(1080.0-right_control.get_center().y)
 				var clearance := (stripe_x-right_control.get_center().x)/sqrt(1.0+slope*slope)-right_control.size.x*0.5
 				check(clearance>=8.0,"diagonal stripe clearance in both orientations")
+				var narrow := layout.left_width<240.0-0.001
+				check(layout.aux_single_column()==narrow,"A4 explicit narrow fallback")
+				var diameter := layout.aux_diameter(swapped)
+				var hit_size := layout.aux_hit_size(swapped)
+				check(diameter==(84.0 if narrow else 96.0) and hit_size==(96.0 if narrow else 108.0),"A4 fixed diameters and hit sizes")
+				var p0 := layout.aux_center(0,swapped)
+				var p1 := layout.aux_center(1,swapped)
+				var p2 := layout.aux_center(2,swapped)
+				var p3 := layout.aux_center(3,swapped)
+				if narrow:
+					check(p0.y==242.0 and p0.x==p1.x and p1.x==p2.x and p2.x==p3.x,"A4 single column")
+					check(p1.y-p0.y-diameter==24.0 and p2.y-p1.y-diameter==24.0 and p3.y-p2.y-diameter==24.0,"A4 constant column gaps")
+				else:
+					check(p0.y==350.0 and p1.y==350.0 and p2.y==470.0 and p3.y==470.0,"A4 B row anchors")
+					check(p1.x-p0.x-diameter==24.0 and p3.x-p2.x-diameter==24.0 and p2.y-p0.y-diameter==24.0,"A4 equal grid gaps")
+				check(is_equal_approx((p0.x+p3.x)*0.5,fire.get_center().x),"A4 group centered")
 				for i in range(4):
 					var hit := layout.aux_rect(i,swapped)
 					check(fire.encloses(hit),"aux fits")

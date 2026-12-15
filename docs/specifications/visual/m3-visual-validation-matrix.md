@@ -40,3 +40,9 @@ Baseline M2 já tem 6 capturas reais em 1920×1080, 1280×720 e 2400×1080, norm
 
 ## Ajuste de homologação mais recente
 Dez capturas (cinco proporções M3-A3 × normal/invertido) solicitadas pelo proprietário. Ø420/220, centros Y740 e diagonais deslocadas para evitar sobreposição. Capturas reais devem ser apresentadas no chat, não substituídas por simulação.
+
+
+## M3-A4 B — Centralizada (aprovada)
+- Grade 2×2: auxiliares Ø96, hitboxes 108×108, distância entre centros 120 em ambos os eixos, folga visual fixa 24, fileiras Y350/Y470. Grupo alinhado ao centro do painel de disparo. Direcional Ø420, disparo Ø220, Y740, decoração e jogo inalterados.
+- Exceção explícita: painel lateral normalizado inferior a 240 px (16:10 e alguns insets) usa coluna de quatro Ø84, hitbox 96, centros Y242/350/458/566, mesma folga visual de 24 px. Não encolher gradualmente nem sobrepor auxiliares ao jogo. Decisão de implementação para compatibilidade, sujeita à avaliação visual.
+- Disparo mantém alcance horizontal anterior e região inferior; limite inicial Y536 em grade e Y624 em coluna, de forma que auxiliares não acionem disparo. Preservar propriedade do gesto e tolerância abaixo/lateral ao botão. Dez capturas reais no mesmo frame, normal/invertido, manifesto com centros, diâmetros e gaps; geometria e gestos verificados. Copilot solicitado no PR #4 após push. Homologação visual e física ainda pendentes.

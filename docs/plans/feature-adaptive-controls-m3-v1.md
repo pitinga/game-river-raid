@@ -97,3 +97,9 @@ Prevalece sobre distribuição fixa e matriz de 128 imagens: [contrato M3-A2](..
 
 ## M3-A3 (aprovada; substitui A2)
 [Contrato vigente](../specifications/visual/m3-a3-adaptive-ergonomics.md): centralização universal, controles 440/342/108 experimentais, contorno translúcido e alvos independentes, direção relativa. Cinco capturas reais; regressões M2 e validação de gestos preservadas. CI e APK física pendentes.
+
+
+## M3-A4 B — Centralizada (aprovada)
+- Grade 2×2: auxiliares Ø96, hitboxes 108×108, distância entre centros 120 em ambos os eixos, folga visual fixa 24, fileiras Y350/Y470. Grupo alinhado ao centro do painel de disparo. Direcional Ø420, disparo Ø220, Y740, decoração e jogo inalterados.
+- Exceção explícita: painel lateral normalizado inferior a 240 px (16:10 e alguns insets) usa coluna de quatro Ø84, hitbox 96, centros Y242/350/458/566, mesma folga visual de 24 px. Não encolher gradualmente nem sobrepor auxiliares ao jogo. Decisão de implementação para compatibilidade, sujeita à avaliação visual.
+- Disparo mantém alcance horizontal anterior e região inferior; limite inicial Y536 em grade e Y624 em coluna, de forma que auxiliares não acionem disparo. Preservar propriedade do gesto e tolerância abaixo/lateral ao botão. Dez capturas reais no mesmo frame, normal/invertido, manifesto com centros, diâmetros e gaps; geometria e gestos verificados. Copilot solicitado no PR #4 após push. Homologação visual e física ainda pendentes.

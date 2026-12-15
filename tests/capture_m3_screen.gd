@@ -93,7 +93,7 @@ func run() -> void:
 				var name := "%dx%d-%s.png" % [size.x,size.y,"swap" if swapped else "normal"]
 				if image.save_png(args[0].path_join(name))!=OK:
 					failures+=1
-				records.append({"file":name,"width":size.x,"height":size.y,"swapped":swapped,"state":state,"frame":frame,"game_rect":str(screen.game_rect()),"scale":screen.scale_factor,"offset":str(screen.offset),"left_width":screen.adaptive.left_width,"right_width":screen.adaptive.right_width})
+				records.append({"file":name,"width":size.x,"height":size.y,"swapped":swapped,"state":state,"frame":frame,"game_rect":str(screen.game_rect()),"scale":screen.scale_factor,"offset":str(screen.offset),"left_width":screen.adaptive.left_width,"right_width":screen.adaptive.right_width,"aux_diameter":screen.adaptive.aux_diameter(swapped),"aux_hit":screen.adaptive.aux_hit_size(swapped),"aux_centers":[str(screen.aux_center(0)),str(screen.aux_center(1)),str(screen.aux_center(2)),str(screen.aux_center(3))],"aux_gap":24,"aux_single_column":screen.adaptive.aux_single_column()})
 	var report := FileAccess.open(args[0].path_join("manifest.json"),FileAccess.WRITE)
 	if report==null:
 		failures+=1

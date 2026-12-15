@@ -1,5 +1,5 @@
 extends RefCounted
-## M3-A3: centered 4:3 presentation, independent control artwork and hit areas.
+## M3-A4 B: centered 4:3 presentation, independent control artwork and hit areas.
 const HEIGHT := 1080.0
 const GAME_WIDTH := 1440.0
 const MIN_CANVAS_WIDTH := 1728.0
@@ -13,9 +13,16 @@ const LOWER_STRIPE_RISE := 430.0
 const LOWER_STRIPE_RUN := 176.0
 const DIRECTION_DIAMETER := 420.0
 const FIRE_DIAMETER := 220.0
-const AUX_DIAMETER := 108.0
-const AUX_HIT := 132.0
-const AUX_GAP := 16.0
+const AUX_DIAMETER := 96.0
+const AUX_HIT := 108.0
+const AUX_GAP := 24.0
+const AUX_GRID_PITCH := AUX_DIAMETER+AUX_GAP
+const AUX_GRID_Y := 350.0
+const AUX_COLUMN_DIAMETER := 84.0
+const AUX_COLUMN_HIT := 96.0
+const AUX_COLUMN_Y := 242.0
+const AUX_COLUMN_PITCH := AUX_COLUMN_DIAMETER+AUX_GAP
+const AUX_GRID_MIN_WIDTH := AUX_GRID_PITCH+AUX_HIT+12.0
 const EDGE_MARGIN := 8.0
 var factor := 1.0
 var offset := Vector2.ZERO
@@ -69,21 +76,25 @@ func hit_region(direction: bool, swapped: bool) -> Rect2:
 	if not direction:
 		reach=maxf(reach,398.0) # retain the previous generous fire target
 	reach = minf(reach,width*0.5-80.0)
-	var top := 430.0 if direction else 470.0
+	var top := 430.0 if direction else (624.0 if aux_single_column() else 536.0)
 	return Rect2(width-reach if on_right else 0.0,top,reach,959.0-top)
 
-func aux_scale() -> float:
-	return minf(1.0,left_width/(AUX_HIT*2.0+AUX_GAP+16.0))
+func aux_single_column() -> bool:
+	# Keep a 24px visual gap at every aspect. A narrow panel cannot contain
+	# the fixed-size 2x2 grid, so switch to a single column, not variable gaps.
+	return left_width<AUX_GRID_MIN_WIDTH-0.001
 
 func aux_hit_size(_swapped: bool) -> float:
-	return AUX_HIT*aux_scale()
+	return AUX_COLUMN_HIT if aux_single_column() else AUX_HIT
 
 func aux_diameter(_swapped: bool) -> float:
-	return AUX_DIAMETER*aux_scale()
+	return AUX_COLUMN_DIAMETER if aux_single_column() else AUX_DIAMETER
 
 func aux_center(index: int, swapped: bool) -> Vector2:
-	var half_gap := (AUX_HIT+AUX_GAP)*0.5*aux_scale()
-	return Vector2(fire_rect(swapped).get_center().x+(-half_gap if index%2==0 else half_gap),256.0+(0.0 if index<2 else 142.0))
+	var center_x := fire_rect(swapped).get_center().x
+	if aux_single_column():
+		return Vector2(center_x,AUX_COLUMN_Y+index*AUX_COLUMN_PITCH)
+	return Vector2(center_x+(-AUX_GRID_PITCH*0.5 if index%2==0 else AUX_GRID_PITCH*0.5),AUX_GRID_Y+(0.0 if index<2 else AUX_GRID_PITCH))
 
 func aux_rect(index: int, swapped: bool) -> Rect2:
 	var extent := Vector2.ONE*aux_hit_size(swapped)
