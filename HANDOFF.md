@@ -1,5 +1,8 @@
 # Handoff
 
+## ID-02 encerrado — I24 selecionado
+Owner selected exact I24 from corrected square I21–I30 gallery; 1024×1024 PNG original hash cd06d64b0d3ef6d19cd743dc871ab5e039b97873c367a0fa91e756e7e9cd12df, 1395323 bytes. Choice recorded in app-identity.md. Binary upload not completed: local original exists but GitHub DNS unavailable and connector image read returns opaque image pointer, not original bytes. No preset changes before exact blob available. ID-03 application and real launcher verification pending, ID-04..07 not started, M3-A5 physical acceptance still pending. No merge/release.
+
 ## ID-01/02 — identidade do aplicativo (2026-12-14)
 Owner authorized only name and ten icon concepts. M3-A5 source a2cf677c419b997ffad06dff4ab6a9c4382db421 passed CI 49436167832/49436167855 and Copilot 7719725002, private QA artifact generated; physical acceptance still pending. Recovered exact approved RIVER RΛID (Lambda U+039B) from catalogue decision 2026-11-24/2026-12-07. Restored project and Android display names; no package ID, runtime, gameplay, controls, HUD, version or signing changes. Ten numbered icon directions I01–I10 documented in docs/specifications/visual/app-identity.md; concept review in chat, no final icon applied. Static string/config checks only; new Android launcher build not verified. Expiration ID-04..07 not implemented; ID-03 awaits owner icon choice. Legal/trademark clearance remains pending. No merge/release.
 
