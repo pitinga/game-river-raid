@@ -6,6 +6,7 @@ const EXIT := 40.0
 const VERTICAL_ENTER := 80.0
 const VERTICAL_EXIT := 48.0
 const DIAGONAL_RATIO := 0.85
+const DIAGONAL_EXIT_RATIO := 0.75
 const DIRECT_ENTER := 104.0
 const DIRECT_EXIT := 76.0
 const DIRECT_OUTER := 234.0
@@ -41,7 +42,9 @@ static func command(delta: Vector2, previous: String) -> String:
 	var v_threshold := VERTICAL_EXIT if previous.contains(vertical) else VERTICAL_ENTER
 	var h := x>=h_threshold
 	var v := y>=v_threshold
-	var diagonal := h and v and minf(x,y)>=maxf(x,y)*DIAGONAL_RATIO
+	var same_diagonal := previous.contains(horizontal) and previous.contains(vertical)
+	var ratio := DIAGONAL_EXIT_RATIO if same_diagonal else DIAGONAL_RATIO
+	var diagonal := h and v and minf(x,y)>=maxf(x,y)*ratio
 	if diagonal:
 		return "direction:"+horizontal+vertical
 	if h and (not v or x>=y):

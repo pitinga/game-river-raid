@@ -24,7 +24,7 @@ const AUX_COLUMN_Y := 242.0
 const AUX_COLUMN_PITCH := AUX_COLUMN_DIAMETER+AUX_GAP
 const AUX_GRID_MIN_WIDTH := AUX_GRID_PITCH+AUX_HIT+12.0
 const EDGE_MARGIN := 8.0
-const CUTOUT_MARGIN := 12.0
+const CUTOUT_MARGIN := EDGE_MARGIN
 const CUTOUT_MATCH := 24.0
 var blocked_cutouts: Array[Rect2] = []
 var factor := 1.0
@@ -84,7 +84,7 @@ func display_clear(cutouts: Array[Rect2]) -> bool:
 				var visual := visual_rect(direction,swapped)
 				var center := offset+visual.get_center()*factor
 				var nearest := Vector2(clampf(center.x,forbidden.position.x,forbidden.end.x),clampf(center.y,forbidden.position.y,forbidden.end.y))
-				if center.distance_to(nearest)<visual.size.x*factor*0.5:
+				if center.distance_to(nearest)+0.001<visual.size.x*factor*0.5:
 					return false
 			for i in range(4):
 				var target := aux_rect(i,swapped)
