@@ -40,7 +40,7 @@ Somente após M4, mediante autorização específica. Usar gamepad nativo Androi
 | Preparação — migração do protótipo | Concluída; main e develop consolidadas em v0.2.0; três PRs integrados e CI aprovado |
 | M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
 | M2 — Fidelidade integral ao jogo original | Concluída e homologada em 2026-12-14; M2-01 a M2-07 concluídas no escopo aprovado; CI, Copilot e APK privada verificados. Licença de distribuição não verificada; 20 workflows e 20 solicitações temporárias retirados da versão candidata; desativação das credenciais do transporte permanece pendência separada. Checkpoint da APK homologada: [checkpoint/m2-classic-20261214](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214). |
-| M3 — Segunda rodada de aprimoramento dos controles | Em andamento: M3-A V2 e comportamento dos auxiliares aprovados; [especificação](docs/specifications/visual/m3-01-layout-proposal.md); implementação e validação real pendentes |
+| M3 — Segunda rodada de aprimoramento dos controles | Em andamento: A5 implementada, CI/Copilot e APK privada de avaliação verificados; A6 candidata ajusta limiares relativos +20%; CI, re-review e homologação física pendentes. |
 | M4 — Aprimoramento gráfico | Aguardando M3 |
 | M5 — Suporte a joystick físico | Planejada; aguardando M4 e autorização |
 
@@ -116,3 +116,5 @@ M3-A5: ajuste após feedback Android — aproveitamento de recorte real e direci
 
 ## Identidade e distribuição de avaliação (ID-01..07)
 ID-01 nome de exibição restaurado; ID-02 concluído, I24 selecionado (prancha I21–I30 corrigida). ID-03 ícone I24 e camadas Android implementados; CI PASS, exportação/homologação pendentes; ID-04/05 expiração e testes implementados em candidato, CI pendente; ID-06/07 revisão e APK privada pendentes. [Especificação](docs/specifications/visual/app-identity.md). Não alterar M3-A5 nem considerar a M3 homologada fisicamente.
+
+M3-A6 (2026-12-15): proprietário autorizou aumento de 20% exatos dos limiares de gesto relativo (H 76,8/48, V 96/57,6), mantendo toque cardinal imediato, dimensões e jogo. Testes isolados RED/GREEN locais confirmados; CI completo, Copilot e homologação física pendentes.

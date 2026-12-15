@@ -1,10 +1,10 @@
 extends RefCounted
 ## Digital hybrid D-pad: exact cardinal arrows or a relative center gesture.
 ## Reference-height units; no simulation or movement-speed dependency.
-const ENTER := 64.0
-const EXIT := 40.0
-const VERTICAL_ENTER := 80.0
-const VERTICAL_EXIT := 48.0
+const ENTER := 76.8
+const EXIT := 48.0
+const VERTICAL_ENTER := 96.0
+const VERTICAL_EXIT := 57.6
 const DIAGONAL_RATIO := 0.85
 const DIAGONAL_EXIT_RATIO := 0.75
 const DIRECT_ENTER := 104.0
