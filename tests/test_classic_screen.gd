@@ -55,6 +55,7 @@ func run() -> void:
 	var rgb := screen.field_image().get_data()
 	var fuel_display := screen.displayed_fuel()
 	screen.press_action("pause")
+	await create_timer(0.15).timeout
 	for i in range(8):
 		screen.step_game(1,1,true)
 	check(screen.paused and same_state(screen.snapshot(),before) and screen.audio_ticks()==before.frame,"pause freezes physics and audio")
@@ -63,7 +64,9 @@ func run() -> void:
 	screen.press_action("swap")
 	check(screen.game_rect()==game_before_swap and screen.swapped and screen.paused,"M3-A2 swap preserves game position and pause")
 	screen.press_action("pause")
+	await create_timer(0.15).timeout
 	screen.notification(NOTIFICATION_APPLICATION_PAUSED)
+	await create_timer(0.15).timeout
 	screen.step_game(1,1,true)
 	check(same_state(screen.snapshot(),before) and screen.audio_ticks()==before.frame,"background freezes physics and audio")
 	screen.notification(NOTIFICATION_APPLICATION_RESUMED)
@@ -72,6 +75,7 @@ func run() -> void:
 	check(same_state(screen.snapshot(),core.snapshot()) and screen.audio_ticks()==before.frame+1,"resume once")
 	var before_reset := screen.snapshot()
 	screen.press_action("reset")
+	await create_timer(0.15).timeout
 	check(screen.reset_pending and screen.paused,"reset opens confirmation")
 	screen.step_game(1,1,true)
 	check(same_state(screen.snapshot(),before_reset),"confirmation freezes simulation")
@@ -80,6 +84,7 @@ func run() -> void:
 	screen.press_action("style")
 	check(same_state(screen.snapshot(),before_reset),"unavailable style preserves state")
 	screen.press_action("reset")
+	await create_timer(0.15).timeout
 	screen.press_action("confirm_reset")
 	check(screen.snapshot().frame==0 and screen.snapshot().score==0 and screen.audio_ticks()==0 and not screen.paused,"reset state and audio")
 	# A real sequence of bank collisions exhausts the reserves. No synthetic

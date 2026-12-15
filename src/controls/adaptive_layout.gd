@@ -7,9 +7,12 @@ const STRIPE_Y := 112.0
 const STRIPE_HEIGHT := 23.0
 const STRIPE_GAP := 3.0
 const AUX_ACTIONS := ["pause", "reset", "swap", "style"]
-const CONTROL_Y := 680.0
-const DIRECTION_DIAMETER := 440.0
-const FIRE_DIAMETER := 342.0
+const CONTROL_Y := 740.0
+const LOWER_STRIPE_INSET := 110.0
+const LOWER_STRIPE_RISE := 430.0
+const LOWER_STRIPE_RUN := 176.0
+const DIRECTION_DIAMETER := 420.0
+const FIRE_DIAMETER := 220.0
 const AUX_DIAMETER := 108.0
 const AUX_HIT := 132.0
 const AUX_GAP := 16.0
@@ -63,9 +66,11 @@ func hit_region(direction: bool, swapped: bool) -> Rect2:
 	var on_right := swapped if direction else not swapped
 	var visual := visual_rect(direction,swapped)
 	var reach := maxf(left_width, (width-visual.position.x if on_right else visual.end.x)+48.0)
+	if not direction:
+		reach=maxf(reach,398.0) # retain the previous generous fire target
 	reach = minf(reach,width*0.5-80.0)
 	var top := 430.0 if direction else 470.0
-	return Rect2(width-reach if on_right else 0.0,top,reach,930.0-top)
+	return Rect2(width-reach if on_right else 0.0,top,reach,959.0-top)
 
 func aux_scale() -> float:
 	return minf(1.0,left_width/(AUX_HIT*2.0+AUX_GAP+16.0))

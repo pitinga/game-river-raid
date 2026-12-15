@@ -69,7 +69,7 @@ func run() -> void:
 				if screen.snapshot().frame!=frame or screen.active("right")!=(state==2 or state==4) or screen.active("fire")!=(state==3 or state==4) or screen.reset_pending!=(state==6) or screen.paused!=(state==5 or state==6):
 					failures+=1
 					push_error("Unexpected screenshot state %d" % state)
-				# Retain only one unpressed normal image per aspect ratio.
+				# Retain one unpressed image per aspect ratio and control orientation.
 				# Render the swapped idle frame in memory and compare decoration pixels.
 				if state!=1:
 					continue
@@ -82,18 +82,18 @@ func run() -> void:
 					failures+=1
 				if swapped:
 					var top_height := roundi(screen.offset.y+190.0*screen.scale_factor)
-					var bottom_y := roundi(screen.offset.y+920.0*screen.scale_factor)
+					var bottom_y := roundi(screen.offset.y+960.0*screen.scale_factor)
 					var top := Rect2i(0,0,size.x,top_height)
 					var bottom := Rect2i(0,bottom_y,size.x,size.y-bottom_y)
 					if normal_image.get_region(top).get_data()!=image.get_region(top).get_data() or normal_image.get_region(bottom).get_data()!=image.get_region(bottom).get_data():
 						failures+=1
 						push_error("Fixed decoration changed on swap")
-					continue
-				normal_image=image
-				var name := "%dx%d.png" % [size.x,size.y]
+				else:
+					normal_image=image
+				var name := "%dx%d-%s.png" % [size.x,size.y,"swap" if swapped else "normal"]
 				if image.save_png(args[0].path_join(name))!=OK:
 					failures+=1
-				records.append({"file":name,"width":size.x,"height":size.y,"swapped":false,"state":state,"frame":frame,"game_rect":str(screen.game_rect()),"scale":screen.scale_factor,"offset":str(screen.offset),"left_width":screen.adaptive.left_width,"right_width":screen.adaptive.right_width})
+				records.append({"file":name,"width":size.x,"height":size.y,"swapped":swapped,"state":state,"frame":frame,"game_rect":str(screen.game_rect()),"scale":screen.scale_factor,"offset":str(screen.offset),"left_width":screen.adaptive.left_width,"right_width":screen.adaptive.right_width})
 	var report := FileAccess.open(args[0].path_join("manifest.json"),FileAccess.WRITE)
 	if report==null:
 		failures+=1
@@ -105,4 +105,4 @@ func run() -> void:
 	viewport.queue_free()
 	await create_timer(0.15).timeout
 	print("M3 real screen captures: %d images, %d failures" % [records.size(),failures])
-	quit(0 if failures==0 and records.size()==5 else 1)
+	quit(0 if failures==0 and records.size()==10 else 1)

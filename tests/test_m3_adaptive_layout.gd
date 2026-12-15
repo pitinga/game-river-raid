@@ -33,7 +33,7 @@ func _initialize() -> void:
 				var dh := layout.hit_region(true,swapped)
 				var bh := layout.hit_region(false,swapped)
 				check(canvas.encloses(d) and canvas.encloses(b),"visuals inside safe canvas")
-				check(d.size==Vector2.ONE*440 and b.size==Vector2.ONE*342,"constant control sizes")
+				check(d.size==Vector2.ONE*420 and b.size==Vector2.ONE*220,"constant control sizes")
 				check(dh.encloses(d) and bh.encloses(b),"touch targets contain visuals")
 				check(dh.get_area()>d.get_area() and bh.get_area()>b.get_area(),"tolerant hit areas")
 				check(not dh.intersects(bh),"exclusive gameplay touch owners")
@@ -41,7 +41,17 @@ func _initialize() -> void:
 				if layout.width>=2400.0:
 					check(direction.encloses(d) and fire.encloses(b),"wide controls outside game")
 				if layout.width<=1920.01:
-					check(game.intersects(d) and game.intersects(b),"narrow overlap")
+					check(game.intersects(d),"narrow directional overlap")
+				if layout.width<=1728.01:
+					check(game.intersects(b),"narrow fire overlap")
+				check(d.get_center().y==b.get_center().y and d.get_center().y==740.0,"common lower center")
+				# Conservative distance from the rightmost control center to the
+				# infinite line of the innermost decorative stripe. All other stripes lie further right.
+				var right_control := d if swapped else b
+				var slope := Layout.LOWER_STRIPE_RUN/Layout.LOWER_STRIPE_RISE
+				var stripe_x := layout.width-Layout.LOWER_STRIPE_INSET+slope*(1080.0-right_control.get_center().y)
+				var clearance := (stripe_x-right_control.get_center().x)/sqrt(1.0+slope*slope)-right_control.size.x*0.5
+				check(clearance>=8.0,"diagonal stripe clearance in both orientations")
 				for i in range(4):
 					var hit := layout.aux_rect(i,swapped)
 					check(fire.encloses(hit),"aux fits")

@@ -67,3 +67,5 @@ Ciclo 13: o smoke da cena principal aceita `-- back` para simular a notificaçã
 M3: `godot --headless --path . --script res://tests/test_m3_adaptive_layout.gd`; real GL `godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_m3_screen.gd -- /tmp/m3-screen` (new output dir). Six M3-A2 reference captures, manifest and commit in CI artifact; other states and swaps tested without saving extra images. Physical ergonomics not proven.
 
 M3-A3: `godot --headless --audio-driver Dummy --path . --script res://tests/test_m3_gestures.gd`; cinco PNGs de revisão na captura M3. M2 valida integralmente o campo subjacente com overlay separado e região central composta. Resultados físicos não inferidos.
+
+M3-A3 revisão: capture_m3_screen.gd grava dez PNGs, normal e swap. Teste geométrico exige folga das diagonais e alinhamento Y740. Teste de integração clássico usa Dummy e aguarda drenagem do mixer nos ciclos rápidos de pause/reset; não elimina gate de vazamento.

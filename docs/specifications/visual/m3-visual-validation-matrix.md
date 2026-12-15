@@ -37,3 +37,6 @@ Baseline M2 já tem 6 capturas reais em 1920×1080, 1280×720 e 2400×1080, norm
 
 ## M3-A3 — decisão mais recente (prevalece)
 [Contrato de ergonomia M3-A3](m3-a3-adaptive-ergonomics.md). Cinco imagens de revisão: 2400×1080, 2340×1080, 2640×1080, 1920×1080, 2560×1600. 50/50 sempre; contornos translúcidos e áreas maiores de toque. A2 passou nos pipelines 49423168323/49423168356; nova revisão ainda NOT RUN.
+
+## Ajuste de homologação mais recente
+Dez capturas (cinco proporções M3-A3 × normal/invertido) solicitadas pelo proprietário. Ø420/220, centros Y740 e diagonais deslocadas para evitar sobreposição. Capturas reais devem ser apresentadas no chat, não substituídas por simulação.

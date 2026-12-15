@@ -62,7 +62,7 @@ static func draw_overlay(canvas: CanvasItem, layout: Layout, swapped: bool, fire
 		var angle: float = arrows[i]
 		var arrow := PackedVector2Array()
 		for point in [Vector2(164,0),Vector2(111,-29),Vector2(111,29),Vector2(164,0)]:
-			arrow.append(dc+point.rotated(angle))
+			arrow.append(dc+point.rotated(angle)*(Layout.DIRECTION_DIAMETER/440.0))
 		draw_clipped_line(canvas,field,arrow,Color(1,1,1,0.72 if pressed[i] else 0.38),5)
 
 static func draw_clipped_ring(canvas: CanvasItem, field: Rect2, center: Vector2, radius: float, color: Color, stroke: float) -> void:
@@ -82,8 +82,8 @@ static func draw_clipped_line(canvas: CanvasItem, field: Rect2, line: PackedVect
 static func draw_lower_stripes(canvas: CanvasItem, panel: Rect2) -> void:
 	var clip := PackedVector2Array([panel.position, Vector2(panel.end.x,0), panel.end, Vector2(panel.position.x,panel.end.y)])
 	for i in range(3):
-		var x := panel.end.x - 170 + i * 40
-		var stripe := PackedVector2Array([Vector2(x,1080), Vector2(x+34,1080), Vector2(x+210,650), Vector2(x+176,650)])
+		var x := panel.end.x - Layout.LOWER_STRIPE_INSET + i * 40
+		var stripe := PackedVector2Array([Vector2(x,1080), Vector2(x+34,1080), Vector2(x+34+Layout.LOWER_STRIPE_RUN,1080-Layout.LOWER_STRIPE_RISE), Vector2(x+Layout.LOWER_STRIPE_RUN,1080-Layout.LOWER_STRIPE_RISE)])
 		for part in Geometry2D.intersect_polygons(stripe, clip):
 			canvas.draw_colored_polygon(part, STRIPES[i])
 

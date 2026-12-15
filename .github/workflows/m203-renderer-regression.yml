@@ -64,7 +64,7 @@ jobs:
           run_check /tmp/g01-classic-combat-fuel.log 'M2 classic combat/fuel failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_combat_fuel.gd
           run_check /tmp/g01-classic-audio.log 'M2 classic audio failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_audio.gd
           run_check /tmp/g01-classic-audio-lifecycle.log 'M2 classic audio lifecycle failures: 0' timeout 90s godot --headless --verbose --audio-driver Dummy --path . --script res://tests/test_classic_audio_lifecycle.gd
-          run_check /tmp/g01-classic-screen.log 'M2 classic screen failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_screen.gd
+          run_check /tmp/g01-classic-screen.log 'M2 classic screen failures: 0' timeout 90s godot --headless --verbose --audio-driver Dummy --path . --script res://tests/test_classic_screen.gd
           run_check /tmp/g01-classic-audio-integration.log 'M2 classic audio integration failures: 0' timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_classic_audio_integration.gd
           run_check /tmp/g01-classic-flight.log 'M2 classic flight failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_player_flight.gd
           run_check /tmp/g01-classic-motion.log 'M2 classic movement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_enemy_motion.gd
@@ -106,7 +106,7 @@ jobs:
           timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_m3_gestures.gd 2>&1 | tee /tmp/m3-gestures.log
           grep -Fx 'M3 gesture failures: 0' /tmp/m3-gestures.log
           LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a -s "-screen 0 2640x1600x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_m3_screen.gd -- "$RUNNER_TEMP/m3-screen" 2>&1 | tee /tmp/m3-screen.log
-          grep -Fx 'M3 real screen captures: 5 images, 0 failures' /tmp/m3-screen.log
+          grep -Fx 'M3 real screen captures: 10 images, 0 failures' /tmp/m3-screen.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/m3-layout.log /tmp/m3-gestures.log /tmp/m3-screen.log; then exit 1; fi
           git rev-parse HEAD > "$RUNNER_TEMP/m3-screen/commit.txt"
       - name: Archive M3 real screenshots

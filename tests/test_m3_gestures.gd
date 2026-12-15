@@ -44,9 +44,9 @@ func run() -> void:
 		for swapped in [false,true]:
 			s.swapped=swapped
 			var hit := s.adaptive.hit_region(true,swapped)
-			var p := hit.get_center()+Vector2(0,-210)
+			var p := Vector2(hit.get_center().x,hit.position.y+8.0)
 			var fire_hit := s.adaptive.hit_region(false,swapped)
-			var q := fire_hit.get_center()+Vector2(0,210)
+			var q := Vector2(fire_hit.get_center().x,fire_hit.end.y-12.0)
 			check(not s.adaptive.visual_rect(true,swapped).has_point(p) or s.action_at(s.offset+p*s.scale_factor)=="direction","direction region")
 			check(not s.adaptive.visual_rect(false,swapped).has_point(q),"fire tolerance outside drawing")
 			touch(s,0,p,true)
