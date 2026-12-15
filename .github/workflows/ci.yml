@@ -37,3 +37,10 @@ jobs:
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-render-scale.log; then exit 1; fi
           timeout 30s godot --headless --path . --quit-after 120 2>&1 | tee /tmp/g01-smoke.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed' /tmp/g01-smoke.log; then exit 1; fi
+      - name: Validate ID-04/05 evaluation build and clock policy
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p test_prepare_evaluation_build.py -v
+          timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_evaluation.gd 2>&1 | tee /tmp/evaluation-id05.log
+          grep -Fx 'ID-05 evaluation failures: 0' /tmp/evaluation-id05.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/evaluation-id05.log; then exit 1; fi

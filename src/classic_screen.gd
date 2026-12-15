@@ -2,6 +2,9 @@ extends "res://src/controls/adaptive_game_screen.gd"
 ## Main-scene composition. Collision projection is still domain-only. Retain
 ## the exact pre-update projection for display, then submit audio from the
 ## committed post-update state, once per actual simulation tick.
+const Evaluation = preload("res://src/evaluation/evaluation_gate.gd")
+const BuildStamp = preload("res://src/evaluation/build_stamp.gd")
+const EvaluationNotice = preload("res://src/evaluation/evaluation_notice.gd")
 const Core = preload("res://src/domain/classic_frame_engine.gd")
 const Provider = preload("res://src/domain/classic_object_projection.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
@@ -26,18 +29,71 @@ var _app_suspended: bool
 var _shutting_down: bool
 var paused: bool
 var faulted: bool
+var _evaluation: Evaluation
+var _evaluation_locked := false
+var _last_evaluation_check := -1000
 
 func _ready() -> void:
 	texture_filter=CanvasItem.TEXTURE_FILTER_NEAREST
-	_audio=Audio.new()
-	add_child(_audio)
-	super._ready()
 	# Only the real application scene owns the desktop/Android quit policy.
 	if get_tree().current_scene==self:
 		get_tree().auto_accept_quit=false
 		get_tree().quit_on_go_back=false
+	if _evaluation==null:
+		_evaluation=Evaluation.new(BuildStamp.BUILD_TYPE,BuildStamp.BUILD_UTC,BuildStamp.EVALUATION_DAYS,BuildStamp.EXPIRATION_UTC,OS.has_feature("evaluation"),"user://evaluation-clock-v1")
+	if not _evaluation_check(true):
+		get_viewport().size_changed.connect(queue_redraw)
+		return
+	_audio=Audio.new()
+	add_child(_audio)
+	super._ready()
+	set_process(_evaluation.enabled)
+
+func _evaluation_now() -> int:
+	return int(Time.get_unix_time_from_system())
+
+func _evaluation_ticks() -> int:
+	return Time.get_ticks_msec()
+
+func _evaluation_check(force_checkpoint: bool=false) -> bool:
+	if _evaluation_locked:
+		return false
+	if _evaluation==null or not _evaluation.enabled:
+		return true
+	_last_evaluation_check=_evaluation_ticks()
+	if _evaluation.poll(_evaluation_now(),_last_evaluation_check,force_checkpoint):
+		return true
+	_evaluation_locked=true
+	paused=true
+	reset_pending=false
+	clear_inputs()
+	set_physics_process(false)
+	set_process_input(false)
+	set_process(false)
+	if _audio!=null:
+		_audio.suspend()
+	if is_instance_valid(control_overlay):
+		control_overlay.hide()
+	queue_redraw()
+	return false
+
+func _process(_delta: float) -> void:
+	if _evaluation_ticks()-_last_evaluation_check>=1000:
+		_evaluation_check()
+
+func _draw() -> void:
+	if _evaluation_locked:
+		EvaluationNotice.draw(self,font,get_viewport_rect().size,_evaluation.reason)
+	else:
+		super._draw()
+
+func press_action(action: String) -> void:
+	if not _evaluation_locked:
+		super.press_action(action)
 
 func reset_game() -> void:
+	if _evaluation_locked:
+		return
 	clear_inputs()
 	paused=false
 	faulted=false
@@ -86,6 +142,8 @@ func is_game_paused() -> bool:
 	return paused
 
 func toggle_pause() -> void:
+	if _evaluation_locked:
+		return
 	paused=not paused
 	clear_inputs()
 	if _audio!=null:
@@ -102,6 +160,11 @@ func _notification(what: int) -> void:
 	if (what==NOTIFICATION_WM_CLOSE_REQUEST or what==NOTIFICATION_WM_GO_BACK_REQUEST) and is_inside_tree() and get_tree().current_scene==self:
 		request_shutdown()
 		return
+	if what==NOTIFICATION_APPLICATION_FOCUS_IN or what==NOTIFICATION_APPLICATION_RESUMED:
+		if not _evaluation_check(true):
+			return
+	elif what==NOTIFICATION_APPLICATION_FOCUS_OUT or what==NOTIFICATION_APPLICATION_PAUSED:
+		_evaluation_check(true)
 	if what==NOTIFICATION_APPLICATION_PAUSED:
 		_app_suspended=true
 		if _audio!=null:
@@ -116,6 +179,7 @@ func _notification(what: int) -> void:
 func request_shutdown() -> void:
 	if _shutting_down:
 		return
+	_evaluation_check(true)
 	_shutting_down=true
 	set_physics_process(false)
 	set_process_input(false)
@@ -126,7 +190,7 @@ func request_shutdown() -> void:
 	get_tree().quit(0)
 
 func step_game(steer: int, throttle: int, fire: bool) -> void:
-	if _shutting_down or _core==null or paused or _app_suspended or game_ended():
+	if _evaluation_locked or _shutting_down or _core==null or paused or _app_suspended or game_ended():
 		return
 	if not _core.step(steer,throttle,fire):
 		faulted=true

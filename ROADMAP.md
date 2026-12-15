@@ -111,4 +111,4 @@ M3-A4 B: revisão técnica REV-01..05 tratada em candidato; layout preservado; C
 M3-A5: ajuste após feedback Android — aproveitamento de recorte real e direcional híbrido; CI e homologação pendentes.
 
 ## Identidade e distribuição de avaliação (ID-01..07)
-ID-01 nome de exibição restaurado; ID-02 concluído, I24 selecionado (prancha I21–I30 corrigida). ID-03 ícone I24 e camadas Android implementados em candidato; exportação/homologação pendentes; ID-04..07 expiração, testes, revisão e APK de avaliação ainda não iniciados. [Especificação](docs/specifications/visual/app-identity.md). Não alterar M3-A5 nem considerar a M3 homologada fisicamente.
+ID-01 nome de exibição restaurado; ID-02 concluído, I24 selecionado (prancha I21–I30 corrigida). ID-03 ícone I24 e camadas Android implementados; CI PASS, exportação/homologação pendentes; ID-04/05 expiração e testes implementados em candidato, CI pendente; ID-06/07 revisão e APK privada pendentes. [Especificação](docs/specifications/visual/app-identity.md). Não alterar M3-A5 nem considerar a M3 homologada fisicamente.

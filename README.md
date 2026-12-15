@@ -26,3 +26,6 @@ Godot 4.7.2 stable, GDScript, GL Compatibility. Abra project.godot na raiz. Seta
 [AGENTS](AGENTS.md) · [HANDOFF](HANDOFF.md) · [ROADMAP](ROADMAP.md) · [docs](docs/README.md) · [src](src/README.md) · [tests](tests/README.md) · [scripts](scripts/README.md) · [CONTRIBUTING](CONTRIBUTING.md) · [SECURITY](SECURITY.md) · [CHANGELOG](CHANGELOG.md).
 
 Sem publicação autorizada. Referências históricas não concedem direitos de redistribuição.
+
+## Evaluation Build
+A versão normal não expira. O preset `Android Evaluation` exige stamp UTC gerado imediatamente antes da exportação privada; 30 dias por padrão. Consulte [contrato e limitações](docs/specifications/visual/app-identity.md). Não distribuir APK pública nem versionar stamp datado.

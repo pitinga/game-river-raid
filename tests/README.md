@@ -75,3 +75,5 @@ M3-A4 B checks fixed grid/column visual gaps, centers, hitboxes and manifest, re
 M3-A4 review: test_classic_screen exercises real Game Over input and confirmation, paused cancel. capture_m3_screen runs independent states and full-frame static comparison outside circular moving regions plus diagonal mutation negative control; retains ten PNGs.
 
 M3-A5: synthetic camera insets and hybrid arrow/relative gesture tests, both orientations; no actual Android cutout simulation claimed as device proof.
+
+ID-05: `python3 -m unittest discover -s tests -p test_prepare_evaluation_build.py -v` e `godot --headless --audio-driver Dummy --path . --script res://tests/test_evaluation.gd`; clocks synthetic, isolated user:// paths, real Classic screen for lock lifecycle. Actual APK/Android verification separate.

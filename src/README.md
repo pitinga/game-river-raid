@@ -38,3 +38,5 @@ Classic candidate: `terrain_sequence.gd` (pure PRNG), `classic_world_stream.gd` 
 
 ## Cena principal clássica (ciclo 9)
 `classic_screen.tscn` / `classic_screen.gd` são a entrada do projeto; `controls/game_screen.gd` compartilha P02 e entrada digital. `screen.tscn`/`screen.gd` e `model.gd` permanecem exclusivamente como baseline histórico para testes. A cena clássica retém projeção pré-update, atualiza textura nearest e consome HUD/áudio após commit, sem dependência reversa. As descrições anteriores de não integração são históricas.
+
+`evaluation/`: metadata de build, gate de avaliação offline (fora do domínio), notice para shell. Classic screen coordena lifecycle; nenhuma dependência de `src/domain` em evaluation.

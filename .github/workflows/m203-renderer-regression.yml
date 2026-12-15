@@ -8,6 +8,8 @@ on:
       - 'assets/**'
       - 'scripts/simulation/**'
       - 'scripts/verify-godot.sh'
+      - 'scripts/prepare_evaluation_build.py'
+      - 'export_presets.cfg'
       - 'tests/**'
       - 'project.godot'
       - '.github/workflows/m203-renderer-regression.yml'
@@ -78,6 +80,13 @@ jobs:
           if grep -E 'ObjectDB instance.*leaked|Leaked instance:' /tmp/g01-smoke.log /tmp/g01-back-smoke.log /tmp/g01-classic-audio.log /tmp/g01-classic-audio-lifecycle.log /tmp/g01-classic-screen.log /tmp/g01-classic-audio-integration.log; then failures=$((failures+1)); fi
           echo "Isolated check failures: $failures"
           test "$failures" -eq 0
+      - name: Validate ID-04/05 evaluation build and clock policy
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p test_prepare_evaluation_build.py -v
+          timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_evaluation.gd 2>&1 | tee /tmp/evaluation-id05.log
+          grep -Fx 'ID-05 evaluation failures: 0' /tmp/evaluation-id05.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/evaluation-id05.log; then exit 1; fi
       - name: Verify Android Back regression against immutable pre-fix screen
         run: |
           set -euo pipefail
