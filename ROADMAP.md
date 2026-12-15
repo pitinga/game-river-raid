@@ -31,6 +31,9 @@ Somente após M2, preservando as mecânicas aprovadas. Corrigir ressalvas da hom
 Somente após M3. Produzir alternativas visuais com pequenas variações, aprovar direção artística e criar sprites, rio, terreno, pontes, HUD, efeitos e apresentação originais; manter as mecânicas aprovadas. Áudio próprio quando aplicável à apresentação.
 **Aceite:** acabamento visual moderno aprovado, sem regressão de gameplay, desempenho ou controles; revisão independente e APK privada para homologação.
 
+## M5 — Suporte a joystick físico (Bluetooth/USB)
+Somente após M4, mediante autorização específica. Usar gamepad nativo Android/Godot, mapeamento de ações, zona morta e comandos digitais para preservar a jogabilidade original. Interface automática touchscreen/joystick com painel 4:3 intacto; pausar e restaurar touchscreen ao desconectar. [Plano M5 — JOY-01 a JOY-06](docs/plans/feature-gamepad-support-m5-v1.md). Compatibilidade física, revisão independente e homologação privada obrigatórias. Planejamento registrado em 2026-12-15; implementação não iniciada.
+
 ## Estado
 | Marco | Situação |
 |---|---|
@@ -39,6 +42,7 @@ Somente após M3. Produzir alternativas visuais com pequenas variações, aprova
 | M2 — Fidelidade integral ao jogo original | Concluída e homologada em 2026-12-14; M2-01 a M2-07 concluídas no escopo aprovado; CI, Copilot e APK privada verificados. Licença de distribuição não verificada; 20 workflows e 20 solicitações temporárias retirados da versão candidata; desativação das credenciais do transporte permanece pendência separada. Checkpoint da APK homologada: [checkpoint/m2-classic-20261214](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214). |
 | M3 — Segunda rodada de aprimoramento dos controles | Em andamento: M3-A V2 e comportamento dos auxiliares aprovados; [especificação](docs/specifications/visual/m3-01-layout-proposal.md); implementação e validação real pendentes |
 | M4 — Aprimoramento gráfico | Aguardando M3 |
+| M5 — Suporte a joystick físico | Planejada; aguardando M4 e autorização |
 
 Testes e APK privada são evidências de cada marco, não marcos adicionais. Publicação e integração no combo exigem autorização separada. [Requisitos](docs/specifications/gameplay-requirements.md). O ROADMAP não substitui fila canônica de issues.
 

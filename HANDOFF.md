@@ -1,5 +1,8 @@
 # Handoff
 
+## M5 — gamepad plan recorded (2026-12-15)
+Owner requested saving JOY-01–06 for M5 only. Added docs/plans/feature-gamepad-support-m5-v1.md and ROADMAP entry. Native Android/Godot Bluetooth/USB gamepads, digital directional commands, deadzone, contextual mapping, automatic interface modes, pause and touch fallback on disconnect, automated and physical tests. M5 waits for M4 and explicit implementation authorization. No code, assets, build configuration or runtime changes; no tests executed for M5. M3 physical acceptance and M4 remain unchanged. Prior ID-07 private evaluation build verified; no new build requested.
+
 ## ID-06 — notice correction and ID-07 gate
 Exact c1b689a passed prototype 49452234956 and renderer regression 49452234972 (6 Python + 39 Godot checks). Independent Copilot [7721983336](https://github.com/pitinga/game-river-raid/pull/4#issuecomment-7721983336) NO BLOCKING FINDINGS, one LOW hardcoded duration. Owner authorized follow-up and private evaluation APK. Notice now uses validated gate duration, added seven assertions (including 7-day exact boundary and notice). No policy, engine, HUD, controls, icon, package or permissions changed. Candidate CI and exact-SHA independent re-review pending before private export. No standalone RED run (CI budget). ID-07 must stamp actual UTC in private disposable checkout, preserve 30 days, verify APK content, signing, identity, permissions and expiration metadata. No public APK, merge or release. Physical Android acceptance pending.
 
