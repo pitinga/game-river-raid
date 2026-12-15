@@ -114,6 +114,10 @@ func press_action(action: String) -> void:
 			toggle_pause()
 		queue_redraw()
 		return
+	# Do not delegate terminal input to the historical P02 implicit-reset
+	# fallback. Swapping remains a harmless layout preference at Game Over.
+	if game_ended() and action!="swap":
+		return
 	super.press_action(action)
 	queue_redraw()
 
@@ -135,7 +139,7 @@ func begin_pointer(pointer: int, position: Vector2) -> void:
 	if reset_pending or is_game_paused():
 		return
 	if game_ended():
-		press_action(action)
+		return
 	if action=="direction" and direction_owner==NO_POINTER:
 		direction_owner=pointer
 		direction_anchor=(position-offset)/scale_factor
@@ -180,8 +184,10 @@ func _input(event: InputEvent) -> void:
 				press_action("cancel_reset")
 			elif event.keycode==KEY_ENTER:
 				press_action("confirm_reset")
-		else:
-			super._input(event)
+		elif event.keycode==KEY_ENTER and game_ended():
+			press_action("reset")
+		elif event.keycode==KEY_ESCAPE or event.keycode==KEY_P:
+			press_action("pause")
 
 func _draw() -> void:
 	draw_set_transform(offset,0,Vector2.ONE*scale_factor)

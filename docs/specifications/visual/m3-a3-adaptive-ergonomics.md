@@ -15,3 +15,9 @@ Direcional Ø420, disparo Ø220, centros alinhados Y740 (referência H1080). Y78
 - Grade 2×2: auxiliares Ø96, hitboxes 108×108, distância entre centros 120 em ambos os eixos, folga visual fixa 24, fileiras Y350/Y470. Grupo alinhado ao centro do painel de disparo. Direcional Ø420, disparo Ø220, Y740, decoração e jogo inalterados.
 - Exceção explícita: painel lateral normalizado inferior a 240 px (16:10 e alguns insets) usa coluna de quatro Ø84, hitbox 96, centros Y242/350/458/566, mesma folga visual de 24 px. Não encolher gradualmente nem sobrepor auxiliares ao jogo. Decisão de implementação para compatibilidade, sujeita à avaliação visual.
 - Disparo mantém alcance horizontal anterior e região inferior; limite inicial Y536 em grade e Y624 em coluna, de forma que auxiliares não acionem disparo. Preservar propriedade do gesto e tolerância abaixo/lateral ao botão. Dez capturas reais no mesmo frame, normal/invertido, manifesto com centros, diâmetros e gaps; geometria e gestos verificados. Copilot solicitado no PR #4 após push. Homologação visual e física ainda pendentes.
+
+## M3-A4 B — revisão técnica (REV-01..05)
+- Game Over: toque/mouse/teclado não reiniciam implicitamente; swap permitido, Enter abre confirmação, somente confirmar reinicia; cancelar preserva o terminal. P02 histórico inalterado.
+- Capturas S01–S08 testadas com pré-condições explícitas, restauração de pausa e confirmação/cancelamento independente. Cobertura do cancelamento de reset originalmente pausado no teste clássico.
+- Contrato vigente 50/50 e dez PNGs reais (cinco proporções × normal/invertido); demais sete estados testados funcionalmente sem salvar PNG. Não restaurar requisitos históricos 60/40 ou 128 imagens.
+- Comparar frame inteiro normal/swap com máscara circular somente dos controles móveis (inclui margem AA); controle negativo altera pixel amarelo na diagonal em Y900 e exige detecção. Layout/renderização A4 B inalterados. CI e re-review pendentes.

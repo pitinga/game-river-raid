@@ -30,6 +30,26 @@ func same_state(a: Core.Snapshot,b: Core.Snapshot) -> bool:
 func _initialize() -> void:
 	call_deferred("run")
 
+func terminal_touch(screen: Screen, point: Vector2, pressed: bool) -> void:
+	var event := InputEventScreenTouch.new()
+	event.index=0
+	event.position=screen.offset+point*screen.scale_factor
+	event.pressed=pressed
+	screen._input(event)
+
+func terminal_mouse(screen: Screen, point: Vector2, pressed: bool) -> void:
+	var event := InputEventMouseButton.new()
+	event.button_index=MOUSE_BUTTON_LEFT
+	event.position=screen.offset+point*screen.scale_factor
+	event.pressed=pressed
+	screen._input(event)
+
+func key(screen: Screen, code: Key) -> void:
+	var event := InputEventKey.new()
+	event.keycode=code
+	event.pressed=true
+	screen._input(event)
+
 func run() -> void:
 	var scene := load(ProjectSettings.get_setting("application/run/main_scene")) as PackedScene
 	var screen := scene.instantiate() as Screen
@@ -100,9 +120,47 @@ func run() -> void:
 	for i in range(4):
 		screen.step_game(1,1,true)
 	check(same_state(terminal,screen.snapshot()) and screen.audio_ticks()==audio_count and screen.field_image().get_data()==terminal_image,"terminal is stable")
+	# REV-01: real terminal reached above; every input route must preserve it.
+	for orientation in [false,true]:
+		if screen.swapped!=orientation:
+			screen.press_action("swap")
+		check(screen.swapped==orientation and same_state(terminal,screen.snapshot()),"terminal swap preserves run")
+		for point in [screen.direction_center(),screen.fire_center(),screen.aux_center(0),screen.aux_center(3),screen.game_rect().get_center()]:
+			terminal_touch(screen,point,true)
+			check(same_state(terminal,screen.snapshot()) and screen.game_ended() and not screen.reset_pending and not screen.paused,"terminal touch cannot restart")
+			check(screen.direction_owner==screen.NO_POINTER and screen.fire_owner==screen.NO_POINTER and screen.fingers.is_empty(),"terminal touch has no ownership")
+			terminal_touch(screen,point,false)
+			terminal_mouse(screen,point,true)
+			check(same_state(terminal,screen.snapshot()) and screen.game_ended() and screen.mouse_action.is_empty() and screen.direction_owner==screen.NO_POINTER and screen.fire_owner==screen.NO_POINTER,"terminal mouse cannot restart or acquire ownership")
+			terminal_mouse(screen,point,false)
+		for code in [KEY_P,KEY_ESCAPE,KEY_SPACE,KEY_LEFT,KEY_RIGHT,KEY_UP,KEY_DOWN]:
+			key(screen,code)
+			check(same_state(terminal,screen.snapshot()) and screen.game_ended() and not screen.reset_pending and not screen.paused,"terminal keyboard cannot restart")
+		key(screen,KEY_ENTER)
+		check(screen.reset_pending and screen.paused and same_state(terminal,screen.snapshot()),"terminal Enter opens confirmation only")
+		await create_timer(0.15).timeout
+		key(screen,KEY_ESCAPE)
+		check(not screen.reset_pending and not screen.paused and same_state(terminal,screen.snapshot()),"terminal keyboard cancel preserves run")
+		terminal_touch(screen,screen.aux_center(1),true)
+		check(screen.reset_pending and screen.paused and same_state(terminal,screen.snapshot()),"terminal Reset tap opens confirmation")
+		await create_timer(0.15).timeout
+		terminal_touch(screen,screen.adaptive.cancel_rect(screen.swapped).get_center(),true)
+		check(not screen.reset_pending and not screen.paused and same_state(terminal,screen.snapshot()),"terminal touch cancel preserves run")
+		check(screen.audio_ticks()==audio_count and screen.field_image().get_data()==terminal_image,"terminal audio and raster unchanged")
+	# REV-02: cancel also restores an already paused nonterminal run; exercise it
+	# after confirmed terminal reset below, independent of the screenshot fixture.
 	screen.press_action("reset")
-	screen.press_action("confirm_reset")
-	check(screen.snapshot().frame==0 and screen.audio_ticks()==0 and not screen.game_ended(),"terminal reset")
+	await create_timer(0.15).timeout
+	key(screen,KEY_ENTER)
+	check(screen.snapshot().frame==0 and screen.audio_ticks()==0 and not screen.game_ended() and not screen.paused and not screen.reset_pending,"terminal explicit confirmation resets")
+	screen.press_action("pause")
+	await create_timer(0.15).timeout
+	var paused_before := screen.snapshot()
+	screen.press_action("reset")
+	check(screen.paused and screen.reset_pending,"paused reset opens confirmation")
+	screen.press_action("cancel_reset")
+	check(screen.paused and not screen.reset_pending and same_state(paused_before,screen.snapshot()),"cancel restores preexisting pause")
+	screen.press_action("pause")
 	screen.press_action("pause")
 	await create_timer(0.15).timeout
 	screen.queue_free()

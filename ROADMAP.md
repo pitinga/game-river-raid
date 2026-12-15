@@ -105,3 +105,5 @@ M3-A3 aprovada e implementada como candidato: [contrato de ergonomia](docs/speci
 M3-A3: ajuste Ø420/220, Y740, diagonais com folga, dez PNGs normais/invertidos. CI e inspeção visual pendentes.
 
 M3-A4 B: grade centralizada Y350/470, gap24 fixo; coluna estreita explícita; dez capturas e Copilot review. Candidato implementado, CI/homologação pendentes.
+
+M3-A4 B: revisão técnica REV-01..05 tratada em candidato; layout preservado; CI e re-review pendentes.

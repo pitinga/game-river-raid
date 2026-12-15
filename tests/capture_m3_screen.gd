@@ -20,6 +20,58 @@ func drag(screen: Screen,index: int,point: Vector2) -> void:
 	event.position=screen.offset+point*screen.scale_factor
 	screen._input(event)
 
+## Compare the entire frame except actual moving control discs and their
+## antialiasing fringe. A rectangular exclusion of the whole middle band
+## would hide a diagonal-stripe regression (REV-05).
+func static_pixels(image: Image, screen: Screen) -> Image:
+	var result := image.duplicate() as Image
+	result.convert(Image.FORMAT_RGBA8)
+	var centers: Array[Vector2] = []
+	var radii: Array[float] = []
+	for orientation in [false,true]:
+		for direction in [true,false]:
+			var bounds := screen.adaptive.visual_rect(direction,orientation)
+			centers.append(screen.offset+bounds.get_center()*screen.scale_factor)
+			radii.append(bounds.size.x*0.5*screen.scale_factor+3.0)
+		for i in range(4):
+			centers.append(screen.offset+screen.adaptive.aux_center(i,orientation)*screen.scale_factor)
+			radii.append(screen.adaptive.aux_diameter(orientation)*0.5*screen.scale_factor+3.0)
+	for i in range(centers.size()):
+		var center := centers[i]
+		var radius := radii[i]
+		for y in range(maxi(0,floori(center.y-radius)),mini(result.get_height(),ceili(center.y+radius)+1)):
+			var dy := float(y)+0.5-center.y
+			if absf(dy)>radius:
+				continue
+			var half_width := sqrt(maxf(0.0,radius*radius-dy*dy))
+			var x0 := maxi(0,floori(center.x-half_width))
+			var x1 := mini(result.get_width(),ceili(center.x+half_width)+1)
+			if x1>x0:
+				result.fill_rect(Rect2i(x0,y,x1-x0,1),Color.BLACK)
+	return result
+
+func verify_static_swap(normal: Image, swapped_image: Image, screen: Screen) -> void:
+	var a := static_pixels(normal,screen)
+	var b := static_pixels(swapped_image,screen)
+	if a.get_data()!=b.get_data():
+		failures+=1
+		push_error("Fixed pixels changed on swap outside moving controls")
+	# Negative control: alter one visible yellow diagonal pixel at logical
+	# Y900, inside the previous untested Y190..960 band.
+	var layout := screen.adaptive
+	var y := 900.0
+	var x := layout.width-layout.LOWER_STRIPE_INSET+layout.LOWER_STRIPE_RUN*(layout.HEIGHT-y)/layout.LOWER_STRIPE_RISE+17.0
+	var point := Vector2i((screen.offset+Vector2(x,y)*screen.scale_factor).floor())
+	if not Rect2i(Vector2i.ZERO,normal.get_size()).has_point(point) or a.get_pixelv(point)!=Color("#ffcc00"):
+		failures+=1
+		push_error("Diagonal negative control is not an unmasked yellow stripe pixel")
+		return
+	var mutated := normal.duplicate() as Image
+	mutated.set_pixelv(point,Color.MAGENTA)
+	if static_pixels(mutated,screen).get_data()==a.get_data():
+		failures+=1
+		push_error("Diagonal mutation escaped static pixel comparison")
+
 func run() -> void:
 	var args := OS.get_cmdline_user_args()
 	if args.size()!=1 or DisplayServer.get_name()=="headless" or DirAccess.dir_exists_absolute(args[0]) or DirAccess.make_dir_recursive_absolute(args[0])!=OK:
@@ -49,7 +101,16 @@ func run() -> void:
 				failures+=1
 				push_error("Game shifted on swap")
 			for state in range(1,9):
+				# Each scenario starts in a declared state, rather than inheriting
+				# pause/modal state from the preceding numbered scenario.
+				if screen.reset_pending:
+					screen.press_action("cancel_reset")
+				if screen.paused:
+					screen.press_action("pause")
 				screen.clear_inputs()
+				if screen.paused or screen.reset_pending:
+					failures+=1
+					push_error("Capture scenario did not start clean")
 				if state==2 or state==4:
 					touch(screen,0,screen.direction_center(),true)
 					if screen.active("right") or screen.active("left"):
@@ -59,11 +120,13 @@ func run() -> void:
 					touch(screen,1,screen.fire_center(),true)
 				if state==5:
 					touch(screen,2,screen.aux_center(0),true)
-				elif state==6:
-					touch(screen,2,screen.aux_center(0),true)
+				elif state==6 or state==7:
 					touch(screen,3,screen.aux_center(1),true)
-				elif state==7:
-					touch(screen,3,screen.adaptive.cancel_rect(swapped).get_center(),true)
+					if state==7:
+						if not screen.reset_pending or not screen.paused:
+							failures+=1
+							push_error("Cancel scenario never opened confirmation")
+						touch(screen,3,screen.adaptive.cancel_rect(swapped).get_center(),true)
 				elif state==8:
 					touch(screen,3,screen.aux_center(3),true)
 				if screen.snapshot().frame!=frame or screen.active("right")!=(state==2 or state==4) or screen.active("fire")!=(state==3 or state==4) or screen.reset_pending!=(state==6) or screen.paused!=(state==5 or state==6):
@@ -81,13 +144,7 @@ func run() -> void:
 				if image.get_size()!=size:
 					failures+=1
 				if swapped:
-					var top_height := roundi(screen.offset.y+190.0*screen.scale_factor)
-					var bottom_y := roundi(screen.offset.y+960.0*screen.scale_factor)
-					var top := Rect2i(0,0,size.x,top_height)
-					var bottom := Rect2i(0,bottom_y,size.x,size.y-bottom_y)
-					if normal_image.get_region(top).get_data()!=image.get_region(top).get_data() or normal_image.get_region(bottom).get_data()!=image.get_region(bottom).get_data():
-						failures+=1
-						push_error("Fixed decoration changed on swap")
+					verify_static_swap(normal_image,image,screen)
 				else:
 					normal_image=image
 				var name := "%dx%d-%s.png" % [size.x,size.y,"swap" if swapped else "normal"]
@@ -98,7 +155,7 @@ func run() -> void:
 	if report==null:
 		failures+=1
 	else:
-		report.store_string(JSON.stringify({"godot":Engine.get_version_info(),"captures":records,"failures":failures},"  "))
+		report.store_string(JSON.stringify({"godot":Engine.get_version_info(),"captures":records,"static_swap_comparison":"full_frame_excluding_moving_discs_with_negative_control","failures":failures},"  "))
 		report.close()
 	screen.press_action("pause")
 	await create_timer(0.15).timeout
