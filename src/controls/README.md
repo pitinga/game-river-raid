@@ -7,3 +7,5 @@ Shared panel extents and mirror offsets come from `../p02_layout.gd`; measured c
 Ciclo 9: `game_screen.gd` centraliza entrada/layout P02, compartilhados por cena clássica principal e cena de regressão histórica. Não depende do modelo.
 
 M3 production shell: adaptive_layout.gd, adaptive_renderer.gd and adaptive_game_screen.gd. Historical P02 shell remains unchanged for characterization. Shared normalized geometry; no domain dependency.
+
+M3-A3: adaptive_layout.gd (geometry and independent hit regions), relative_direction.gd (pure gesture thresholds), adaptive_game_screen.gd (pointer ownership and child control overlay), adaptive_renderer.gd (side art and clipped translucent outlines). Historical P02 remains unchanged.

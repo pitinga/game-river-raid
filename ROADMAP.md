@@ -99,3 +99,5 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 M3: candidato inicial de layout responsivo e captura real implementado na branch feature; CI, revisão visual e homologação pendentes.
 
 M3-A2 aprovada: decoração e painel central fixos no swap; interpolação 60/40→50/50; seis PNGs de homologação, um por proporção. Implementação candidata enviada; validação do novo SHA pendente.
+
+M3-A3 aprovada e implementada como candidato: [contrato de ergonomia](docs/specifications/visual/m3-a3-adaptive-ergonomics.md); 50/50, controles maiores, sobreposição e âncora relativa, cinco capturas de revisão. CI, inspeção visual e homologação física pendentes.

@@ -2,9 +2,32 @@ extends "res://src/controls/game_screen.gd"
 ## Adaptive presentation shell only; old P02 screen remains isolated for M1 QA.
 const Adaptive = preload("res://src/controls/adaptive_layout.gd")
 const AdaptiveRenderer = preload("res://src/controls/adaptive_renderer.gd")
+const Gesture = preload("res://src/controls/relative_direction.gd")
+const NO_POINTER := -1
+const MOUSE_POINTER := -2
 var adaptive := Adaptive.new()
+var control_overlay: Node2D
+var direction_owner := NO_POINTER
+var fire_owner := NO_POINTER
+var direction_anchor := Vector2.ZERO
 var reset_pending := false
 var was_paused := false
+
+func _ready() -> void:
+	control_overlay=Node2D.new()
+	control_overlay.name="ControlOverlay"
+	control_overlay.z_index=1
+	add_child(control_overlay)
+	control_overlay.draw.connect(_draw_control_overlay)
+	super._ready()
+
+func clear_inputs() -> void:
+	super.clear_inputs()
+	direction_owner=NO_POINTER
+	fire_owner=NO_POINTER
+	direction_anchor=Vector2.ZERO
+	if is_inside_tree():
+		queue_redraw()
 
 func _layout() -> void:
 	var safe := Rect2(Vector2.ZERO,get_viewport_rect().size)
@@ -43,8 +66,10 @@ func aux_center(i: int) -> Vector2:
 	return adaptive.aux_center(i,swapped)
 
 func direction_at(p: Vector2) -> String:
-	# Preserve M2's digital direction contract; relative anchor is next M3 phase.
-	return Controls.direction_at(Controls.DIRECTION_NEUTRAL+(p-direction_center())/adaptive.direction_scale(swapped),false)
+	if direction_owner==NO_POINTER:
+		return "direction"
+	var previous := mouse_action if direction_owner==MOUSE_POINTER else str(fingers.get(direction_owner,"direction"))
+	return Gesture.command(p-direction_anchor,previous)
 
 func action_at(pos: Vector2) -> String:
 	var p := (pos-offset)/scale_factor
@@ -54,13 +79,13 @@ func action_at(pos: Vector2) -> String:
 		if adaptive.confirm_rect(swapped).has_point(p):
 			return "confirm_reset"
 		return ""
-	if Controls.ellipse_contains(p,direction_center(),Controls.DIRECTION_RIM_RADII*adaptive.direction_scale(swapped)):
-		return direction_at(p)
-	if Controls.ellipse_contains(p,fire_center(),Controls.FIRE_RADII):
-		return "fire"
 	for i in range(Adaptive.AUX_ACTIONS.size()):
 		if adaptive.aux_rect(i,swapped).has_point(p):
 			return Adaptive.AUX_ACTIONS[i]
+	if adaptive.hit_region(true,swapped).has_point(p):
+		return "direction"
+	if adaptive.hit_region(false,swapped).has_point(p):
+		return "fire"
 	return ""
 
 func is_game_paused() -> bool:
@@ -92,19 +117,71 @@ func press_action(action: String) -> void:
 	super.press_action(action)
 	queue_redraw()
 
-func _input(event: InputEvent) -> void:
-	if not reset_pending:
-		super._input(event)
+func set_pointer_action(pointer: int, action: String) -> void:
+	if pointer==MOUSE_POINTER:
+		mouse_action=action
+	elif action.is_empty():
+		fingers.erase(pointer)
+	else:
+		fingers[pointer]=action
+
+func begin_pointer(pointer: int, position: Vector2) -> void:
+	if pointer==direction_owner or pointer==fire_owner:
 		return
-	if event is InputEventScreenTouch and event.pressed and not event.canceled:
-		press_action(action_at(event.position))
-	elif event is InputEventMouseButton and event.button_index == MOUSE_BUTTON_LEFT and event.pressed:
-		press_action(action_at(event.position))
+	var action := action_at(position)
+	if action!="direction" and action!="fire":
+		press_action(action)
+		return
+	if reset_pending or is_game_paused():
+		return
+	if game_ended():
+		press_action(action)
+	if action=="direction" and direction_owner==NO_POINTER:
+		direction_owner=pointer
+		direction_anchor=(position-offset)/scale_factor
+		set_pointer_action(pointer,"direction")
+	elif action=="fire" and fire_owner==NO_POINTER:
+		fire_owner=pointer
+		set_pointer_action(pointer,"fire")
+	queue_redraw()
+
+func move_pointer(pointer: int, position: Vector2) -> void:
+	if pointer==direction_owner:
+		set_pointer_action(pointer,direction_at((position-offset)/scale_factor))
+		queue_redraw()
+
+func end_pointer(pointer: int) -> void:
+	if pointer==direction_owner:
+		direction_owner=NO_POINTER
+		direction_anchor=Vector2.ZERO
+	if pointer==fire_owner:
+		fire_owner=NO_POINTER
+	set_pointer_action(pointer,"")
+	queue_redraw()
+
+func _input(event: InputEvent) -> void:
+	if event is InputEventScreenTouch:
+		if event.pressed and not event.canceled:
+			begin_pointer(event.index,event.position)
+		else:
+			end_pointer(event.index)
+	elif event is InputEventScreenDrag:
+		move_pointer(event.index,event.position)
+	elif event is InputEventMouseButton and event.button_index==MOUSE_BUTTON_LEFT:
+		if event.pressed:
+			begin_pointer(MOUSE_POINTER,event.position)
+		else:
+			end_pointer(MOUSE_POINTER)
+	elif event is InputEventMouseMotion:
+		move_pointer(MOUSE_POINTER,event.position)
 	elif event is InputEventKey and event.pressed and not event.echo:
-		if event.keycode == KEY_ESCAPE:
-			press_action("cancel_reset")
-		elif event.keycode == KEY_ENTER:
-			press_action("confirm_reset")
+		if reset_pending:
+			if event.keycode==KEY_ESCAPE:
+				press_action("cancel_reset")
+			elif event.keycode==KEY_ENTER:
+				press_action("confirm_reset")
+		else:
+			super._input(event)
 
 func _draw() -> void:
 	draw_set_transform(offset,0,Vector2.ONE*scale_factor)
@@ -114,6 +191,14 @@ func _draw() -> void:
 	AdaptiveRenderer.draw(self,adaptive,swapped,active("fire"),pressed,is_game_paused(),font)
 	draw_set_transform(offset+(game_rect().position-Scale.LEGACY_ORIGIN*Scale.LEGACY_FACTOR)*scale_factor,0,Vector2.ONE*scale_factor*Scale.LEGACY_FACTOR)
 	draw_game()
+	if is_instance_valid(control_overlay):
+		control_overlay.queue_redraw()
+
+func _draw_control_overlay() -> void:
+	control_overlay.draw_set_transform(offset,0,Vector2.ONE*scale_factor)
+	var pressed: Array[bool] = []
+	for action in Controls.DIRECTION_ACTIONS:
+		pressed.append(active(action))
+	AdaptiveRenderer.draw_overlay(control_overlay,adaptive,swapped,active("fire"),pressed)
 	if reset_pending:
-		draw_set_transform(offset,0,Vector2.ONE*scale_factor)
-		AdaptiveRenderer.draw_reset(self,adaptive,swapped,font)
+		AdaptiveRenderer.draw_reset(control_overlay,adaptive,swapped,font)

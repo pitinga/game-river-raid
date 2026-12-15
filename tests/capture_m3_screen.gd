@@ -1,6 +1,6 @@
 extends SceneTree
 const Screen = preload("res://src/classic_screen.gd")
-const SIZES := [Vector2i(2560,1600),Vector2i(1920,1080),Vector2i(2160,1080),Vector2i(2340,1080),Vector2i(2400,1080),Vector2i(2520,1080)]
+const SIZES := [Vector2i(2400,1080),Vector2i(2340,1080),Vector2i(2640,1080),Vector2i(1920,1080),Vector2i(2560,1600)]
 var failures := 0
 var records: Array[Dictionary] = []
 
@@ -12,6 +12,12 @@ func touch(screen: Screen, index: int, point: Vector2, pressed: bool) -> void:
 	event.index=index
 	event.position=screen.offset+point*screen.scale_factor
 	event.pressed=pressed
+	screen._input(event)
+
+func drag(screen: Screen,index: int,point: Vector2) -> void:
+	var event := InputEventScreenDrag.new()
+	event.index=index
+	event.position=screen.offset+point*screen.scale_factor
 	screen._input(event)
 
 func run() -> void:
@@ -45,7 +51,10 @@ func run() -> void:
 			for state in range(1,9):
 				screen.clear_inputs()
 				if state==2 or state==4:
-					touch(screen,0,screen.direction_center()+Vector2(80,0)*screen.adaptive.direction_scale(swapped),true)
+					touch(screen,0,screen.direction_center(),true)
+					if screen.active("right") or screen.active("left"):
+						failures+=1
+					drag(screen,0,screen.direction_center()+Vector2(80,0))
 				if state==3 or state==4:
 					touch(screen,1,screen.fire_center(),true)
 				if state==5:
@@ -73,7 +82,7 @@ func run() -> void:
 					failures+=1
 				if swapped:
 					var top_height := roundi(screen.offset.y+190.0*screen.scale_factor)
-					var bottom_y := roundi(screen.offset.y+800.0*screen.scale_factor)
+					var bottom_y := roundi(screen.offset.y+920.0*screen.scale_factor)
 					var top := Rect2i(0,0,size.x,top_height)
 					var bottom := Rect2i(0,bottom_y,size.x,size.y-bottom_y)
 					if normal_image.get_region(top).get_data()!=image.get_region(top).get_data() or normal_image.get_region(bottom).get_data()!=image.get_region(bottom).get_data():
@@ -96,4 +105,4 @@ func run() -> void:
 	viewport.queue_free()
 	await create_timer(0.15).timeout
 	print("M3 real screen captures: %d images, %d failures" % [records.size(),failures])
-	quit(0 if failures==0 and records.size()==6 else 1)
+	quit(0 if failures==0 and records.size()==5 else 1)

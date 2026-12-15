@@ -99,3 +99,6 @@ Contrato: toque sem deslocamento = neutro; arrastar esquerda/direita = mover; ar
 - docs/specifications/visual/P02-control-alignment.md — medição M1.
 - GodotPrompter input-handling consultada durante planejamento; usar Godot Visual Fidelity nas capturas e revisão M3.
 - Documento de planejamento; código, testes, build e validações de comportamento ainda não executados.
+
+## Revisão M3-A3 aprovada
+[Contrato vigente](../specifications/visual/m3-a3-adaptive-ergonomics.md). DIR-02 agora admite início na parte da região de controle que invade o campo, mas não em região central livre nem outro comando. Implementação candidata usa âncora inicial neutra, histerese 24/16, prioridade horizontal, dono por índice, limpeza e mouse; testes sintéticos adicionados. Calibração e aceitação físicas pendentes.

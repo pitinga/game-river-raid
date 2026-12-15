@@ -103,9 +103,11 @@ jobs:
           set -euo pipefail
           timeout 60s godot --headless --path . --script res://tests/test_m3_adaptive_layout.gd 2>&1 | tee /tmp/m3-layout.log
           grep -Fx 'M3 layout failures: 0' /tmp/m3-layout.log
-          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a -s "-screen 0 2560x1600x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_m3_screen.gd -- "$RUNNER_TEMP/m3-screen" 2>&1 | tee /tmp/m3-screen.log
-          grep -Fx 'M3 real screen captures: 6 images, 0 failures' /tmp/m3-screen.log
-          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/m3-layout.log /tmp/m3-screen.log; then exit 1; fi
+          timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_m3_gestures.gd 2>&1 | tee /tmp/m3-gestures.log
+          grep -Fx 'M3 gesture failures: 0' /tmp/m3-gestures.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a -s "-screen 0 2640x1600x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_m3_screen.gd -- "$RUNNER_TEMP/m3-screen" 2>&1 | tee /tmp/m3-screen.log
+          grep -Fx 'M3 real screen captures: 5 images, 0 failures' /tmp/m3-screen.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/m3-layout.log /tmp/m3-gestures.log /tmp/m3-screen.log; then exit 1; fi
           git rev-parse HEAD > "$RUNNER_TEMP/m3-screen/commit.txt"
       - name: Archive M3 real screenshots
         if: always()
@@ -115,6 +117,7 @@ jobs:
           path: |
             ${{ runner.temp }}/m3-screen/
             /tmp/m3-layout.log
+            /tmp/m3-gestures.log
             /tmp/m3-screen.log
           if-no-files-found: ignore
           retention-days: 7

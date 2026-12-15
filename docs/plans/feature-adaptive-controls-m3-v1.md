@@ -94,3 +94,6 @@ Candidato M3-01/02/05/06 implementado em shell separado; grade 2×2 sob faixas, 
 
 ## Revisão M3-A2 aprovada
 Prevalece sobre distribuição fixa e matriz de 128 imagens: [contrato M3-A2](../specifications/visual/m3-visual-validation-matrix.md). Logo à esquerda, diagonais à direita, posição do jogo invariável no swap; apenas os controles mudam de painel, direcional reduzido proporcionalmente se necessário. Interpolação 60/40, 55/45, 52/48, 50/50 nos pontos aprovados. Seis PNGs, cobertura funcional preservada sem gravar estados adicionais. Validação física e CI novo pendentes.
+
+## M3-A3 (aprovada; substitui A2)
+[Contrato vigente](../specifications/visual/m3-a3-adaptive-ergonomics.md): centralização universal, controles 440/342/108 experimentais, contorno translúcido e alvos independentes, direção relativa. Cinco capturas reais; regressões M2 e validação de gestos preservadas. CI e APK física pendentes.

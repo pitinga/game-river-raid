@@ -38,6 +38,7 @@ func _ready() -> void:
 		get_tree().quit_on_go_back=false
 
 func reset_game() -> void:
+	clear_inputs()
 	paused=false
 	faulted=false
 	_pending_state=null
@@ -129,6 +130,7 @@ func step_game(steer: int, throttle: int, fire: bool) -> void:
 		return
 	if not _core.step(steer,throttle,fire):
 		faulted=true
+		clear_inputs()
 		_pending_state=null
 		_pending_frame=null
 		_audio.suspend()
@@ -143,6 +145,8 @@ func step_game(steer: int, throttle: int, fire: bool) -> void:
 	_pending_state=null
 	_pending_frame=null
 	_audio.submit(_state.effects.channel0,_state.effects.channel1)
+	if game_ended():
+		clear_inputs()
 	queue_redraw()
 
 func draw_game() -> void:

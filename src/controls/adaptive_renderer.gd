@@ -14,17 +14,18 @@ static func draw(canvas: CanvasItem, layout: Layout, swapped: bool, fire_pressed
 	for i in range(3):
 		canvas.draw_rect(Rect2(0, Layout.STRIPE_Y + i * (Layout.STRIPE_HEIGHT + Layout.STRIPE_GAP), layout.width, Layout.STRIPE_HEIGHT), STRIPES[i])
 	# Reuse only the existing approved P02 logo component, not either composite panel.
-	var logo := Rect2(left.get_center().x - 144, 0, 288, Layout.STRIPE_Y)
+	var logo_scale := minf(1.0,left.size.x/288.0)
+	var logo := Rect2(left.get_center().x-144*logo_scale,Layout.STRIPE_Y*(1.0-logo_scale),288*logo_scale,Layout.STRIPE_Y*logo_scale)
 	canvas.draw_texture_rect_region(P02_ART, logo, Rect2(0, 0, 288, Layout.STRIPE_Y))
 	draw_lower_stripes(canvas, right)
 	var dc := layout.direction_center(swapped)
 	var fc := layout.fire_center(swapped)
 	# Sample only elliptical components: no surrounding P02 stripe fragments.
-	var direction_scale := layout.direction_scale(swapped)
-	draw_disc(canvas, dc, Vector2(132, 134), Vector2(145, 568), direction_scale)
-	draw_disc(canvas, fc, Vector2(69, 70), Vector2(1820, 570))
+	var direction_scale := Layout.DIRECTION_DIAMETER/264.0
+	draw_disc(canvas,dc,Vector2(132,134),Vector2(145,568),Layout.DIRECTION_DIAMETER*0.5)
+	draw_disc(canvas,fc,Vector2(69,70),Vector2(1820,570),Layout.FIRE_DIAMETER*0.5)
 	if fire_pressed:
-		canvas.draw_circle(fc, 52, Color(0,0,0,0.25), true, -1.0, true)
+		canvas.draw_circle(fc,Layout.FIRE_DIAMETER*0.37,Color(0,0,0,0.25),true,-1.0,true)
 	var arrow_offsets := [Vector2(88, 0), Vector2(3, 89), Vector2(-85, -1), Vector2(3, -90)]
 	for i in range(4):
 		if pressed[i]:
@@ -32,15 +33,51 @@ static func draw(canvas: CanvasItem, layout: Layout, swapped: bool, fire_pressed
 	for i in range(4):
 		draw_aux(canvas, layout.aux_center(i, swapped), layout.aux_diameter(swapped), i, paused, font)
 
-static func draw_disc(canvas: CanvasItem, center: Vector2, radii: Vector2, source: Vector2, component_scale: float = 1.0) -> void:
+static func draw_disc(canvas: CanvasItem, center: Vector2, radii: Vector2, source: Vector2, radius: float) -> void:
 	var points := PackedVector2Array()
 	var uv := PackedVector2Array()
 	var size := P02_ART.get_size()
 	for i in range(96):
 		var radial := Vector2.from_angle(TAU * float(i) / 96.0) * radii
-		points.append(center + radial*component_scale)
+		points.append(center+Vector2.from_angle(TAU*float(i)/96.0)*radius)
 		uv.append((source + radial) / size)
 	canvas.draw_polygon(points, PackedColorArray([Color.WHITE]), uv, P02_ART)
+
+## Only thin, translucent outlines are drawn above the live game. The opaque
+## component is underneath the game, so it cannot cover scenery.
+static func draw_overlay(canvas: CanvasItem, layout: Layout, swapped: bool, fire_pressed: bool, pressed: Array[bool]) -> void:
+	var game := layout.game_rect(swapped)
+	# Keep the 120px HUD fully unobstructed and allow for half the stroke width.
+	var field := Rect2(game.position+Vector2(3,3),Vector2(game.size.x-6,954))
+	var dc := layout.direction_center(swapped)
+	var fc := layout.fire_center(swapped)
+	var outline := Color(0.91,0.93,0.95,0.38)
+	var fire_color := Color(1.0,0.35,0.29,0.55 if fire_pressed else 0.36)
+	draw_clipped_ring(canvas,field,dc,Layout.DIRECTION_DIAMETER*0.5-3,outline,5)
+	draw_clipped_ring(canvas,field,dc,Layout.DIRECTION_DIAMETER*0.5-17,Color(0.72,0.75,0.78,0.25),3)
+	draw_clipped_ring(canvas,field,fc,Layout.FIRE_DIAMETER*0.5-3,outline,5)
+	draw_clipped_ring(canvas,field,fc,Layout.FIRE_DIAMETER*0.5-18,fire_color,5)
+	var arrows := [0.0,PI*0.5,PI,PI*1.5]
+	for i in range(4):
+		var angle: float = arrows[i]
+		var arrow := PackedVector2Array()
+		for point in [Vector2(164,0),Vector2(111,-29),Vector2(111,29),Vector2(164,0)]:
+			arrow.append(dc+point.rotated(angle))
+		draw_clipped_line(canvas,field,arrow,Color(1,1,1,0.72 if pressed[i] else 0.38),5)
+
+static func draw_clipped_ring(canvas: CanvasItem, field: Rect2, center: Vector2, radius: float, color: Color, stroke: float) -> void:
+	if not field.intersects(Rect2(center-Vector2.ONE*radius,Vector2.ONE*radius*2)):
+		return
+	var line := PackedVector2Array()
+	for i in range(97):
+		line.append(center+Vector2.from_angle(TAU*float(i)/96.0)*radius)
+	draw_clipped_line(canvas,field,line,color,stroke)
+
+static func draw_clipped_line(canvas: CanvasItem, field: Rect2, line: PackedVector2Array, color: Color, stroke: float) -> void:
+	var polygon := PackedVector2Array([field.position,Vector2(field.end.x,field.position.y),field.end,Vector2(field.position.x,field.end.y)])
+	for segment in Geometry2D.intersect_polyline_with_polygon(line,polygon):
+		if segment.size()>=2:
+			canvas.draw_polyline(segment,color,stroke,true)
 
 static func draw_lower_stripes(canvas: CanvasItem, panel: Rect2) -> void:
 	var clip := PackedVector2Array([panel.position, Vector2(panel.end.x,0), panel.end, Vector2(panel.position.x,panel.end.y)])
