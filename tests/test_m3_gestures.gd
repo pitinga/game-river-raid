@@ -25,11 +25,17 @@ func drag(s: Screen,index: int,p: Vector2) -> void:
 	s._input(e)
 
 func run() -> void:
-	check(Gesture.command(Vector2(23,0),"direction")=="direction","enter dead zone")
-	check(Gesture.command(Vector2(20,0),"direction:right")=="direction:right","hysteresis")
-	check(Gesture.command(Vector2(15,0),"direction:right")=="direction","exit dead zone")
+	# Candidate A5: neutral center, deliberate motion, stable hysteresis.
+	check(Gesture.command(Vector2(63,0),"direction")=="direction","larger enter dead zone")
+	check(Gesture.command(Vector2(55,0),"direction:right")=="direction:right","hysteresis")
+	check(Gesture.command(Vector2(39,0),"direction:right")=="direction","exit dead zone")
+	check(Gesture.command(Vector2(0,79),"direction")=="direction","vertical dead zone")
 	check(Gesture.command(Vector2(80,30),"direction")=="direction:right","horizontal priority")
-	check(Gesture.command(Vector2(60,-60),"direction")=="direction:rightup","deliberate diagonal")
+	check(Gesture.command(Vector2(100,-80),"direction")=="direction:right","reject incidental diagonal")
+	check(Gesture.command(Vector2(100,-100),"direction")=="direction:rightup","deliberate diagonal")
+	check(Gesture.command(Vector2(-64,0),"direction:right")=="direction:left","deliberate reversal")
+	check(Gesture.command(Vector2(-40,0),"direction:right")=="direction","no early reversal")
+	check(Gesture.command(Vector2.ZERO,"direction:right")=="direction","neutral release")
 	var viewport := SubViewport.new()
 	viewport.size=Vector2i(2400,1080)
 	root.add_child(viewport)
@@ -43,6 +49,37 @@ func run() -> void:
 		s._layout()
 		for swapped in [false,true]:
 			s.swapped=swapped
+			var center_d := s.direction_center()
+			# Immediate cardinal presses, including mouse, do not require a drag.
+			for entry in [[Vector2(140,0),"right"],[Vector2(-140,0),"left"],[Vector2(0,-140),"up"],[Vector2(0,140),"down"]]:
+				var point: Vector2 = center_d+entry[0]
+				touch(s,0,point,true)
+				check(s.active(entry[1]) and s.direction_owner==0,"arrow tap immediate")
+				drag(s,0,point+Vector2(2,3))
+				check(s.active(entry[1]),"arrow tolerates jitter")
+				drag(s,0,center_d)
+				check(not s.active("right") and not s.active("left") and not s.active("up") and not s.active("down"),"arrow drag to center neutral")
+				touch(s,0,point,false)
+				check(s.direction_owner==s.NO_POINTER,"arrow release")
+			var mouse := InputEventMouseButton.new()
+			mouse.button_index=MOUSE_BUTTON_LEFT
+			mouse.position=s.offset+(center_d+Vector2(140,0))*s.scale_factor
+			mouse.pressed=true
+			s._input(mouse)
+			check(s.active("right") and s.direction_owner==s.MOUSE_POINTER,"mouse arrow immediate")
+			mouse.pressed=false
+			s._input(mouse)
+			check(not s.active("right"),"mouse arrow released")
+			touch(s,0,center_d,true)
+			drag(s,0,center_d+Vector2(32,20))
+			check(not s.active("right") and not s.active("down"),"center jitter ignored")
+			drag(s,0,center_d+Vector2(64,0))
+			check(s.active("right"),"center deliberate movement")
+			drag(s,0,center_d+Vector2(45,0))
+			check(s.active("right"),"center hysteresis")
+			drag(s,0,center_d+Vector2(35,0))
+			check(not s.active("right"),"center stops inside exit threshold")
+			touch(s,0,center_d,false)
 			var hit := s.adaptive.hit_region(true,swapped)
 			var p := Vector2(hit.get_center().x,hit.position.y+8.0)
 			var fire_hit := s.adaptive.hit_region(false,swapped)

@@ -10,6 +10,7 @@ var control_overlay: Node2D
 var direction_owner := NO_POINTER
 var fire_owner := NO_POINTER
 var direction_anchor := Vector2.ZERO
+var direction_direct := false
 var reset_pending := false
 var was_paused := false
 
@@ -26,22 +27,30 @@ func clear_inputs() -> void:
 	direction_owner=NO_POINTER
 	fire_owner=NO_POINTER
 	direction_anchor=Vector2.ZERO
+	direction_direct=false
 	if is_inside_tree():
 		queue_redraw()
 
 func _layout() -> void:
-	var safe := Rect2(Vector2.ZERO,get_viewport_rect().size)
+	var display := Rect2(Vector2.ZERO,get_viewport_rect().size)
+	var safe := display
+	var cutouts: Array[Rect2] = []
 	# SubViewport captures use their own full area; Android root uses actual safe area.
 	if OS.has_feature("android") and get_viewport() == get_tree().root:
 		var physical := DisplayServer.get_display_safe_area()
 		if physical.has_area():
-			var candidate := get_viewport().get_screen_transform().affine_inverse() * Rect2(physical)
-			var usable := safe.intersection(candidate)
+			var transform := get_viewport().get_screen_transform().affine_inverse()
+			var candidate := transform*Rect2(physical)
+			var usable := display.intersection(candidate)
 			if usable.has_area():
 				safe = usable
+				for cutout in DisplayServer.get_display_cutouts():
+					var clipped := display.intersection(transform*cutout)
+					if clipped.has_area():
+						cutouts.append(clipped)
 	if not safe.has_area():
 		return
-	adaptive.configure(safe)
+	adaptive.configure_display(display,safe,cutouts)
 	scale_factor = adaptive.factor
 	offset = adaptive.offset
 	clear_inputs()
@@ -69,9 +78,13 @@ func direction_at(p: Vector2) -> String:
 	if direction_owner==NO_POINTER:
 		return "direction"
 	var previous := mouse_action if direction_owner==MOUSE_POINTER else str(fingers.get(direction_owner,"direction"))
+	if direction_direct:
+		return Gesture.direct_command(p-direction_center(),previous)
 	return Gesture.command(p-direction_anchor,previous)
 
 func action_at(pos: Vector2) -> String:
+	if not adaptive.touch_allowed(pos):
+		return ""
 	var p := (pos-offset)/scale_factor
 	if reset_pending:
 		if adaptive.cancel_rect(swapped).has_point(p):
@@ -143,7 +156,9 @@ func begin_pointer(pointer: int, position: Vector2) -> void:
 	if action=="direction" and direction_owner==NO_POINTER:
 		direction_owner=pointer
 		direction_anchor=(position-offset)/scale_factor
-		set_pointer_action(pointer,"direction")
+		var delta := direction_anchor-direction_center()
+		direction_direct=Gesture.direct_start(delta)
+		set_pointer_action(pointer,Gesture.direct_command(delta,"direction") if direction_direct else "direction")
 	elif action=="fire" and fire_owner==NO_POINTER:
 		fire_owner=pointer
 		set_pointer_action(pointer,"fire")
@@ -158,6 +173,7 @@ func end_pointer(pointer: int) -> void:
 	if pointer==direction_owner:
 		direction_owner=NO_POINTER
 		direction_anchor=Vector2.ZERO
+		direction_direct=false
 	if pointer==fire_owner:
 		fire_owner=NO_POINTER
 	set_pointer_action(pointer,"")

@@ -7,7 +7,40 @@ func check(ok: bool, label: String) -> void:
 		failures+=1
 		push_error(label)
 
+func test_cutouts() -> void:
+	var display := Rect2(0,0,2400,1080)
+	var safe := Rect2(104,0,2296,1080)
+	var cutouts: Array[Rect2] = [Rect2(0,490,104,50)]
+	var layout := Layout.new()
+	layout.configure(safe)
+	var old_center := layout.offset+layout.direction_center(false)*layout.factor
+	layout.configure_display(display,safe,cutouts)
+	var new_center := layout.offset+layout.direction_center(false)*layout.factor
+	var game := layout.game_rect(false)
+	check(new_center.x<old_center.x-16.0,"camera strip reclaimed for left direction")
+	check(layout.offset.x+game.position.x*layout.factor-(new_center.x+210.0*layout.factor)>=8.0,"camera fixture gains gap before game")
+	check(layout.display_clear(cutouts),"left camera clear in both orientations")
+	check(not layout.touch_allowed(Vector2(52,515)),"camera touch excluded")
+	check(layout.touch_allowed(new_center),"direction center remains usable")
+	check(game==layout.game_rect(true),"camera swap preserves game")
+	var mirrored: Array[Rect2] = [Rect2(2296,490,104,50)]
+	layout.configure_display(display,Rect2(0,0,2296,1080),mirrored)
+	check(layout.width>2296.0 and layout.display_clear(mirrored),"right camera reclaimed and controls clear")
+	check(not layout.touch_allowed(Vector2(2350,515)),"right camera touch excluded")
+	var tall: Array[Rect2] = [Rect2(0,300,104,600)]
+	layout.configure_display(display,safe,tall)
+	check(layout.display_clear(tall),"large notch remains clear")
+	var unknown: Array[Rect2] = []
+	layout.configure_display(display,safe,unknown)
+	check(is_equal_approx(layout.offset.x,104.0) and is_equal_approx(layout.width,2296.0),"unknown inset stays reserved")
+	layout.configure_display(display,Rect2(104,24,2296,1020),cutouts)
+	check(layout.offset.y>=24.0 and layout.offset.y+1080.0*layout.factor<=1044.01,"vertical safe insets preserved")
+	# A cutout on one edge never authorizes reclaiming an unrelated edge inset.
+	layout.configure_display(display,Rect2(104,0,2256,1080),cutouts)
+	check(layout.offset.x+layout.width*layout.factor<=2360.01,"unrelated right inset stays reserved")
+
 func _initialize() -> void:
+	test_cutouts()
 	for size in SIZES:
 		for inset in [Vector2.ZERO,Vector2(64,24)]:
 			var safe := Rect2(inset,size-inset-Vector2(24,12)) if inset!=Vector2.ZERO else Rect2(Vector2.ZERO,size)

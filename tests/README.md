@@ -73,3 +73,5 @@ M3-A3 revisão: capture_m3_screen.gd grava dez PNGs, normal e swap. Teste geomé
 M3-A4 B checks fixed grid/column visual gaps, centers, hitboxes and manifest, retaining ten real captures and gesture checks.
 
 M3-A4 review: test_classic_screen exercises real Game Over input and confirmation, paused cancel. capture_m3_screen runs independent states and full-frame static comparison outside circular moving regions plus diagonal mutation negative control; retains ten PNGs.
+
+M3-A5: synthetic camera insets and hybrid arrow/relative gesture tests, both orientations; no actual Android cutout simulation claimed as device proof.

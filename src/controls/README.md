@@ -9,3 +9,5 @@ Ciclo 9: `game_screen.gd` centraliza entrada/layout P02, compartilhados por cena
 M3 production shell: adaptive_layout.gd, adaptive_renderer.gd and adaptive_game_screen.gd. Historical P02 shell remains unchanged for characterization. Shared normalized geometry; no domain dependency.
 
 M3-A3: adaptive_layout.gd (geometry and independent hit regions), relative_direction.gd (pure gesture thresholds), adaptive_game_screen.gd (pointer ownership and child control overlay), adaptive_renderer.gd (side art and clipped translucent outlines). Historical P02 remains unchanged.
+
+M3-A5: layout recovers known cutout-only horizontal inset with control-clearance checks; relative_direction implements direct cardinal and relative gesture modes.
