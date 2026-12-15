@@ -24,6 +24,11 @@ func _init(mode: String, build: int, days: int, expires: int, feature: bool, pat
 	_path=path
 	_valid_metadata=mode=="EVALUATION" and days>=1 and days<=365 and build>=MIN_TIME and build<=MAX_TIME and expires==build+days*DAY and expires<=MAX_TIME
 
+## Derive the notice duration only from validated build metadata.
+func duration_days() -> int:
+	@warning_ignore("integer_division")
+	return (_expires-_build)/DAY if _valid_metadata else 0
+
 func _deny(why: String) -> bool:
 	reason=why
 	return false

@@ -2,6 +2,7 @@ extends SceneTree
 const Gate = preload("res://src/evaluation/evaluation_gate.gd")
 const Screen = preload("res://src/classic_screen.gd")
 const Stamp = preload("res://src/evaluation/build_stamp.gd")
+const Notice = preload("res://src/evaluation/evaluation_notice.gd")
 const BUILD := 1797292800
 const DAYS := 30
 const END := BUILD+30*86400
@@ -39,6 +40,14 @@ func _initialize() -> void:
 	call_deferred("run")
 
 func run() -> void:
+	check(Notice.explanation("expired",30)=="The 30-day evaluation period has ended.","default notice uses stamped duration")
+	check(Notice.explanation("expired",7)=="The 7-day evaluation period has ended.","non-default notice uses stamped duration")
+	check(Notice.explanation("expired",1)=="The 1-day evaluation period has ended.","one day duration notice")
+	check(Notice.explanation("clock",7)=="Check the device date and time, then reopen the game.","clock notice unchanged")
+	check(Notice.explanation("metadata",0)=="Evaluation data could not be validated." and Notice.explanation("storage",7)=="Evaluation data could not be validated.","metadata and storage notices unchanged")
+	var seven := Gate.new("EVALUATION",BUILD,7,BUILD+7*86400,true,path_for("seven-days"))
+	check(seven.duration_days()==7 and seven.poll(BUILD+7*86400-1,0),"seven-day build uses actual stamped duration")
+	check(not seven.poll(BUILD+7*86400,1000) and Notice.explanation(seven.reason,seven.duration_days())=="The 7-day evaluation period has ended.","seven-day gate and notice agree at expiry")
 	check(Stamp.BUILD_TYPE=="RELEASE" and Stamp.BUILD_UTC==0 and Stamp.EXPIRATION_UTC==0,"source checkout has unrestricted stamp")
 	var p := path_for("release")
 	var release := Gate.new("RELEASE",0,0,0,false,p)

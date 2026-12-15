@@ -83,7 +83,7 @@ func _process(_delta: float) -> void:
 
 func _draw() -> void:
 	if _evaluation_locked:
-		EvaluationNotice.draw(self,font,get_viewport_rect().size,_evaluation.reason)
+		EvaluationNotice.draw(self,font,get_viewport_rect().size,_evaluation.reason,_evaluation.duration_days())
 	else:
 		super._draw()
 
