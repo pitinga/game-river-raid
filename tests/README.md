@@ -63,3 +63,17 @@ Ciclo 10: `capture_classic_gauge.gd` gera 32 fixtures RGB próprias com OpenGL, 
 Ciclo 11: `test_classic_audio.gd` verifica registrador compartilhado, transição de fase e conversão 512→800 amostras. `test_classic_audio_lifecycle.gd` valida 100 reinícios rápidos/pausa-retomada e 26 saídas de players ativos por execução, com parada anterior ao EXIT_TREE. CI rejeita avisos de vazamento nos caminhos normais, não usa encerramento forçado como smoke. `export_classic_audio_pcm.gd` exporta do JSONL candidato completo para PCM unsigned 8-bit mono (512 bytes/quadro), sem ler referência; comparar comprimento, bytes e SHA-256 em ambiente privado. Os 36.970.496 bytes dos três replays coincidiram integralmente. Esta validação não mede reprodução física ou saída analógica.
 
 Ciclo 13: o smoke da cena principal aceita `-- back` para simular a notificação Android Back; sem argumento preserva fechamento desktop. Ambos verificam política de quit, parada imediata de input/ticks/áudio, limpeza de comandos, duplicidade de evento, retomada indevida durante o drain e término controlado antes do watchdog. CI executa ambos os caminhos e exige RED específico no Back contra o arquivo de produção imutável 1fb7a21, sem aceitar falha de parser ou timeout. Não substitui a execução física no Android.
+
+M3: `godot --headless --path . --script res://tests/test_m3_adaptive_layout.gd`; real GL `godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_m3_screen.gd -- /tmp/m3-screen` (new output dir). Six M3-A2 reference captures, manifest and commit in CI artifact; other states and swaps tested without saving extra images. Physical ergonomics not proven.
+
+M3-A3: `godot --headless --audio-driver Dummy --path . --script res://tests/test_m3_gestures.gd`; cinco PNGs de revisão na captura M3. M2 valida integralmente o campo subjacente com overlay separado e região central composta. Resultados físicos não inferidos.
+
+M3-A3 revisão: capture_m3_screen.gd grava dez PNGs, normal e swap. Teste geométrico exige folga das diagonais e alinhamento Y740. Teste de integração clássico usa Dummy e aguarda drenagem do mixer nos ciclos rápidos de pause/reset; não elimina gate de vazamento.
+
+M3-A4 B checks fixed grid/column visual gaps, centers, hitboxes and manifest, retaining ten real captures and gesture checks.
+
+M3-A4 review: test_classic_screen exercises real Game Over input and confirmation, paused cancel. capture_m3_screen runs independent states and full-frame static comparison outside circular moving regions plus diagonal mutation negative control; retains ten PNGs.
+
+M3-A5: synthetic camera insets and hybrid arrow/relative gesture tests, both orientations; no actual Android cutout simulation claimed as device proof.
+
+ID-05: `python3 -m unittest discover -s tests -p test_prepare_evaluation_build.py -v` e `godot --headless --audio-driver Dummy --path . --script res://tests/test_evaluation.gd`; clocks synthetic, isolated user:// paths, real Classic screen for lock lifecycle. Actual APK/Android verification separate.

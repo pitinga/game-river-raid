@@ -8,6 +8,8 @@ on:
       - 'assets/**'
       - 'scripts/simulation/**'
       - 'scripts/verify-godot.sh'
+      - 'scripts/prepare_evaluation_build.py'
+      - 'export_presets.cfg'
       - 'tests/**'
       - 'project.godot'
       - '.github/workflows/m203-renderer-regression.yml'
@@ -23,7 +25,7 @@ jobs:
     uses: ./.github/workflows/search-contracts.yml
   prototype:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 20
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
@@ -64,7 +66,7 @@ jobs:
           run_check /tmp/g01-classic-combat-fuel.log 'M2 classic combat/fuel failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_combat_fuel.gd
           run_check /tmp/g01-classic-audio.log 'M2 classic audio failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_audio.gd
           run_check /tmp/g01-classic-audio-lifecycle.log 'M2 classic audio lifecycle failures: 0' timeout 90s godot --headless --verbose --audio-driver Dummy --path . --script res://tests/test_classic_audio_lifecycle.gd
-          run_check /tmp/g01-classic-screen.log 'M2 classic screen failures: 0' timeout 90s godot --headless --verbose --path . --script res://tests/test_classic_screen.gd
+          run_check /tmp/g01-classic-screen.log 'M2 classic screen failures: 0' timeout 90s godot --headless --verbose --audio-driver Dummy --path . --script res://tests/test_classic_screen.gd
           run_check /tmp/g01-classic-audio-integration.log 'M2 classic audio integration failures: 0' timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_classic_audio_integration.gd
           run_check /tmp/g01-classic-flight.log 'M2 classic flight failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_player_flight.gd
           run_check /tmp/g01-classic-motion.log 'M2 classic movement failures: 0' timeout 90s godot --headless --path . --script res://tests/test_classic_enemy_motion.gd
@@ -78,6 +80,13 @@ jobs:
           if grep -E 'ObjectDB instance.*leaked|Leaked instance:' /tmp/g01-smoke.log /tmp/g01-back-smoke.log /tmp/g01-classic-audio.log /tmp/g01-classic-audio-lifecycle.log /tmp/g01-classic-screen.log /tmp/g01-classic-audio-integration.log; then failures=$((failures+1)); fi
           echo "Isolated check failures: $failures"
           test "$failures" -eq 0
+      - name: Validate ID-04/05 evaluation build and clock policy
+        run: |
+          set -euo pipefail
+          python3 -m unittest discover -s tests -p test_prepare_evaluation_build.py -v
+          timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_evaluation.gd 2>&1 | tee /tmp/evaluation-id05.log
+          grep -Fx 'ID-05 evaluation failures: 0' /tmp/evaluation-id05.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/evaluation-id05.log; then exit 1; fi
       - name: Verify Android Back regression against immutable pre-fix screen
         run: |
           set -euo pipefail
@@ -98,6 +107,29 @@ jobs:
           LIBGL_ALWAYS_SOFTWARE=1 timeout 120s xvfb-run -a -s "-screen 0 2400x1080x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_classic_screen.gd -- "$RUNNER_TEMP/classic-screen" 2>&1 | tee /tmp/classic-screen.log
           grep -Fx 'M2 classic screen capture: 6 images, 0 failures' /tmp/classic-screen.log
           if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/classic-screen.log; then exit 1; fi
+      - name: Validate M3 adaptive geometry and capture real control states
+        run: |
+          set -euo pipefail
+          timeout 60s godot --headless --path . --script res://tests/test_m3_adaptive_layout.gd 2>&1 | tee /tmp/m3-layout.log
+          grep -Fx 'M3 layout failures: 0' /tmp/m3-layout.log
+          timeout 90s godot --headless --audio-driver Dummy --path . --script res://tests/test_m3_gestures.gd 2>&1 | tee /tmp/m3-gestures.log
+          grep -Fx 'M3 gesture failures: 0' /tmp/m3-gestures.log
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 300s xvfb-run -a -s "-screen 0 2640x1600x24" godot --path . --rendering-method gl_compatibility --audio-driver Dummy --script res://tests/capture_m3_screen.gd -- "$RUNNER_TEMP/m3-screen" 2>&1 | tee /tmp/m3-screen.log
+          grep -Fx 'M3 real screen captures: 10 images, 0 failures' /tmp/m3-screen.log
+          if grep -E 'SCRIPT ERROR|Parse Error|Compilation failed|ObjectDB instance.*leaked' /tmp/m3-layout.log /tmp/m3-gestures.log /tmp/m3-screen.log; then exit 1; fi
+          git rev-parse HEAD > "$RUNNER_TEMP/m3-screen/commit.txt"
+      - name: Archive M3 real screenshots
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: m3-real-screen-candidate
+          path: |
+            ${{ runner.temp }}/m3-screen/
+            /tmp/m3-layout.log
+            /tmp/m3-gestures.log
+            /tmp/m3-screen.log
+          if-no-files-found: ignore
+          retention-days: 7
       - name: Verify all classic gauge levels and integrated display phase
         run: |
           set -euo pipefail

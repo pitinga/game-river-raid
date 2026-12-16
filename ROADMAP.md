@@ -21,22 +21,28 @@ Somente após M1. Fonte de verdade: River Raid original de 1982 para Atari 2600,
 
 ## M3 — Segunda rodada de aprimoramento dos controles
 Somente após M2, preservando as mecânicas aprovadas. Corrigir ressalvas da homologação física da M1: aproveitamento de telas largas (capturas 2400 × 1080, 20:9, com 240 px de sobra de cada lado); eliminar emendas e recortes de textura, fragmento de faixa amarela junto ao disparo e descontinuidade da decoração inferior; separar fundo, marca, faixas e controles em recursos próprios, sem textura de tela completa em runtime; estudar ergonomia, tamanho, distância e área de toque de todos os comandos, feedback e estados pressionado/invertido. Proposta de layout adaptativo: preservar jogo 4:3 de altura integral e distribuir espaço lateral restante 60/40, respeitando área segura, sem esticar controles. Exemplo 2400 × 1080: 576 + 1440 + 384 px. Proposta sujeita à aprovação do proprietário; referência M1 1920 × 1080 permanece inalterada. Não iniciar redesign sem referência aprovada.
-**Plano consolidado M3 (2026-12-14):** [layout, painéis, direcional, disparo, auxiliares e seletor](docs/plans/feature-adaptive-controls-m3-v1.md). Adicionar ajuste de tamanho/posição de pause, reset e inversão; corrigir faixas coloridas descontínuas; seletor de apresentação CLASSIC / REMASTERED (nomenclatura aprovada pelo proprietário em 2026-12-14), clássico disponível, estilo aprimorado reservado à M4; nenhuma segunda simulação. Propostas de arranjo e comportamento ainda aguardam aprovação visual e ergonômica.
+**Plano consolidado M3 (2026-12-14):** [layout, painéis, direcional, disparo, auxiliares e seletor](docs/plans/feature-adaptive-controls-m3-v1.md). Adicionar ajuste de tamanho/posição de pause, reset e inversão; corrigir faixas coloridas descontínuas; seletor de apresentação CLASSIC / REMASTERED (nomenclatura aprovada pelo proprietário em 2026-12-14), clássico disponível, estilo aprimorado reservado à M4; nenhuma segunda simulação. Layout M3-A V2, confirmação de Reset e alternância Classic/Remastered a qualquer momento aprovados pelo proprietário em 2026-12-14. Remastered permanece indisponível até M4; validação visual real e ergonômica pendentes.
 **Direcional — prioridade alta:** área de captura ampla, âncora dinâmica no toque inicial, centro apenas visual, arrasto relativo contínuo com prioridade horizontal, zona morta calibrável, reversão sem soltar, multitouch e limpeza segura de estado. Requisitos e testes: [Plano do direcional M3](docs/plans/feature-directional-controls-m3-v1.md). M2 homologou comandos digitais -1/0/+1; calibrar limiares de gesto sem introduzir movimento proporcional ou mudar física.
 **Aceite:** referência visual atualizada aprovada, comparação objetiva e revisão Copilot de capturas reais em 16:9 e 20:9 (repouso, acionamento, inversão, pausa), testes de entrada e homologação física pelo desenvolvedor. Validar também áreas seguras, continuidade do fundo e ausência de recortes indevidos. Não alterar gameplay ou HUD nesta etapa.
+
+**Homologação visual M3:** [matriz de resoluções, estados e capturas reais](docs/specifications/visual/m3-visual-validation-matrix.md). Faixas horizontais alinhadas atrás do painel central; grade 2×2 abaixo delas e acima de disparo em avaliação. Capturas M3 ainda pendentes de implementação.
 
 ## M4 — Aprimoramento gráfico
 Somente após M3. Produzir alternativas visuais com pequenas variações, aprovar direção artística e criar sprites, rio, terreno, pontes, HUD, efeitos e apresentação originais; manter as mecânicas aprovadas. Áudio próprio quando aplicável à apresentação.
 **Aceite:** acabamento visual moderno aprovado, sem regressão de gameplay, desempenho ou controles; revisão independente e APK privada para homologação.
 
+## M5 — Suporte a joystick físico (Bluetooth/USB)
+Somente após M4, mediante autorização específica. Usar gamepad nativo Android/Godot, mapeamento de ações, zona morta e comandos digitais para preservar a jogabilidade original. Interface automática touchscreen/joystick com painel 4:3 intacto; pausar e restaurar touchscreen ao desconectar. [Plano M5 — JOY-01 a JOY-06](docs/plans/feature-gamepad-support-m5-v1.md). Compatibilidade física, revisão independente e homologação privada obrigatórias. Planejamento registrado em 2026-12-15; implementação não iniciada.
+
 ## Estado
 | Marco | Situação |
 |---|---|
-| Preparação — migração do protótipo | PRs #2 e #1 integrados; CI aprovado; develop consolidada; promoção para main em andamento |
+| Preparação — migração do protótipo | Concluída; main e develop consolidadas em v0.2.0; três PRs integrados e CI aprovado |
 | M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
 | M2 — Fidelidade integral ao jogo original | Concluída e homologada em 2026-12-14; M2-01 a M2-07 concluídas no escopo aprovado; CI, Copilot e APK privada verificados. Licença de distribuição não verificada; 20 workflows e 20 solicitações temporárias retirados da versão candidata; desativação das credenciais do transporte permanece pendência separada. Checkpoint da APK homologada: [checkpoint/m2-classic-20261214](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214). |
-| M3 — Segunda rodada de aprimoramento dos controles | Liberada para planejamento e aprovação da proposta visual; implementação ainda não iniciada |
+| M3 — Segunda rodada de aprimoramento dos controles | Em andamento: A5 implementada, CI/Copilot e APK privada de avaliação verificados; A6 candidata ajusta limiares relativos +20%; CI, re-review e homologação física pendentes. |
 | M4 — Aprimoramento gráfico | Aguardando M3 |
+| M5 — Suporte a joystick físico | Planejada; aguardando M4 e autorização |
 
 Testes e APK privada são evidências de cada marco, não marcos adicionais. Publicação e integração no combo exigem autorização separada. [Requisitos](docs/specifications/gameplay-requirements.md). O ROADMAP não substitui fila canônica de issues.
 
@@ -93,3 +99,22 @@ Os dois gates são cumulativos e sequenciais. Testes automatizados e preservaç�
 **M2-04/M2-05 — ciclo 10:** medidor de combustível validado nos 32 níveis e 72.208 quadros arquivados (42.241.680 células RGB, zero diferenças, nenhuma exclusão). Corrigida fase pré-update na cena integrada; organização de pontuação/vidas preservada. Encerramento normal controlado e smoke sem vazamento; aviso intermitente em reinícios rápidos e encerramento forçado não certificados como resolvidos. 18 suítes Godot, import/smoke e 73 Python aprovados; captura GL 32 níveis + transição integrada PASS. Restam equivalência PCM fase a fase, revisão Copilot e homologação Android.
 
 **M2-05 — ciclo 11:** PCM digital 36.970.496/36.970.496 amostras idênticas nos três replays (72.208 quadros), com conversão explícita 512→800 para reprodução Godot. Teste RED/GREEN de ordenação da parada, 20 execuções de estresse (2.000 reinícios/520 saídas), zero avisos no fluxo normal; reprodução do aviso de encerramento forçado em projeto mínimo confirma limitação da engine, não suprimida. 19 suítes Godot + smoke e 73 Python PASS. Próximo: revisão real do Copilot e APK privado após gates; escuta/dispositivo Android e saída analógica não certificados.
+
+M3: candidato inicial de layout responsivo e captura real implementado na branch feature; CI, revisão visual e homologação pendentes.
+
+M3-A2 aprovada: decoração e painel central fixos no swap; interpolação 60/40→50/50; seis PNGs de homologação, um por proporção. Implementação candidata enviada; validação do novo SHA pendente.
+
+M3-A3 aprovada e implementada como candidato: [contrato de ergonomia](docs/specifications/visual/m3-a3-adaptive-ergonomics.md); 50/50, controles maiores, sobreposição e âncora relativa, cinco capturas de revisão. CI, inspeção visual e homologação física pendentes.
+
+M3-A3: ajuste Ø420/220, Y740, diagonais com folga, dez PNGs normais/invertidos. CI e inspeção visual pendentes.
+
+M3-A4 B: grade centralizada Y350/470, gap24 fixo; coluna estreita explícita; dez capturas e Copilot review. Candidato implementado, CI/homologação pendentes.
+
+M3-A4 B: revisão técnica REV-01..05 tratada em candidato; layout preservado; CI e re-review pendentes.
+
+M3-A5: ajuste após feedback Android — aproveitamento de recorte real e direcional híbrido; CI e homologação pendentes.
+
+## Identidade e distribuição de avaliação (ID-01..07)
+ID-01 nome de exibição restaurado; ID-02 concluído, I24 selecionado (prancha I21–I30 corrigida). ID-03 ícone I24 e camadas Android implementados; CI PASS, exportação/homologação pendentes; ID-04/05 expiração e testes implementados em candidato, CI pendente; ID-06/07 revisão e APK privada pendentes. [Especificação](docs/specifications/visual/app-identity.md). Não alterar M3-A5 nem considerar a M3 homologada fisicamente.
+
+M3-A6 (2026-12-15): proprietário autorizou aumento de 20% exatos dos limiares de gesto relativo (H 76,8/48, V 96/57,6), mantendo toque cardinal imediato, dimensões e jogo. Testes isolados RED/GREEN locais confirmados; CI completo, Copilot e homologação física pendentes.

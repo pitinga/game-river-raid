@@ -38,15 +38,36 @@ func run() -> void:
 			await RenderingServer.frame_post_draw
 			await RenderingServer.frame_post_draw
 			var screenshot := viewport.get_texture().get_image()
+			# A3 adds an intentional presentation-only overlay. Preserve the exact
+			# M2 game-raster gate by checking the actual underlying draw separately.
+			screen.control_overlay.hide()
+			await process_frame
+			await RenderingServer.frame_post_draw
+			await RenderingServer.frame_post_draw
+			var underlying := viewport.get_texture().get_image()
+			screen.control_overlay.show()
+			screen.queue_redraw()
 			var origin := Vector2i((screen.offset+screen.game_rect().position*screen.scale_factor).round())
 			var extent := Vector2i((Scale.FIELD_SIZE*screen.scale_factor).round())
-			var visible := screenshot.get_region(Rect2i(origin,extent))
+			var visible := underlying.get_region(Rect2i(origin,extent))
 			visible.convert(Image.FORMAT_RGB8)
 			var expected := native.duplicate() as Image
 			expected.resize(extent.x,extent.y,Image.INTERPOLATE_NEAREST)
 			if visible.get_data()!=expected.get_data() or screen.snapshot().frame!=frame:
 				failures+=1
 				push_error("Integrated texture or clock mismatch at %s swapped=%s" % [size,swapped])
+			var composed := screenshot.get_region(Rect2i(origin,extent))
+			composed.convert(Image.FORMAT_RGB8)
+			var changes := composed.get_data()!=expected.get_data()
+			if changes!=(size.x<size.y*2.0):
+				failures+=1
+				push_error("Expected outline only on narrow viewport: %s" % size)
+			var center_x := roundi(extent.x*0.4)
+			var center_width := roundi(extent.x*0.2)
+			var center := Rect2i(center_x,0,center_width,extent.y)
+			if composed.get_region(center).get_data()!=expected.get_region(center).get_data():
+				failures+=1
+				push_error("Overlay changed central game area")
 			if screenshot.save_png(args[0].path_join("%dx%d-%s.png" % [size.x,size.y,"swap" if swapped else "normal"]))!=OK:
 				failures+=1
 			count+=1
