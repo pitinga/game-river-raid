@@ -1,18 +1,20 @@
 ---
-goal: "M4 — Apresentação gráfica Remastered modular e alternável com Classic"
-version: "1.0"
+goal: "M4 — Apresentação gráfica FX modular e alternável com Classic"
+version: "1.1"
 date_created: "2026-12-16"
 last_updated: "2026-12-16"
 owner: "pitinga"
 status: Planned
-tags: [feature, M4, remastered, godot, android]
+tags: [feature, M4, fx, godot, android]
 ---
 
 # M4 — Aprimoramento gráfico
 
-**Entrega esperada.** O jogador pode trocar entre Classic e Remastered durante a mesma partida, inclusive em pausa. Cada elemento Remastered tem arte própria, um módulo independente e um aceite visual registrado. Classic continua disponível por inteiro.
+**Entrega esperada.** O jogador pode trocar entre Classic e FX durante a mesma partida, inclusive em pausa. Cada elemento FX tem arte própria, um módulo independente e um aceite visual registrado. Classic continua disponível por inteiro.
 
-**Primeira decisão.** Escolher a direção visual do avião em uma prancha de propostas. A ordem dos demais componentes e os critérios de desempenho abaixo são propostas para revisão. Esta versão registra apenas o planejamento.
+**Revisão 1.1.** Os modos são **Classic** e **FX**. O nome anterior Remastered permanece apenas em identificadores históricos, como a branch e o caminho deste plano. A M4-00 é pré-requisito técnico da implementação visual.
+
+**Primeira decisão artística.** Escolher a direção visual do avião em uma prancha de propostas. A ordem dos demais componentes e os critérios de desempenho abaixo são propostas para revisão. Esta versão registra apenas o planejamento.
 
 ## 1. Requisitos e restrições
 
@@ -25,6 +27,21 @@ tags: [feature, M4, remastered, godot, android]
 
 ## 2. Etapas e decisões
 
+### M4-00 — Modularização da renderização de produção
+
+**GOAL-000** — Tornar cada elemento substituível e testável em separado nos dois modos. A proposta visual de 01A pode ser avaliada antes da refatoração. Iniciar código somente após autorização. Concluir esta etapa antes de integrar o avião FX.
+
+**Diagnóstico em df94d4b.** A cena principal usa [classic_screen.gd](../../src/classic_screen.gd) e [classic_field_raster.gd](../../src/rendering/classic_field_raster.gd). O último concentra terreno, água, ponte, objetos, efeitos e pintura das máscaras. HUD e sobreposições são chamados separadamente. Os arquivos individuais ligados ao [compositor histórico](../../src/rendering/game_renderer.gd) não demonstram isolamento no fluxo ativo.
+
+| ID | Trabalho em ordem | Evidência para avançar |
+|---|---|---|
+| M4-00A | Fixar as capturas e estados do Classic anterior à extração, com versões, entradas, quadros e resoluções. Inventariar chamadas de produção e de teste. | Repetição determinística da referência, incluindo sobreposições e bordas. |
+| M4-00B | Criar contrato de dados visuais e bancada que aceite modo, componente e caso. Extrair o avião Classic como primeiro módulo, sem alterar sua imagem. | A bancada e a cena principal chamam o mesmo arquivo. TEST-007 e TEST-008 passam para o avião. |
+| M4-00C | Extrair os demais elementos Classic, um por vez, incluindo as partes do HUD e efeitos. Manter o raster como fachada de compatibilidade se necessário. | Após cada extração, zero diferenças na imagem Classic completa e nos estados. Nenhum desenho de entidade na fachada. |
+| M4-00D | Separar os conjuntos Classic e FX e testar a seleção com substituto sintético exclusivo de QA. Manter o seletor público inativo até 01B. | TEST-007 a TEST-009 aprovados para o conjunto. Registrar evidências por módulo e pendências. |
+
+Todas as etapas M4-00 estão planejadas. O código de referência permanece acessível no commit base. Se uma extração falhar, reverter apenas a última extração e repetir a comparação antes de prosseguir.
+
 ### Fase 1 — Direção visual e primeiro componente
 
 **GOAL-001** — Aprovar a aparência do avião e demonstrar a troca de estilo numa partida real antes de ampliar o conjunto.
@@ -32,7 +49,7 @@ tags: [feature, M4, remastered, godot, android]
 | ID | Entrega | Critério de saída | Estado |
 |---|---|---|---|
 | M4-01A | Prancha do avião do jogador | Proprietário escolhe uma variante ou pede revisão. Registrar versão, paleta, contraste e detalhes aprovados. | Próxima proposta |
-| M4-01B | Seletor e módulo do avião | Após 01A, testar três poses, bordas, sobreposição, desaparecimento e troca em voo e pausa. Aceitar o avião integrado com os demais elementos em Classic. | Aguarda 01A |
+| M4-01B | Seletor e módulo do avião | Após M4-00D e aprovação de 01A, testar três poses, bordas, sobreposição, desaparecimento e troca em voo e pausa. Aceitar o avião integrado com os demais elementos em Classic. | Aguarda 00D e 01A |
 
 **Prancha proposta para 01A.** Três alternativas originais identificadas como A, B e C. Usar a mesma escala, orientação e fundo para comparar acabamento, contraste e leitura. Exibir cada alternativa em voo reto e nas duas inclinações, em tamanho de jogo e ampliada, com uma composição de contexto. Separar claramente ilustração conceitual de captura real. A proposta escolhida orientará luz, nível de detalhe e cores dos demais elementos.
 
@@ -74,10 +91,27 @@ A sequência prioriza a leitura dos objetos sobre um fundo conhecido. Ao trocar 
 4. Comparar a referência, o módulo isolado no Godot e a cena real no mesmo quadro e escala. Identificar SHA, resolução, estado, diferenças e limitações. Manter restrita qualquer evidência com material protegido.
 5. Registrar aceite ou correção no histórico do projeto. Na ausência de evidência, marcar **não verificado**. Antes de avançar, atualizar este plano e o [HANDOFF](../../HANDOFF.md).
 
-## 3. Alternativas de composição
+## 3. Separação física e contrato de composição
 
-- **ALT-001 — Recomendada.** Preservar o caminho Classic completo e compor Remastered por elemento, com os dados visuais da mesma partida. Aplicar cada substituição apenas na região visível de sua camada. Usar a versão Classic do elemento enquanto não houver módulo aprovado.
-- **ALT-002 — Descartada.** Uma textura da tela inteira impede revisão independente e dificulta adaptação a outras proporções. Uma segunda simulação criaria risco de divergência ao alternar.
+**Um arquivo por componente e por modo.** Para o avião, usar `src/rendering/classic/player.gd` e `src/rendering/fx/player.gd`. Para o helicóptero, usar `classic/helicopter.gd` e `fx/helicopter.gd` sob a mesma raiz. Cada par possui testes independentes. Criar os módulos FX conforme a aprovação de cada proposta.
+
+| Local proposto | Responsabilidade exclusiva |
+|---|---|
+| `src/rendering/shared/` | Dados visuais, escala, recorte e primitivas neutras. Sem cores, texturas, comportamento por modo ou regras de jogo. |
+| `src/rendering/classic/` | Conjunto Classic completo, paleta própria e arquivos de desenho independentes. |
+| `src/rendering/fx/` | Conjunto FX, paleta própria e arquivos aprovados. Nenhuma dependência direta de módulos Classic. |
+| `src/rendering/composition/` | Seleção do conjunto, ordem das camadas e resolução de componentes pendentes. Sem arte ou desenho específico. |
+| `assets/classic/<elemento>/` e `assets/fx/<elemento>/` | Recursos exclusivos quando necessários. Manter o Classic procedural onde já existir. |
+| `tests/rendering/<modo>/<elemento>/` | Casos isolados, poses, recortes e verificações de regressão do elemento. |
+
+**Inventário mínimo de arquivos por conjunto** — `player`, `fuel`, `boat`, `helicopter`, `enemy_jet`, `house`, `bridge`, `road`, `river`, `terrain`, `bank`, `island`, `projectile`, `impact`, `bridge_blast`, `player_loss`, `fuel_gauge`, `score`, `lives`, `pause` e `game_over`. Cada nome identifica um arquivo GDScript. Usar somente os dados visuais disponíveis, sem criar estados na simulação.
+
+**Contrato.** O seletor escolhe o conjunto uma vez por troca. O compositor distribui dados somente de leitura do quadro exibido, destino e recorte para cada módulo na ordem de produção. Um módulo desenha somente seu elemento. Não conhece os demais, o estilo ativo, a cena ou o motor da partida. Cada camada respeita a prioridade das que a cobrem.
+
+- **ALT-001 — Composição incremental.** Para uma chave FX ainda pendente, o compositor usa o módulo Classic daquela chave e registra a origem na bancada. Um recurso FX aprovado ausente é falha de teste. Exigir cobertura FX declarada de todos os elementos do escopo antes do aceite final, sem substituições silenciosas.
+- **ALT-002 — Descartada.** Misturar os dois desenhos em um arquivo com condicionais por modo ou pintar sobre uma tela inteira pronta dificulta isolamento e pode cobrir elementos vizinhos.
+
+**Exemplo de manutenção.** Após o primeiro registro do avião FX, trocar sua pintura deve envolver somente `fx/player.gd`, seus recursos e seus testes. Uma edição no compositor, no Classic, no helicóptero ou na paleta geral exige revisão explícita do impacto.
 
 ## 4. Dependências e ponto de partida
 
@@ -90,8 +124,8 @@ A sequência prioriza a leitura dos objetos sobre um fundo conhecido. Ao trocar 
 | ID | Caminho | Responsabilidade prevista |
 |---|---|---|
 | FILE-001 | `src/classic_screen.gd` | Usar o quadro capturado em `present()` para compor o campo. Preservar a fase atual de cada valor do HUD. |
-| FILE-002 | `src/rendering/classic_field_raster.gd` | Manter a renderização Classic como referência intacta. Respeitar a ordem de fundo, terreno, objetos, jogador e disparo. |
-| FILE-003 | `src/rendering/remastered/` e `assets/remastered/` | Diretórios propostos para módulos e recursos próprios por componente. Criar conforme a aprovação de cada item. |
+| FILE-002 | `src/rendering/classic_field_raster.gd` | Extrair o desenho por elemento e preservar a saída Classic byte a byte. Respeitar a ordem de fundo, terreno, objetos, jogador e disparo. |
+| FILE-003 | `src/rendering/{classic,fx}/` e `assets/{classic,fx}/` | Diretórios propostos para módulos e recursos próprios por componente. Criar conforme a aprovação de cada item. |
 | FILE-004 | `src/controls/adaptive_game_screen.gd` e `src/controls/adaptive_renderer.gd` | Conectar o seletor e indicar a ação disponível sem alterar gestos ou geometria. |
 | FILE-005 | `tests/` e `docs/specifications/visual/` | Guardar casos de teste e contratos visuais aprovados. Identificar evidências pelo componente e revisão. |
 
@@ -101,12 +135,15 @@ Executar nas futuras revisões de implementação. Registrar o mesmo ambiente, r
 
 | ID | Verificação | Resultado exigido |
 |---|---|---|
-| TEST-001 | Repetir o mesmo roteiro em Classic, Remastered e alternando durante a partida. | Zero diferenças de estado por quadro, incluindo contatos, posições, vidas, combustível, pontuação e eventos de áudio. |
-| TEST-002 | Congelar o mesmo quadro e comparar Classic inicial, Remastered e retorno a Classic. Incluir pausa, bordas, sobreposições e teste negativo com um pixel indevido. | Retorno idêntico byte a byte. No modo melhorado, só podem mudar as regiões aprovadas e o indicador do seletor. O teste negativo precisa detectar o erro. |
-| TEST-003 | Comparar módulos isolados com a composição real. Verificar máscaras e ordem de desenho independentemente do módulo testado. | Zero deslocamento ou mudança na ocupação lógica. Nenhum elemento de fundo encobre o primeiro plano. Arte Remastered corresponde à proposta aprovada. |
+| TEST-001 | Repetir o mesmo roteiro em Classic, FX e alternando durante a partida. | Zero diferenças de estado por quadro, incluindo contatos, posições, vidas, combustível, pontuação e eventos de áudio. |
+| TEST-002 | Congelar o mesmo quadro e comparar Classic inicial, FX e retorno a Classic. Incluir pausa, bordas, sobreposições e teste negativo com um pixel indevido. | Retorno idêntico byte a byte. No modo melhorado, só podem mudar as regiões aprovadas e o indicador do seletor. O teste negativo precisa detectar o erro. |
+| TEST-003 | Comparar módulos isolados com a composição real. Verificar máscaras e ordem de desenho independentemente do módulo testado. | Zero deslocamento ou mudança na ocupação lógica. Nenhum elemento de fundo encobre o primeiro plano. Arte FX corresponde à proposta aprovada. |
 | TEST-004 | Aplicar as oito resoluções da [matriz M3](../specifications/visual/m3-visual-validation-matrix.md), com controles normais e invertidos, áreas seguras e recortes. | Painel 4:3 e layout A6 preservados, sem cortes novos. Testar toque simultâneo, pausa, confirmação de reset, suspensão e retorno. |
 | TEST-005 | No mesmo Android, alternar a ordem dos testes. Após aquecimento, medir três execuções de 60 s por estilo com o mesmo roteiro. Registrar p95 de tempo de quadro, memória e travamentos. | Em tela de 60 Hz, propõe-se p95 de até 16,7 ms, sem travamentos ou crescimento contínuo de memória. Se a base já exceder a meta, documentar a diferença e revisar o limite antes do aceite. |
 | TEST-006 | Fazer revisão independente e ensaio físico com APK privada do candidato. | CI aprovado, parecer sem bloqueios, leitura em movimento e controles confirmados no aparelho, com aceite explícito do proprietário. |
+| TEST-007 | Na bancada, escolher modo, elemento e pose com fundo neutro e transparente. Renderizar sem iniciar partida. Comparar com o mesmo elemento visível na cena de produção. | Mesma implementação, posição, recorte e pixels visíveis. Comparar apenas a área visível quando houver oclusão. |
+| TEST-008 | Em QA, substituir só o avião FX por uma cor sentinela. Comparar os demais módulos isolados, a cena e o Classic completo com as referências. Introduzir também um pixel de erro fora da região. | Diferença não vazia restrita ao avião FX visível. Zero alterações nos demais módulos e no Classic. O erro externo reprova o teste. |
+| TEST-009 | Inspecionar dependências e o conjunto resolvido por modo. Injetar em teste uma importação cruzada e retirar um módulo FX já aprovado. | Detectar ambas as falhas. Proibir referências entre modos, entre elementos, do domínio para apresentação e de módulos compartilhados para estilos. |
 
 Comandos existentes para iniciar a verificação no ambiente configurado do projeto. Para a captura GL, usar um caminho de saída novo a cada execução.
 
@@ -122,7 +159,7 @@ Esses comandos verificam a base. A comparação entre estilos, o isolamento de c
 
 ## 7. Riscos e reversão
 
-- **RISK-001** — Uma pintura sobre o campo pronto pode encobrir objetos. Quando houver sobreposição, compor por ordem de visibilidade e validar a máscara do primeiro plano. Se falhar, retirar o módulo e retestar a apresentação anterior.
+- **RISK-001** — Uma inversão na ordem de desenho pode encobrir objetos. Quando houver sobreposição, compor por ordem de visibilidade e validar a máscara do primeiro plano. Se falhar, restaurar a última versão aprovada do módulo e retestar a apresentação anterior.
 - **RISK-002** — Usar o estado do próximo quadro pode deslocar a arte ao pausar. Comparar o quadro de exibição antes e depois de alternar e bloquear o avanço se houver diferença.
 - **RISK-003** — Uma falha no seletor ou perda de desempenho pode afetar a sessão inteira. Restaurar Classic como único caminho ativo, manter a partida e repetir a regressão da base. Corrigir na branch de trabalho sem reescrever o histórico.
 

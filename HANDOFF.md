@@ -1,5 +1,11 @@
 # Handoff
 
+## M4 — Classic e FX por componente (2026-12-16)
+
+[Plano v1.1](docs/plans/feature-remastered-m4-v1.md) sobre 39e60c7. A M4-00 corrige a lacuna do plano anterior. A cena ativa ainda reúne o desenho do campo em classic_field_raster.gd. Separar Classic e FX por arquivo e componente, com composição neutra e bancada baseada nos módulos de produção. O nome FX substitui Remastered na interface planejada. Branch e caminho continuam iguais.
+
+Próxima etapa técnica após autorização — M4-00A, capturar a referência Classic antes de extrair qualquer desenho. Proposta visual do avião em M4-01A. M4-01B depende das duas aprovações técnicas e artísticas. Revisados vínculos, dependências e estrutura do plano contra a cena ativa. Alterações apenas documentais. Testes de isolamento, GL e Android pendentes.
+
 ## M4 — Planejamento Remastered (2026-12-16)
 
 [Plano M4-01 a M4-13](docs/plans/feature-remastered-m4-v1.md) registrado em `feature/m4-remastered`, criada a partir de `develop` em [df94d4b](https://github.com/pitinga/game-river-raid/commit/df94d4b9dc867cb2102702bb8eb26d45867e4b3b) após a integração da [PR #4](https://github.com/pitinga/game-river-raid/pull/4). M3-A6 teve CI aprovado e revisão sem bloqueios. Homologação física de A6 ainda não comprovada. A [PR #5](https://github.com/pitinga/game-river-raid/pull/5) contém um estudo anterior separado. Sunbird não foi aprovado nem incorporado nesta branch.
