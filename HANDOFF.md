@@ -1,5 +1,13 @@
 # Handoff
 
+## M4 — Planejamento Remastered (2026-12-16)
+
+[Plano M4-01 a M4-13](docs/plans/feature-remastered-m4-v1.md) registrado em `feature/m4-remastered`, criada a partir de `develop` em [df94d4b](https://github.com/pitinga/game-river-raid/commit/df94d4b9dc867cb2102702bb8eb26d45867e4b3b) após a integração da [PR #4](https://github.com/pitinga/game-river-raid/pull/4). M3-A6 teve CI aprovado e revisão sem bloqueios. Homologação física de A6 ainda não comprovada. A [PR #5](https://github.com/pitinga/game-river-raid/pull/5) contém um estudo anterior separado. Sunbird não foi aprovado nem incorporado nesta branch.
+
+Próximo passo M4-01A — apresentar alternativas originais do avião nas três poses para escolha do proprietário. Aguardar aprovação da proposta antes de programar. Depois, testar o módulo isolado, a integração e a volta exata ao Classic. Repetir o processo por componente. A ordem após o avião e a meta de desempenho estão em avaliação.
+
+Somente documentação. Conferidos caminhos, referências, sequência de etapas e escopo da alteração contra a base. Testes Godot, captura GL, medições Android e APK não executados nesta iteração. Sem merge ou publicação. Referências consultadas para o plano incluem o modelo local, as orientações de planejamento e atualização de github/awesome-copilot em `8d5f0a6`, documentação de jogos, renderização em Godot e o catálogo Awesome AI-Built Games apenas para contexto de controles móveis.
+
 ## M3-A6 — directional sensitivity calibration (2026-12-15)
 Owner explicitly chose +20% relative drag thresholds rather than +25%, requested code correction and final review. Baseline 9b324a8a82f7c8a468b5c1dfd14c9dff6100188d. src/controls/relative_direction.gd changes only H enter/exit 64/40→76.8/48 and V 80/48→96/57.6, exact +20%; direct arrow mode, geometry, diagonal ratios, digital commands, simulation, HUD, audio, identity, expiration and P02 unchanged. tests/test_m3_gestures.gd expands actual boundary/reversal/diagonal/direct checks and real viewport integration cases. Godot 4.7.2 isolated real-module RED: 5 expected behavioral failures against A5; GREEN: 23 checks, 0 failures against A6. Full project not executed locally; run both existing public CI workflows and request authentic exact-SHA Copilot review. No new APK, merge, store release or physical acceptance. Consulted GodotPrompter input-handling, Awesome Gamedev input-systems, Awesome AI-Built Games catalog (Ophidian, discovery only), Superpowers TDD, Trail of Bits post-patch validation, engineering-governance update-implementation-plan pinned Git blob 4bd64725. M3 remains open until physical homologation; M4/M5 unchanged. Previous ID-07 private APK is verified but does not contain A6.
 

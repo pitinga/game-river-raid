@@ -28,7 +28,7 @@ Somente após M2, preservando as mecânicas aprovadas. Corrigir ressalvas da hom
 **Homologação visual M3:** [matriz de resoluções, estados e capturas reais](docs/specifications/visual/m3-visual-validation-matrix.md). Faixas horizontais alinhadas atrás do painel central; grade 2×2 abaixo delas e acima de disparo em avaliação. Capturas M3 ainda pendentes de implementação.
 
 ## M4 — Aprimoramento gráfico
-Somente após M3. Produzir alternativas visuais com pequenas variações, aprovar direção artística e criar sprites, rio, terreno, pontes, HUD, efeitos e apresentação originais; manter as mecânicas aprovadas. Áudio próprio quando aplicável à apresentação.
+[Planejamento M4 — Remastered, M4-01 a M4-13](docs/plans/feature-remastered-m4-v1.md). Base de trabalho pós-M3. Começar pela proposta visual do avião, com alternativas para escolha do proprietário. Para cada componente, aprovar a proposta antes de programar e validar a arte integrada antes de avançar. Preservar Classic completo, alternância em partida e pausa, simulação única, controles e áudio. A prévia isolada da PR #5 permanece como estudo sem aprovação.
 **Aceite:** acabamento visual moderno aprovado, sem regressão de gameplay, desempenho ou controles; revisão independente e APK privada para homologação.
 
 ## M5 — Suporte a joystick físico (Bluetooth/USB)
@@ -40,8 +40,8 @@ Somente após M4, mediante autorização específica. Usar gamepad nativo Androi
 | Preparação — migração do protótipo | Concluída; main e develop consolidadas em v0.2.0; três PRs integrados e CI aprovado |
 | M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
 | M2 — Fidelidade integral ao jogo original | Concluída e homologada em 2026-12-14; M2-01 a M2-07 concluídas no escopo aprovado; CI, Copilot e APK privada verificados. Licença de distribuição não verificada; 20 workflows e 20 solicitações temporárias retirados da versão candidata; desativação das credenciais do transporte permanece pendência separada. Checkpoint da APK homologada: [checkpoint/m2-classic-20261214](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214). |
-| M3 — Segunda rodada de aprimoramento dos controles | Em andamento: A5 implementada, CI/Copilot e APK privada de avaliação verificados; A6 candidata ajusta limiares relativos +20%; CI, re-review e homologação física pendentes. |
-| M4 — Aprimoramento gráfico | Aguardando M3 |
+| M3 — Segunda rodada de aprimoramento dos controles | A6 integrada em `develop` pela [PR #4](https://github.com/pitinga/game-river-raid/pull/4). CI aprovado, revisão sem bloqueios e homologação física de A6 pendente. |
+| M4 — Aprimoramento gráfico | Planejada em 2026-12-16. Próximo passo é apresentar a prancha do avião (M4-01A). Implementação na base pós-M3 aguarda aprovação visual. |
 | M5 — Suporte a joystick físico | Planejada; aguardando M4 e autorização |
 
 Testes e APK privada são evidências de cada marco, não marcos adicionais. Publicação e integração no combo exigem autorização separada. [Requisitos](docs/specifications/gameplay-requirements.md). O ROADMAP não substitui fila canônica de issues.
