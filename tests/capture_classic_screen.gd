@@ -71,9 +71,68 @@ func run() -> void:
 			if screenshot.save_png(args[0].path_join("%dx%d-%s.png" % [size.x,size.y,"swap" if swapped else "normal"]))!=OK:
 				failures+=1
 			count+=1
+	if not await capture_aircraft(viewport,screen,args[0].path_join("m4-aircraft")):
+		failures+=1
+		push_error("M4 aircraft capture or mask comparison failed")
 	screen.press_action("pause")
 	await create_timer(0.15).timeout
 	viewport.queue_free()
 	await create_timer(0.15).timeout
 	print("M2 classic screen capture: %d images, %d failures" % [count,failures])
 	quit(0 if failures==0 and count==6 else 1)
+
+# Dedicated, product-only comparison at the final 2400x1080 viewport.
+# The previous six Classic captures and their assertions remain independent.
+func capture_aircraft(viewport: SubViewport, screen: Screen, folder: String) -> bool:
+	if DirAccess.make_dir_recursive_absolute(folder)!=OK or screen.remastered:
+		return false
+	var field := Rect2i(Vector2i(screen.game_rect().position), Vector2i(Scale.FIELD_SIZE))
+	var atlas := Screen.Aircraft.Paint.get_image()
+	atlas.convert(Image.FORMAT_RGB8)
+	if atlas.get_size()!=Vector2i(189,84):
+		return false
+	for steer: int in [0,-1,1]:
+		screen.step_game(steer,0,false)
+		var displayed := screen.snapshot()
+		if displayed.player.banked!=(steer!=0) or displayed.player.reflected!=(steer<0):
+			return false
+		# The next tick displays the previous player pose, including on a reversal.
+		screen.step_game(0,0,false)
+		var tick := screen.snapshot().frame
+		var prefix := folder.path_join(str(["left","straight","right"][steer+1]))
+		var classic := await capture(viewport,screen)
+		screen.press_action("style")
+		var enhanced := await capture(viewport,screen)
+		screen.press_action("style")
+		var restored := await capture(viewport,screen)
+		if tick!=screen.snapshot().frame or restored.get_data()!=classic.get_data():
+			return false
+		var before := classic.get_region(field)
+		var after := enhanced.get_region(field)
+		before.convert(Image.FORMAT_RGB8)
+		after.convert(Image.FORMAT_RGB8)
+		if before.get_data()==after.get_data():
+			return false
+		var mask := Screen.Provider.player_mask(displayed)
+		var origin := Vector2i(displayed.player.x+1,Screen.Provider.PLAYER_TOP)
+		var cell := Vector2i(9,6)
+		for i in range(mask.size()):
+			if mask[i]==0:
+				continue
+			var p := Vector2i(i%160, floori(i/160.0))
+			var pos := (p-origin)*cell+Vector2i((steer+1)*63,0)
+			before.blit_rect(atlas,Rect2i(pos,cell),p*cell)
+		if before.get_data()!=after.get_data():
+			push_error("Unexpected aircraft pixels in "+prefix)
+			return false
+		if classic.save_png(prefix+"-classic.png")!=OK or enhanced.save_png(prefix+"-remastered.png")!=OK:
+			return false
+	print("M4 aircraft: 3 GL pairs, identical Classic round trips")
+	return true
+
+func capture(viewport: SubViewport, screen: Screen) -> Image:
+	screen.queue_redraw()
+	await process_frame
+	await RenderingServer.frame_post_draw
+	await RenderingServer.frame_post_draw
+	return viewport.get_texture().get_image()

@@ -15,3 +15,7 @@ V01B: Player renderer accepts explicit signed bank visual value (default 0); com
 V02A player_loss_renderer owns static fragment geometry and explicit visual phase enum; composition selects phase, defaults to unchanged flight. No timer or event detection in renderer. Preview-only until life-cycle timing is resolved in M2-06. No hidden live player.
 
 M204: retro_geometry.gd maps local logical rects to shared scale and clips to field. Individual modules own shape/palette. Compositor sends explicit side/rotor pose, flash/blast preview; no timers or writes to model. Dynamic timing remains M2-06.
+
+## M4-01 — production path
+
+The main scene uses classic_field_raster.gd for the native field, independently of the historical player_renderer.gd. The Remastered aircraft layer samples the displayed pre-update player and missile masks. It paints only occupied aircraft runs between the unchanged field and HUD. Color comes from assets/remastered/sunbird.png. No new simulation or collision shape is required. At H1080 the straight envelope is 63 × 78 px and each bank is 45 × 84 px. Preparing, explosion and terminal phases retain the underlying presentation. Other elements remain Classic.
