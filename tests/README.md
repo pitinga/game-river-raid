@@ -77,3 +77,5 @@ M3-A4 review: test_classic_screen exercises real Game Over input and confirmatio
 M3-A5: synthetic camera insets and hybrid arrow/relative gesture tests, both orientations; no actual Android cutout simulation claimed as device proof.
 
 ID-05: `python3 -m unittest discover -s tests -p test_prepare_evaluation_build.py -v` e `godot --headless --audio-driver Dummy --path . --script res://tests/test_evaluation.gd`; clocks synthetic, isolated user:// paths, real Classic screen for lock lifecycle. Actual APK/Android verification separate.
+
+M4-01 — test_classic_screen.gd also runs m4_aircraft_checks.gd (75 phase/pose/position combinations, including clipping and missile priority) and exercises switching during play and pause. capture_classic_screen.gd adds three actual GL pairs at 2400×1080 under m4-aircraft/. Each field is checked against independently expanded player cells and the restored full frame must match Classic byte for byte. capture_m3_screen.gd restores Classic after testing FX so the swap comparison keeps one presentation.

@@ -1,5 +1,6 @@
 extends SceneTree
 const Screen = preload("res://src/classic_screen.gd")
+const AircraftChecks = preload("res://tests/m4_aircraft_checks.gd")
 const Core = preload("res://src/domain/classic_frame_engine.gd")
 const Provider = preload("res://src/domain/classic_object_projection.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
@@ -60,9 +61,14 @@ func run() -> void:
 	root.add_child(screen)
 	screen.set_physics_process(false)
 	screen.set_process_input(false)
+	check(not screen.remastered and AircraftChecks.verify(),"M4 Classic default and exact aircraft coverage")
 	var core := Core.new(project,196,189,3,true)
 	check(same_state(screen.snapshot(),core.snapshot()) and screen.audio_ticks()==0,"initial calibrated state")
 	for i in range(180):
+		if i in [85, 117, 143, 170]:
+			terminal_touch(screen,screen.aux_center(3),true)
+			terminal_touch(screen,screen.aux_center(3),false)
+			check(screen.remastered==(i in [85,143]),"M4 switch while flying")
 		var steer: int = -1 if i%32<8 else (1 if i%32>=24 else 0)
 		var throttle: int = 1 if i%48<16 else 0
 		check(core.step(steer,throttle,true),"independent step")
@@ -80,6 +86,10 @@ func run() -> void:
 		screen.step_game(1,1,true)
 	check(screen.paused and same_state(screen.snapshot(),before) and screen.audio_ticks()==before.frame,"pause freezes physics and audio")
 	check(screen.field_image().get_data()==rgb and screen.displayed_fuel()==fuel_display,"pause freezes raster and gauge")
+	screen.press_action("style")
+	check(screen.paused and screen.remastered and screen.audio_ticks()==before.frame and same_state(screen.snapshot(),before),"FX while paused")
+	screen.press_action("style")
+	check(not screen.remastered and screen.paused and screen.field_image().get_data()==rgb,"restore Classic in pause")
 	var game_before_swap := screen.game_rect()
 	screen.press_action("swap")
 	check(screen.game_rect()==game_before_swap and screen.swapped and screen.paused,"M3-A2 swap preserves game position and pause")
@@ -102,7 +112,8 @@ func run() -> void:
 	screen.press_action("cancel_reset")
 	check(not screen.reset_pending and not screen.paused and same_state(screen.snapshot(),before_reset),"cancel preserves progress and pause state")
 	screen.press_action("style")
-	check(same_state(screen.snapshot(),before_reset),"unavailable style preserves state")
+	check(screen.remastered and same_state(screen.snapshot(),before_reset),"style preserves state")
+	screen.press_action("style")
 	screen.press_action("reset")
 	await create_timer(0.15).timeout
 	screen.press_action("confirm_reset")

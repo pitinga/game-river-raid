@@ -12,6 +12,7 @@ var fire_owner := NO_POINTER
 var direction_anchor := Vector2.ZERO
 var direction_direct := false
 var reset_pending := false
+var remastered := false
 var was_paused := false
 
 func _ready() -> void:
@@ -117,7 +118,11 @@ func press_action(action: String) -> void:
 			reset_game()
 		queue_redraw()
 		return
-	if action == "style" or action == "cancel_reset" or action == "confirm_reset":
+	if action == "style":
+		remastered = not remastered
+		queue_redraw()
+		return
+	if action == "cancel_reset" or action == "confirm_reset":
 		return
 	if action == "reset":
 		was_paused=is_game_paused()
@@ -210,7 +215,7 @@ func _draw() -> void:
 	var pressed: Array[bool] = []
 	for action in Controls.DIRECTION_ACTIONS:
 		pressed.append(active(action))
-	AdaptiveRenderer.draw(self,adaptive,swapped,active("fire"),pressed,is_game_paused(),font)
+	AdaptiveRenderer.draw(self,adaptive,swapped,active("fire"),pressed,is_game_paused(),font,remastered)
 	draw_set_transform(offset+(game_rect().position-Scale.LEGACY_ORIGIN*Scale.LEGACY_FACTOR)*scale_factor,0,Vector2.ONE*scale_factor*Scale.LEGACY_FACTOR)
 	draw_game()
 	if is_instance_valid(control_overlay):

@@ -129,6 +129,15 @@ func run() -> void:
 						touch(screen,3,screen.adaptive.cancel_rect(swapped).get_center(),true)
 				elif state==8:
 					touch(screen,3,screen.aux_center(3),true)
+					if not screen.remastered:
+						failures+=1
+						push_error("FX did not enter Remastered")
+					touch(screen,3,screen.aux_center(3),false)
+					touch(screen,3,screen.aux_center(3),true)
+					touch(screen,3,screen.aux_center(3),false)
+					if screen.remastered:
+						failures+=1
+						push_error("CRT did not restore Classic")
 				if screen.snapshot().frame!=frame or screen.active("right")!=(state==2 or state==4) or screen.active("fire")!=(state==3 or state==4) or screen.reset_pending!=(state==6) or screen.paused!=(state==5 or state==6):
 					failures+=1
 					push_error("Unexpected screenshot state %d" % state)
