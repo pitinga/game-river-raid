@@ -9,6 +9,7 @@ const Core = preload("res://src/domain/classic_frame_engine.gd")
 const Provider = preload("res://src/domain/classic_object_projection.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 const Field = preload("res://src/rendering/classic_field_raster.gd")
+const Aircraft = preload("res://src/rendering/remastered_aircraft.gd")
 const Fuel = preload("res://src/domain/classic_fuel.gd")
 const Hud = preload("res://src/rendering/hud_renderer.gd")
 const Overlay = preload("res://src/rendering/overlay_renderer.gd")
@@ -23,7 +24,9 @@ var _pending_state: Core.Snapshot
 var _pending_frame: Raster.Frame
 var _display_fuel: int
 var _field_image: Image
+var _aircraft := Aircraft.new()
 var _texture: ImageTexture
+var _remastered_texture: ImageTexture
 var _audio: Audio
 var _app_suspended: bool
 var _shutting_down: bool
@@ -117,7 +120,17 @@ func _project(state: Core.Snapshot) -> Raster.Frame:
 
 func present(state: Core.Snapshot, frame: Raster.Frame) -> void:
 	_display_fuel=state.fuel
-	_field_image=Field.render(state,frame)
+	var base := Field.render_base(state,frame)
+	_aircraft.capture(state.phase, state.player.x, state.player.banked, state.player.reflected, frame)
+	_field_image=base.duplicate() as Image
+	Field.paint_mask(_field_image,frame.player,Field.Palette.COLORS.ink)
+	Field.paint_mask(_field_image,frame.missile,Field.Palette.COLORS.ink)
+	if _aircraft.is_visible():
+		Field.paint_mask(base,frame.missile,Field.Palette.COLORS.ink)
+		if _remastered_texture==null:
+			_remastered_texture=ImageTexture.create_from_image(base)
+		else:
+			_remastered_texture.update(base)
 	if _texture==null:
 		_texture=ImageTexture.create_from_image(_field_image)
 	else:
@@ -216,6 +229,10 @@ func step_game(steer: int, throttle: int, fire: bool) -> void:
 func draw_game() -> void:
 	if _texture==null or _state==null:
 		return
-	draw_texture_rect(_texture,Scale.FIELD,false)
+	if remastered and _aircraft.is_visible():
+		draw_texture_rect(_remastered_texture,Scale.FIELD,false)
+		_aircraft.draw(self)
+	else:
+		draw_texture_rect(_texture,Scale.FIELD,false)
 	Hud.draw(self,_state.score,_state.aircraft_remaining,100.0*float(_display_fuel)/float(Fuel.CAPACITY),_state.level,font)
 	Overlay.draw(self,paused,game_ended(),font)

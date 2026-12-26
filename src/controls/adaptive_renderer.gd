@@ -5,7 +5,7 @@ const STRIPES := [Color("#ffcc00"), Color("#ff8100"), Color("#d90000")]
 const WHITE := Color("#eeeeee")
 const DARK := Color("#18191b")
 
-static func draw(canvas: CanvasItem, layout: Layout, swapped: bool, fire_pressed: bool, pressed: Array[bool], paused: bool, font: Font) -> void:
+static func draw(canvas: CanvasItem, layout: Layout, swapped: bool, fire_pressed: bool, pressed: Array[bool], paused: bool, font: Font, remastered: bool) -> void:
 	var left := layout.left_rect()
 	var right := layout.right_rect()
 	canvas.draw_rect(left, DARK)
@@ -31,7 +31,7 @@ static func draw(canvas: CanvasItem, layout: Layout, swapped: bool, fire_pressed
 		if pressed[i]:
 			canvas.draw_circle(dc + arrow_offsets[i]*direction_scale, 18*direction_scale, Color(1,1,1,0.16), true, -1.0, true)
 	for i in range(4):
-		draw_aux(canvas, layout.aux_center(i, swapped), layout.aux_diameter(swapped), i, paused, font)
+		draw_aux(canvas, layout.aux_center(i, swapped), layout.aux_diameter(swapped), i, paused, font, remastered)
 
 static func draw_disc(canvas: CanvasItem, center: Vector2, radii: Vector2, source: Vector2, radius: float) -> void:
 	var points := PackedVector2Array()
@@ -87,13 +87,13 @@ static func draw_lower_stripes(canvas: CanvasItem, panel: Rect2) -> void:
 		for part in Geometry2D.intersect_polygons(stripe, clip):
 			canvas.draw_colored_polygon(part, STRIPES[i])
 
-static func draw_aux(canvas: CanvasItem, center: Vector2, diameter: float, index: int, paused: bool, font: Font) -> void:
+static func draw_aux(canvas: CanvasItem, center: Vector2, diameter: float, index: int, paused: bool, font: Font, remastered: bool) -> void:
 	var radius := diameter * 0.5
 	var k := diameter / 72.0
 	canvas.draw_circle(center, radius, Color("#76797d"), true, -1.0, true)
 	canvas.draw_circle(center, radius-3, Color("#090a0b"), true, -1.0, true)
 	canvas.draw_circle(center, radius-6, Color("#292c30"), true, -1.0, true)
-	var c := WHITE if index != 3 else Color("#8b8e93")
+	var c := WHITE
 	match index:
 		0:
 			if paused:
@@ -114,6 +114,15 @@ static func draw_aux(canvas: CanvasItem, center: Vector2, diameter: float, index
 			canvas.draw_circle(center+Vector2(11,-4)*k,2.2*k,c)
 			canvas.draw_circle(center+Vector2(17,2)*k,2.2*k,c)
 		3:
+			if remastered:
+				# Destination Classic: CRT, two tuning knobs and short feet.
+				canvas.draw_rect(Rect2(center+Vector2(-21,-15)*k,Vector2(42,28)*k),c,false,2.5*k)
+				canvas.draw_rect(Rect2(center+Vector2(-16,-10)*k,Vector2(24,18)*k),c,false,2*k)
+				for y in [-6,4]:
+					canvas.draw_circle(center+Vector2(15,y)*k,2*k,c)
+				for x in [-13,13]:
+					canvas.draw_line(center+Vector2(x,13)*k,center+Vector2(x,18)*k,c,3*k)
+				return
 			canvas.draw_rect(Rect2(center+Vector2(-21,-17)*k,Vector2(42,28)*k),c,false,2.5*k)
 			canvas.draw_line(center+Vector2(0,11)*k,center+Vector2(0,18)*k,c,2.5*k,true)
 			canvas.draw_line(center+Vector2(-9,18)*k,center+Vector2(9,18)*k,c,2.5*k,true)

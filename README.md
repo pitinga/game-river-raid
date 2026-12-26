@@ -9,7 +9,7 @@ Recriação fiel da experiência do River Raid (Atari 2600, 1982), em Godot/GDSc
 - **Nome de exibição:** RIVER RΛID (Λ U+039B); [identidade e propostas de ícone](docs/specifications/visual/app-identity.md).
 - **Classic:** M2 homologada pelo proprietário em 2026-12-14. [Checkpoint da APK homologada](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214), [CI](https://github.com/pitinga/game-river-raid/actions/runs/49329014413) e [parecer Copilot](https://github.com/pitinga/game-river-raid/pull/2#issuecomment-7705461062).
 - **M3:** layout adaptativo, controles e interface lateral; preservar mecânicas e HUD.
-- **Remastered:** apresentação aprimorada planejada para M4; não implementada.
+- **Remastered:** prévia M4-01 do avião, com o mesmo motor e máscaras. FX ativa a prévia e o ícone de TV restaura Classic, inclusive durante a pausa.
 - APK de QA exclusivamente privada; nenhuma publicação comercial autorizada.
 
 ## Referências originais

@@ -15,3 +15,7 @@ V01B: Player renderer accepts explicit signed bank visual value (default 0); com
 V02A player_loss_renderer owns static fragment geometry and explicit visual phase enum; composition selects phase, defaults to unchanged flight. No timer or event detection in renderer. Preview-only until life-cycle timing is resolved in M2-06. No hidden live player.
 
 M204: retro_geometry.gd maps local logical rects to shared scale and clips to field. Individual modules own shape/palette. Compositor sends explicit side/rotor pose, flash/blast preview; no timers or writes to model. Dynamic timing remains M2-06.
+
+## M4-01 — production path
+
+The main scene uses classic_field_raster.gd for the native field. Option C separates the visible C09 RGBA sprite from the unchanged physical masks. The Classic composition keeps its original player and missile layers. Remastered composes the same base without the Classic aircraft, draws the independent C09 atlas region, then restores missile priority in the visual bounds. Both styles use the displayed pre-update pose and shared scale. H1080: straight 63 × 78 px; banked 45 × 84 px. Preparing, explosion and terminal phases retain the Classic presentation. No domain change; other elements remain Classic.
