@@ -1,5 +1,11 @@
 # Handoff
 
+## M4-01 — Correção da referência temporal de QA (2026-12-26)
+
+Baseline `c55cb60cfac4f4f84191f77273ae00237bd6091e`, PR #5. CI clássico SUCCESS ([51888265837](https://github.com/pitinga/game-river-raid/actions/runs/51888265837)); regressão gráfica FAILURE ([51888265841](https://github.com/pitinga/game-river-raid/actions/runs/51888265841)) na composição Remastered reta. Diagnóstico local: snapshot do teste no frame 121 offset 31 e projeção efetivamente exibida no mesmo frame offset 0, após scroll; 313 células divergentes fora do avião (16902 px H1080). Correção exclusivamente em QA: observador da projeção de um motor independente com replay das mesmas entradas, controle negativo da referência obsoleta, comparação Classic exata, tolerância preexistente de 1 byte restrita a texels parcialmente transparentes sem míssil; capturas e diagnóstico de coordenadas antes do retorno de erro. Sem mudança de runtime, física, sprites ou workflows.
+
+Validação local Godot 4.8: test_classic_screen (75 casos anteriores + controle temporal) zero falhas; 8 testes de arquitetura PASS; as três poses GL foram comparadas no raster Classic em headless (frames 121/123/125, offsets 0/2/4, exatos). Script GL parseado, execução GL local NOT RUN (sem X11); CI da PR validará em Godot 4.7.2. Consultados GodotPrompter rendering pipeline e Awesome Gamedev headless testing. Sem PR adicional, merge ou release. Homologação visual integrada/Android pendente.
+
 ## M4-01 — C09, opção C (2026-12-26)
 
 Proprietário aprovou máscaras independentes e autorizou prosseguir. Baseline `37045401163085d324e10d72a52678ca5f05cd1e`. Atlas RGBA original A03-06-C09 em assets/remastered/a03-06-c09.png (189 × 84 px; reto 63 × 78, inclinado 45 × 84). Separação da base de renderização: Classic mantém o player/míssil originais; Remastered remove apenas o player Classic da composição visual, desenha o C09 sem recorte pela máscara física e preserva prioridade do míssil, registro, clipping e fases. Domínio, colisão, HUD, controles e outros elementos não alterados. Diferença esperada: silhueta visível pode divergir da máscara física; nenhuma colisão é derivada do alpha.

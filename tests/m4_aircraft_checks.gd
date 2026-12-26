@@ -6,6 +6,33 @@ const Provider = preload("res://src/domain/classic_object_projection.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
 const Field = preload("res://src/rendering/classic_field_raster.gd")
 
+## Test-only observer of an independent simulation's exact projection boundary.
+## Scroll runs before this callback; the committed snapshot is not the displayed state.
+class ProjectionOracle extends RefCounted:
+	var state: Core.Snapshot
+	var frame: Raster.Frame
+
+	func project(snapshot: Core.Snapshot) -> Raster.Frame:
+		state=snapshot
+		frame=Provider.project(snapshot)
+		return frame
+
+static func verify_projection_clock() -> bool:
+	var oracle := ProjectionOracle.new()
+	var core := Core.new(oracle.project,196,189,3,true)
+	for i in range(121):
+		if not core.step(0,0,i<120):
+			return false
+	var stale := core.snapshot()
+	if not core.step(0,0,false):
+		return false
+	# Negative control: same frame number, different scroll registration.
+	if oracle.state.frame!=stale.frame or oracle.state.offset==stale.offset:
+		return false
+	var old_base := Field.render_base(stale,Provider.project(stale))
+	var projected_base := Field.render_base(oracle.state,oracle.frame)
+	return core.snapshot().frame==oracle.state.frame+1 and old_base.get_data()!=projected_base.get_data()
+
 static func verify() -> bool:
 	var state := Core.new(Provider.project,196,189,3,true).snapshot()
 	var layer := Layer.new()

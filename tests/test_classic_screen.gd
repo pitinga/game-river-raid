@@ -62,6 +62,7 @@ func run() -> void:
 	screen.set_physics_process(false)
 	screen.set_process_input(false)
 	check(not screen.remastered and AircraftChecks.verify(),"M4 Classic default and independent aircraft coverage")
+	check(AircraftChecks.verify_projection_clock(),"M4 projection clock rejects stale scroll registration")
 	var core := Core.new(project,196,189,3,true)
 	check(same_state(screen.snapshot(),core.snapshot()) and screen.audio_ticks()==0,"initial calibrated state")
 	for i in range(180):
