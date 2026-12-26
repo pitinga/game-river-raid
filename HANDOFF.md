@@ -1,5 +1,9 @@
 # Handoff
 
+## M4-01 — Referência artística A03-06-C09 aprovada (2026-12-25)
+
+Proprietário selecionou a pintura cinza militar C09, aeronave fictícia em 2.5D inspirada no F-14 Tomcat. Referência conceitual aprovada: [A03-06-C09](docs/specifications/visual/A03-06-C09-Referencia-Visual-Aviao.png), PNG original da seleção (510 × 311, 164569 bytes), SHA-256 `bd64a03cabc7168960b4d6046962f5a860a72a18a338ff5b687df7473efbed4c`. Baseline 7523cc0; preservar Classic, máscara, âncora e física. Contrato H1080: reto 63 × 78 px, inclinado 45 × 84 px. Sprite de execução, poses inclinadas, calibração e validação visual integrada ainda pendentes. Exclusivamente documentação; sem mudanças de runtime, testes Godot NOT RUN, sem PR, merge, APK ou release. GitHubBinaryTransfer consultado para arquivamento exato.
+
 ## M4-01 — isolated aircraft preview (2026-12-15)
 
 Owner asked to start graphics component by component, beginning with the airplane, preserving dimensions, collisions, Classic and the live presentation toggle. Based on M3-A6 2ff7e372a08f484c9fa827e4cd4a34465861e1a4. M3 PR #4 remains independent and open. Both A6 workflows passed, Copilot comment 7750047058 had no blockers and one LOW test coverage suggestion. Physical M3 approval is outstanding.

@@ -16,3 +16,8 @@ No game code or assets changed.
 
 ## Referência única aprovada
 A referência lógica e visual única aprovada para M1 é 1920 × 1080 (16:9), com painel de jogo 1440 × 1080 (4:3), direcional 288 × 1080 e disparo/auxiliares 192 × 1080. O escalonamento para dispositivos não altera a referência de projeto. A resolução interna de renderização e a adaptação a outros aspectos não estão definidas por esta decisão.
+
+
+## M4-01 — Referência visual aprovada do avião
+
+[A03-06-C09 — referência artística](A03-06-C09-Referencia-Visual-Aviao.png), selecionada em 2026-12-25. Aeronave original em 2.5D, inspirada no F-14 Tomcat, pintura cinza militar. PNG conceitual de 510 × 311 px, 164569 bytes, SHA-256 `bd64a03cabc7168960b4d6046962f5a860a72a18a338ff5b687df7473efbed4c`. Não é sprite de produção. Preservar geometria física, âncora e máscara existentes (H1080: 63 × 78 px reto; 45 × 84 px inclinado). Poses, calibração e homologação integrada pendentes; nenhuma alteração de runtime.

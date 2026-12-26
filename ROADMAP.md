@@ -41,7 +41,7 @@ Somente após M4, mediante autorização específica. Usar gamepad nativo Androi
 | M1 — Ajustar controles | Aprovada com ressalvas; CI, Copilot e APK privada concluídos; ressalvas transferidas para M3 |
 | M2 — Fidelidade integral ao jogo original | Concluída e homologada em 2026-12-14; M2-01 a M2-07 concluídas no escopo aprovado; CI, Copilot e APK privada verificados. Licença de distribuição não verificada; 20 workflows e 20 solicitações temporárias retirados da versão candidata; desativação das credenciais do transporte permanece pendência separada. Checkpoint da APK homologada: [checkpoint/m2-classic-20261214](https://github.com/pitinga/game-river-raid/tree/checkpoint/m2-classic-20261214). |
 | M3 — Segunda rodada de aprimoramento dos controles | A6 com limiares relativos +20%. CI e revisão sem bloqueios, uma sugestão de cobertura de testes. Homologação física pendente. |
-| M4 — Aprimoramento gráfico | M4-01 em prévia isolada. Avião reto e inclinado com a máscara existente, alternância FX ↔ TV. Direção artística e homologação pendentes. |
+| M4 — Aprimoramento gráfico | M4-01 em prévia isolada. Avião reto e inclinado com a máscara existente, alternância FX ↔ TV. Referência artística do avião [A03-06-C09](docs/specifications/visual/A03-06-C09-Referencia-Visual-Aviao.png) aprovada em 2026-12-25; sprites calibrados e homologação pendentes. |
 | M5 — Suporte a joystick físico | Planejada; aguardando M4 e autorização |
 
 Testes e APK privada são evidências de cada marco, não marcos adicionais. Publicação e integração no combo exigem autorização separada. [Requisitos](docs/specifications/gameplay-requirements.md). O ROADMAP não substitui fila canônica de issues.
