@@ -105,7 +105,7 @@ static func paint_mask(image: Image, mask: PackedByteArray, color: Color) -> voi
 		image.fill_rect(Rect2i(cursor%WIDTH,y,end-cursor,1),color)
 		cursor=mask.find(1,end) if end<mask.size() else -1
 
-static func render(s: Core.Snapshot, frame: Raster.Frame) -> Image:
+static func render_base(s: Core.Snapshot, frame: Raster.Frame) -> Image:
 	assert(s!=null and frame!=null and frame.terrain.size()==WIDTH*HEIGHT)
 	var image := Image.create_empty(WIDTH,HEIGHT,false,Image.FORMAT_RGB8)
 	var water := Palette.COLORS.flash as Color if s.effects.bridge%2==1 else Palette.COLORS.water as Color
@@ -121,6 +121,10 @@ static func render(s: Core.Snapshot, frame: Raster.Frame) -> Image:
 			cursor=frame.terrain.find(1,end) if end<limit else -1
 	for index in range(s.slots.size()-1,-1,-1):
 		paint_object(image,s,index)
+	return image
+
+static func render(s: Core.Snapshot, frame: Raster.Frame) -> Image:
+	var image := render_base(s,frame)
 	paint_mask(image,frame.player,Palette.COLORS.ink)
 	paint_mask(image,frame.missile,Palette.COLORS.ink)
 	return image

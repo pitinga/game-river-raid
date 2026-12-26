@@ -1,52 +1,54 @@
 extends RefCounted
-## Paint only the aircraft cells in the displayed projection. The underlying
-## Classic texture is never edited. Missile cells retain their draw priority.
+## Original C09 visual layer. Its alpha is independent of physical occupancy.
+## The displayed frame still owns phase, pose, position and missile priority.
 const Scale = preload("res://src/rendering/render_scale.gd")
 const Shapes = preload("res://src/domain/classic_sprite_geometry.gd")
 const Provider = preload("res://src/domain/classic_object_projection.gd")
 const Life = preload("res://src/domain/classic_lifecycle.gd")
 const Raster = preload("res://src/domain/classic_occupancy_projection.gd")
-const Paint: Texture2D = preload("res://assets/remastered/sunbird.png")
+const Palette = preload("res://src/rendering/render_palette.gd")
+const Paint: Texture2D = preload("res://assets/remastered/a03-06-c09.png")
 const CELL := Vector2i(Scale.PIXELS_PER_UNIT)
-const BOARD := Vector2i(int(Shapes.PLAYER_SIZE.x), int(Shapes.BANK_SIZE.y))
 
-var _origin: Vector2i
-var _panel: int
-var _player: PackedByteArray
+var _bounds: Rect2i
+var _source: Rect2i
 var _missile: PackedByteArray
 
 func capture(phase: int, player_x: int, banked: bool, reflected: bool, frame: Raster.Frame) -> void:
-	# Keep pre-update inputs even in Classic, so a paused switch uses this frame.
-	_player = frame.player if phase in [Life.Phase.ACTIVE, Life.Phase.WAITING] else PackedByteArray()
+	_bounds = Rect2i()
+	_source = Rect2i()
 	_missile = frame.missile
-	_origin = Vector2i(player_x + 1, Provider.PLAYER_TOP)
-	_panel = (0 if reflected else 2) if banked else 1
-
-func _occupied(x: int, y: int) -> bool:
-	var index := y * Raster.WIDTH + x
-	return _player[index] != 0 and _missile[index] == 0
-
-## Each region pairs a logical field run with its exact source in the paint atlas.
-func visit_runs(paint_run: Callable) -> void:
-	if _player.is_empty():
+	if phase not in [Life.Phase.ACTIVE, Life.Phase.WAITING]:
 		return
-	var bounds := Rect2i(_origin, BOARD).intersection(Rect2i(0, 0, Raster.WIDTH, Raster.HEIGHT))
-	for y in range(bounds.position.y, bounds.end.y):
-		var x := bounds.position.x
-		while x < bounds.end.x:
-			if not _occupied(x, y):
-				x += 1
-				continue
-			var start := x
-			x += 1
-			while x < bounds.end.x and _occupied(x, y):
-				x += 1
-			var run := Rect2i(start, y, x - start, 1)
-			var local := run.position - _origin + Vector2i(_panel * BOARD.x, 0)
-			paint_run.call(run, Rect2i(local * CELL, run.size * CELL))
+	var size := Vector2i(Shapes.BANK_SIZE if banked else Shapes.PLAYER_SIZE)
+	var origin := Vector2i(player_x + (2 if banked else 1), Provider.PLAYER_TOP)
+	var panel := (0 if reflected else 2) if banked else 1
+	_bounds = Rect2i(origin,size).intersection(Rect2i(0,0,Raster.WIDTH,Raster.HEIGHT))
+	if not _bounds.has_area():
+		return
+	var atlas_origin := Vector2i(panel * 63 + (9 if banked else 0),0)
+	_source = Rect2i(atlas_origin + (_bounds.position-origin)*CELL,_bounds.size*CELL)
+
+func is_visible() -> bool:
+	return _bounds.has_area()
+
+func visible_region() -> Rect2i:
+	return _bounds
+
+func source_region() -> Rect2i:
+	return _source
+
+func visit_missile_cells(paint_cell: Callable) -> void:
+	for y in range(_bounds.position.y,_bounds.end.y):
+		for x in range(_bounds.position.x,_bounds.end.x):
+			if _missile[y*Raster.WIDTH+x]!=0:
+				paint_cell.call(Vector2i(x,y))
 
 func draw(canvas: CanvasItem) -> void:
-	visit_runs(func(run: Rect2i, source: Rect2i) -> void:
-		var target := Rect2(Scale.logical_to_legacy(Vector2(run.position)), Vector2(run.size) * Scale.LEGACY_PER_UNIT)
-		canvas.draw_texture_rect_region(Paint, target, Rect2(source))
+	if not is_visible():
+		return
+	var target := Rect2(Scale.logical_to_legacy(Vector2(_bounds.position)),Vector2(_bounds.size)*Scale.LEGACY_PER_UNIT)
+	canvas.draw_texture_rect_region(Paint,target,Rect2(_source))
+	visit_missile_cells(func(cell: Vector2i) -> void:
+		canvas.draw_rect(Rect2(Scale.logical_to_legacy(Vector2(cell)),Scale.LEGACY_PER_UNIT),Palette.COLORS.ink)
 	)

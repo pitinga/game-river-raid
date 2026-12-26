@@ -1,5 +1,11 @@
 # Handoff
 
+## M4-01 — C09, opção C (2026-12-26)
+
+Proprietário aprovou máscaras independentes e autorizou prosseguir. Baseline `37045401163085d324e10d72a52678ca5f05cd1e`. Atlas RGBA original A03-06-C09 em assets/remastered/a03-06-c09.png (189 × 84 px; reto 63 × 78, inclinado 45 × 84). Separação da base de renderização: Classic mantém o player/míssil originais; Remastered remove apenas o player Classic da composição visual, desenha o C09 sem recorte pela máscara física e preserva prioridade do míssil, registro, clipping e fases. Domínio, colisão, HUD, controles e outros elementos não alterados. Diferença esperada: silhueta visível pode divergir da máscara física; nenhuma colisão é derivada do alpha.
+
+Validação local em Godot 4.8 (stack fixada em 4.7.2, sem alteração da versão do projeto): 11 suítes headless com zero falhas, 75 combinações de fase/pose/posição, 8 testes de arquitetura e 180 frames Classic byte a byte contra a versão anterior. Script de captura GL atualizado e parseado; execução gráfica NOT RUN (X11 indisponível), APK/dispositivo NOT RUN, homologação visual integrada pendente. Prévia CPU composta pelo Godot com as três poses, sem alegar captura real. Consultados GodotPrompter rendering pipeline, Awesome Gamedev headless testing e orientação de plano de implementação. Sem PR, merge, release ou CI intencional. Próximo passo: aprovar visual integrado no ambiente gráfico/Android antes de outro elemento.
+ 
 ## M4-01 — Referência artística A03-06-C09 aprovada (2026-12-25)
 
 Proprietário selecionou a pintura cinza militar C09, aeronave fictícia em 2.5D inspirada no F-14 Tomcat. Referência conceitual aprovada: [A03-06-C09](docs/specifications/visual/A03-06-C09-Referencia-Visual-Aviao.png), PNG original da seleção (510 × 311, 164569 bytes), SHA-256 `bd64a03cabc7168960b4d6046962f5a860a72a18a338ff5b687df7473efbed4c`. Baseline 7523cc0; preservar Classic, máscara, âncora e física. Contrato H1080: reto 63 × 78 px, inclinado 45 × 84 px. Sprite de execução, poses inclinadas, calibração e validação visual integrada ainda pendentes. Exclusivamente documentação; sem mudanças de runtime, testes Godot NOT RUN, sem PR, merge, APK ou release. GitHubBinaryTransfer consultado para arquivamento exato.

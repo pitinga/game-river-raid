@@ -73,7 +73,7 @@ func run() -> void:
 			count+=1
 	if not await capture_aircraft(viewport,screen,args[0].path_join("m4-aircraft")):
 		failures+=1
-		push_error("M4 aircraft capture or mask comparison failed")
+		push_error("M4 aircraft capture or independent composition failed")
 	screen.press_action("pause")
 	await create_timer(0.15).timeout
 	viewport.queue_free()
@@ -88,7 +88,7 @@ func capture_aircraft(viewport: SubViewport, screen: Screen, folder: String) -> 
 		return false
 	var field := Rect2i(Vector2i(screen.game_rect().position), Vector2i(Scale.FIELD_SIZE))
 	var atlas := Screen.Aircraft.Paint.get_image()
-	atlas.convert(Image.FORMAT_RGB8)
+	atlas.convert(Image.FORMAT_RGBA8)
 	if atlas.get_size()!=Vector2i(189,84):
 		return false
 	for steer: int in [0,-1,1]:
@@ -113,18 +113,27 @@ func capture_aircraft(viewport: SubViewport, screen: Screen, folder: String) -> 
 		after.convert(Image.FORMAT_RGB8)
 		if before.get_data()==after.get_data():
 			return false
-		var mask := Screen.Provider.player_mask(displayed)
-		var origin := Vector2i(displayed.player.x+1,Screen.Provider.PLAYER_TOP)
+		var projected := Screen.Provider.project(displayed)
 		var cell := Vector2i(9,6)
-		for i in range(mask.size()):
-			if mask[i]==0:
-				continue
-			var p := Vector2i(i%160, floori(i/160.0))
-			var pos := (p-origin)*cell+Vector2i((steer+1)*63,0)
-			before.blit_rect(atlas,Rect2i(pos,cell),p*cell)
-		if before.get_data()!=after.get_data():
-			push_error("Unexpected aircraft pixels in "+prefix)
-			return false
+		var origin := Vector2i(displayed.player.x+(1 if steer==0 else 2),Screen.Provider.PLAYER_TOP)
+		var bounds := Rect2i(origin,Vector2i(7,13) if steer==0 else Vector2i(5,14)).intersection(Rect2i(0,0,160,160))
+		var target := Rect2i(bounds.position*cell,bounds.size*cell)
+		var source := Rect2i(Vector2i((steer+1)*63+(0 if steer==0 else 9),0)+(bounds.position-origin)*cell,target.size)
+		var expected := Screen.Field.render_base(displayed,projected)
+		expected.resize(field.size.x,field.size.y,Image.INTERPOLATE_NEAREST)
+		expected.convert(Image.FORMAT_RGBA8)
+		expected.blend_rect(atlas,source,target.position)
+		for i in range(projected.missile.size()):
+			if projected.missile[i]!=0:
+				expected.fill_rect(Rect2i(Vector2i(i%160,floori(i/160.0))*cell,cell),Screen.Field.Palette.COLORS.ink)
+		expected.convert(Image.FORMAT_RGB8)
+		# Integer scaling is exact except for alpha blending rounding (1 byte).
+		var actual := after.get_data()
+		var reference := expected.get_data()
+		for i in range(actual.size()):
+			if absi(int(actual[i])-int(reference[i]))>1:
+				push_error("Unexpected aircraft pixels in "+prefix)
+				return false
 		if classic.save_png(prefix+"-classic.png")!=OK or enhanced.save_png(prefix+"-remastered.png")!=OK:
 			return false
 	print("M4 aircraft: 3 GL pairs, identical Classic round trips")

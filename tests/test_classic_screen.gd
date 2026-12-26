@@ -61,7 +61,7 @@ func run() -> void:
 	root.add_child(screen)
 	screen.set_physics_process(false)
 	screen.set_process_input(false)
-	check(not screen.remastered and AircraftChecks.verify(),"M4 Classic default and exact aircraft coverage")
+	check(not screen.remastered and AircraftChecks.verify(),"M4 Classic default and independent aircraft coverage")
 	var core := Core.new(project,196,189,3,true)
 	check(same_state(screen.snapshot(),core.snapshot()) and screen.audio_ticks()==0,"initial calibrated state")
 	for i in range(180):

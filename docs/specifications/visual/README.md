@@ -21,3 +21,7 @@ A referência lógica e visual única aprovada para M1 é 1920 × 1080 (16:9), c
 ## M4-01 — Referência visual aprovada do avião
 
 [A03-06-C09 — referência artística](A03-06-C09-Referencia-Visual-Aviao.png), selecionada em 2026-12-25. Aeronave original em 2.5D, inspirada no F-14 Tomcat, pintura cinza militar. PNG conceitual de 510 × 311 px, 164569 bytes, SHA-256 `bd64a03cabc7168960b4d6046962f5a860a72a18a338ff5b687df7473efbed4c`. Não é sprite de produção. Preservar geometria física, âncora e máscara existentes (H1080: 63 × 78 px reto; 45 × 84 px inclinado). Poses, calibração e homologação integrada pendentes; nenhuma alteração de runtime.
+
+### Opção C — aprovada em 2026-12-26
+
+O atlas de execução [A03-06-C09](../../../assets/remastered/a03-06-c09.png) utiliza alpha próprio e não recorta a arte pela máscara física. Mantidos registro, escala e colisões existentes. A prévia CPU e os testes locais não substituem captura GL e homologação visual integrada, ainda pendentes.
